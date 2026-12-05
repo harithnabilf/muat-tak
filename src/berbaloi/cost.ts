@@ -29,7 +29,11 @@ export interface CostResult {
   isSubtotal: boolean;
   unknownLabels: string[];
   warnings: string[];
+  /** Said beside the total, not a fee and not a warning. */
+  notes: string[];
   sellerQuestions: { original: string; en: string }[];
+  /** IKEA only: ships by parcel (true), by truck (false), box sizes not known (null). Not IKEA: null. */
+  ikeaParcel: boolean | null;
 }
 
 export interface CostOptions {
@@ -59,6 +63,7 @@ function ikeaParcelOk(l: Listing): boolean | null {
 export function computeCost(l: Listing, home: Home, opt: CostOptions): CostResult {
   const lines: CostLine[] = [];
   const warnings: string[] = [];
+  const notes: string[] = [];
   const sellerQuestions: { original: string; en: string }[] = [];
 
   // 1. Item price, converted from CNY at a stated official rate.
@@ -70,8 +75,8 @@ export function computeCost(l: Listing, home: Home, opt: CostOptions): CostResul
   }
 
   // 2. Shipping.
+  const parcel = l.platform === 'ikea' ? ikeaParcelOk(l) : null;
   if (l.platform === 'ikea') {
-    const parcel = ikeaParcelOk(l);
     if (parcel) {
       const kg = l.boxes.reduce((s, b) => s + (b.kg.value ?? 0) * b.count, 0);
       const fee = kg <= 3 ? IKEA.parcel.small : IKEA.parcel.regular;
@@ -89,7 +94,11 @@ export function computeCost(l: Listing, home: Home, opt: CostOptions): CostResul
 
   // 3. Carrying it upstairs. Floor and lift come from the user's room; until entered, this is unknown.
   const floorName = home.floor === null ? 'your floor' : home.floor === 0 ? 'the ground floor' : `floor ${home.floor}`;
-  if (home.floor === 0) {
+  if (parcel) {
+    // IKEA lists the no-lift fee and stair carry under truck delivery only.
+    lines.push({ id: 'up', label: 'Carrying it to your door', value: 0, status: 'estimated', source: IKEA_DELIVERY_SRC,
+      note: `IKEA lists its RM${IKEA.noLiftFee} no-lift fee under truck delivery only, so none is added for a parcel.` });
+  } else if (home.floor === 0) {
     lines.push({ id: 'up', label: 'Carrying upstairs', value: 0, status: 'estimated', source: 'Your room is on the ground floor', note: 'No stairs to carry it up.' });
   } else if (home.floor === null || home.hasLift === null) {
     lines.push({ id: 'up', label: 'Carrying it to your floor', value: null, status: 'unknown', source: 'Floor and lift not entered', note: 'Enter your floor and whether there is a lift in Your room.' });
@@ -119,7 +128,8 @@ export function computeCost(l: Listing, home: Home, opt: CostOptions): CostResul
 
   // 4. Assembly, if wanted.
   if (opt.includeAssembly) {
-    if (l.platform === 'ikea' && l.price.value !== null) lines.push({ id: 'asm', label: 'Assembly service (10%)', value: round2(l.price.value * 0.1), status: 'official', source: IKEA_DELIVERY_SRC });
+    if (parcel) notes.push('IKEA offers assembly only with truck delivery, so none is added for a parcel order.');
+    else if (l.platform === 'ikea' && l.price.value !== null) lines.push({ id: 'asm', label: 'Assembly service (10%)', value: round2(l.price.value * 0.1), status: 'official', source: IKEA_DELIVERY_SRC });
     else lines.push({ id: 'asm', label: 'Assembly', value: l.assemblyFee.value, status: l.assemblyFee.status, source: l.assemblyFee.source ?? 'Listing' });
   }
 
@@ -132,5 +142,5 @@ export function computeCost(l: Listing, home: Home, opt: CostOptions): CostResul
     unknownLabels.unshift('The price of your option');
     warnings.push(`The item price is ${l.price.source ?? 'an estimate'}. Check the price of the option you want.`);
   }
-  return { lines, known, isSubtotal: unknownLabels.length > 0, unknownLabels, warnings, sellerQuestions };
+  return { lines, known, isSubtotal: unknownLabels.length > 0, unknownLabels, warnings, notes, sellerQuestions, ikeaParcel: parcel };
 }
