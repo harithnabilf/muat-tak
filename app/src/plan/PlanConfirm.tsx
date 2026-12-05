@@ -45,9 +45,10 @@ function Num({ label, value, src, edited, onChange, min, max, note }: {
   const [text, setText] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const shown = text ?? String(Math.round(value * 10) / 10);
-  const commit = () => {
-    if (text === null) return;
-    const n = parseFloat(text.replace(',', '.'));
+  // Reads the field itself, so a value typed and left at once (or filled in by the browser) is not missed.
+  const commit = (typed: string) => {
+    if (typed.trim() === shown && text === null) return;
+    const n = parseFloat(typed.replace(',', '.'));
     setText(null);
     if (!Number.isFinite(n) || n < min || n > max) { setErr(`Enter ${min}–${max} cm`); return; }
     setErr('');
@@ -60,7 +61,7 @@ function Num({ label, value, src, edited, onChange, min, max, note }: {
         <span className="pc-lbl">{label}</span>
         <span className="pc-in">
           <input inputMode="decimal" value={shown} aria-label={`${label}, in cm`} aria-invalid={!!err}
-            onFocus={() => setErr('')} onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && commit()} />
+            onFocus={() => setErr('')} onChange={(e) => setText(e.target.value)} onBlur={(e) => commit(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && commit((e.target as HTMLInputElement).value)} />
           <span className="unit">cm</span>
           <span className={`src ${cls}`} title={tip}>{t}<span className="vh">: {tip}</span></span>
         </span>
@@ -162,7 +163,7 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
         <div className="pc-view">
           <div className="pc-canvas">
             {view === '3d' ? (
-              <RoomScene room={r} item={null} itemKind="other" result={preview} selected={sel} onSelect={setSel}
+              <RoomScene key={`${r.width}x${r.depth}`} room={r} item={null} itemKind="other" result={preview} selected={sel} onSelect={setSel}
                 onMoveFixed={(id, x, y) => updFixed(id, { x, y })} />
             ) : (
               <div className="pc-plan"><PlanSvg room={r} item={null} result={preview} width={440} selected={sel} onSelect={setSel} marker={marker} onMoveFixed={(id, x, y) => updFixed(id, { x, y })} /></div>
