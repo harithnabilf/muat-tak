@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { Listing } from '../data/types';
-import type { Walkway } from '../muat/roomChecks';
-import { isTable, mobilityTip } from '../muat/household';
+import { isTable } from '../muat/household';
 import { useApp } from '../store';
 
 function CornerCheck({ listing }: { listing: Listing }) {
@@ -20,18 +19,14 @@ function CornerCheck({ listing }: { listing: Listing }) {
   </div>;
 }
 
-export function HouseholdCheck({ listing, placed, route, hasDoor }: { listing: Listing; placed: boolean; route: Walkway | null; hasDoor: boolean }) {
-  const options = useApp(s => s.household);
+/** Under More checks: a baby or young child at home, and for a table, its corners. */
+export function ChildCheck({ listing, placed }: { listing: Listing; placed: boolean }) {
+  const on = useApp(s => s.household.youngChildren);
   const set = useApp(s => s.setHousehold);
-  return <section>
-    <h3>Household needs</h3>
-    <label style={{ display: 'block' }}><input type="checkbox" checked={options.youngChildren} onChange={e => set('youngChildren', e.target.checked)} /> Baby or young child at home</label>
-    <label style={{ display: 'block' }}><input type="checkbox" checked={options.mobility} onChange={e => set('mobility', e.target.checked)} /> Someone uses a wheelchair or needs extra walking space</label>
-    {options.youngChildren && placed && isTable(listing) && <CornerCheck key={listing.id} listing={listing} />}
-    {options.mobility && <div>
-      <p aria-live="polite">{mobilityTip(route, hasDoor)}</p>
-      <p>Keep clear floor space beside the bed and at the desk for approaching or transferring. Measure a clear turning area for the actual wheelchair. The route estimate checks width only.</p>
-      <a href="https://www.access-board.gov/ada/guides/chapter-3-clear-floor-or-ground-space-and-turning-space/" target="_blank" rel="noreferrer">Wheelchair floor space and turning guide ↗</a>
-    </div>}
+  return <section style={{ marginTop: 16 }}>
+    <h3>Young children</h3>
+    <label style={{ display: 'block' }}><input type="checkbox" checked={on} onChange={e => set('youngChildren', e.target.checked)} /> Baby or young child at home</label>
+    {on && placed && isTable(listing) && <CornerCheck key={listing.id} listing={listing} />}
+    {on && !isTable(listing) && <p className="small muted">Corner checks are for tables and desks.</p>}
   </section>;
 }

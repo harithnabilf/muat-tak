@@ -18,6 +18,12 @@ export interface Placed {
 }
 
 export const WALKWAY_DEFAULTS = { green: 60, amber: 45 }; // our defaults, adjustable; not a standard
+/** With someone in a wheelchair: a route 90 cm clear (MS 1184:2014 for a route where people seldom pass,
+ *  as quoted by the Malaysian Institute of Architects; the US ADA 2010 asks 91.5 cm), and a short pinch
+ *  of 80 cm, about a door's clear opening (ADA 81.5 cm), counted as tight. */
+export const WHEELCHAIR_WALKWAY = { green: 90, amber: 80 };
+/** A wheelchair turns round in a 150 cm circle (MS 1184 as quoted above; ADA 152.5 cm). */
+export const WHEELCHAIR_TURN = 150;
 export const CELL = 5;
 
 type AnyItem = Pick<FixedItem, 'x' | 'y' | 'l' | 'w' | 'rot'>;
@@ -57,9 +63,10 @@ function pointRectDist(px: number, py: number, r: Rect): number {
   return Math.hypot(dx, dy);
 }
 
-const WALL_T: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-const WALL_N: [number, number][] = [[0, 1], [-1, 0], [0, -1], [1, 0]];
-function wallStart(room: Room, wall: number): [number, number] {
+/** Along each wall from its start corner (WALL_T), and from it into the room (WALL_N). */
+export const WALL_T: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+export const WALL_N: [number, number][] = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+export function wallStart(room: Room, wall: number): [number, number] {
   return wall === 0 ? [0, 0] : wall === 1 ? [room.width, 0] : wall === 2 ? [room.width, room.depth] : [0, room.depth];
 }
 
@@ -136,6 +143,8 @@ export interface Walkway {
   pinch?: { x: number; y: number; r: number };
   /** Already this narrow (or blocked) before the new item, which doesn't make it narrower. */
   existing?: boolean;
+  /** No narrower than the doorway itself: the door, not the furniture, sets its width. */
+  byDoor?: boolean;
 }
 
 export interface MuatResult {
@@ -150,6 +159,12 @@ export interface MuatResult {
   narrowest: Walkway | null;
   /** The place to pray, when the room has one set (null otherwise). */
   prayer: PrayerResult | null;
+  /** The biggest clear circle on the floor that can be reached from the door (to turn a wheelchair in):
+   *  centre and radius, cm. */
+  turning: { x: number; y: number; r: number } | null;
+  /** For every CELL-sized square of floor, row by row from the door wall (y = 0): how far its centre is
+   *  from the nearest wall or piece, cm. */
+  clearance: { nx: number; ny: number; clear: Float32Array };
 }
 
 interface Grid { nx: number; ny: number; clear: Float32Array }
@@ -228,6 +243,14 @@ function cellsIn(g: Grid, r: Rect, room: Room): number[] {
   return out;
 }
 
+/** The cell furthest from every wall and piece (among those `reached`, when given): the centre of the
+ *  biggest clear circle. */
+function biggestCircle(g: Grid, reached?: Float32Array): { x: number; y: number; r: number } | null {
+  let best = -1, r = 0;
+  for (let c = 0; c < g.clear.length; c++) if (g.clear[c] > r && (!reached || reached[c] > 0)) { r = g.clear[c]; best = c; }
+  return best < 0 ? null : { x: (best % g.nx + 0.5) * CELL, y: (Math.floor(best / g.nx) + 0.5) * CELL, r: Math.floor(r) };
+}
+
 function walkwayState(width: number | null, t = WALKWAY_DEFAULTS): Walkway['state'] {
   if (width === null) return 'blocked';
   return width >= t.green ? 'green' : width >= t.amber ? 'amber' : 'red';
@@ -289,6 +312,15 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
     const b = before.walkways[i];
     if (w.state !== 'green' && b && b.target === w.target && (w.width ?? -1) >= (b.width ?? -1)) w.existing = true;
   });
+  // The widest way in that the doorways allow on their own (in the room without the new item): a walkway
+  // that wide is as wide as the door lets it be, so the new item, even when it is the one walked to,
+  // isn't answerable for it. Matters with a wheelchair, where a 76 cm door is under what it needs.
+  if (before) {
+    let cap = -1;
+    for (const c of starts) cap = Math.max(cap, before.clearance.clear[c]);
+    const doorWidth = Math.round((2 * cap) / CELL) * CELL;
+    for (const w of walkways) if (w.state !== 'green' && w.width !== null && w.width >= doorWidth) { w.existing = true; w.byDoor = true; }
+  }
   // The narrowest walkway the new item is answerable for (one the room already had is said separately).
   const narrowest = walkways.filter((w) => !w.existing).reduce<Walkway | null>((m, w) => (m === null || (w.width ?? -1) < (m.width ?? -1) ? w : m), null);
 
@@ -329,8 +361,11 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
   if (placed && room.doors.length && doorways.some((z) => overlap(footprint(placed), { x0: z.x0, y0: z.y0, x1: z.x1, y1: z.y1 }))) {
     bump('no'); reasons.push('It stands in the doorway');
   }
+  const doorBound = walkways.filter((w) => w.byDoor);
+  if (doorBound.length && room.doors.length) existing.push(`The doorway lets through only ${doorBound[0].width} cm, so the way in is that narrow`);
   for (const w of walkways) {
     if (!room.doors.length) break;
+    if (w.byDoor) continue;
     if (w.existing) {
       existing.push(w.state === 'blocked' ? `No way through to ${w.target}` : w.state === 'red' ? `Only ${w.width} cm of walkway to ${w.target}` : `Tight: ${w.width} cm of walkway to ${w.target}`);
       continue;
@@ -357,8 +392,8 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
     : 'Fits, but blocks the way';
   if (ceilingNote) reasons.push(ceilingNote);
   // Without a door there is no way in, so no walkway is reported (the reason above says why).
-  if (!room.doors.length) return { state, headline, reasons, existing, overlaps, swings, walkways: [], narrowest: null, prayer };
-  return { state, headline, reasons, existing, overlaps, swings, walkways, narrowest, prayer };
+  if (!room.doors.length) return { state, headline, reasons, existing, overlaps, swings, walkways: [], narrowest: null, prayer, turning: biggestCircle(g), clearance: g };
+  return { state, headline, reasons, existing, overlaps, swings, walkways, narrowest, prayer, turning: biggestCircle(g, best), clearance: g };
 }
 
 // The room on its own, worked out once per room (the best-spot search asks for it hundreds of times).
@@ -380,12 +415,14 @@ function score(r: MuatResult): number {
   const prayerPenalty = r.prayer?.worsenedByItem ? (r.prayer.state === 'no' ? 5e3 : 1e3) : 0;
   const counted = r.walkways.filter((w) => !w.existing);
   const blocked = counted.filter((w) => w.width === null).length;
-  const narrow = counted.length ? Math.min(...counted.map((w) => w.width ?? 0)) : 0;
-  return -1e4 * (swingPenalty + blocked) - prayerPenalty + narrow;
+  // Nothing counted means the item narrows no walkway at all (each is as the room or its door already had it).
+  const narrow = counted.length ? Math.min(...counted.map((w) => w.width ?? 0)) : 1000;
+  // Between spots that are otherwise as good, the one that leaves the biggest open floor (room to turn).
+  return -1e4 * (swingPenalty + blocked) - prayerPenalty + narrow + (r.turning?.r ?? 0) / 1000;
 }
 
 /** Brute force over wall-backed positions and the four turns; keeps the one with the widest narrowest walkway. */
-export function findBestSpot(room: Room, item: Omit<Placed, 'x' | 'y' | 'rot'>, step = 10): { placed: Placed; result: MuatResult } | null {
+export function findBestSpot(room: Room, item: Omit<Placed, 'x' | 'y' | 'rot'>, step = 10, thresholds = WALKWAY_DEFAULTS): { placed: Placed; result: MuatResult } | null {
   let best: { placed: Placed; result: MuatResult; s: number } | null = null;
   for (const rot of [0, 90, 180, 270] as const) {
     const side = rot === 0 || rot === 180;
@@ -402,7 +439,7 @@ export function findBestSpot(room: Room, item: Omit<Placed, 'x' | 'y' | 'rot'>, 
     }
     for (const [x, y] of cands) {
       const placed: Placed = { ...item, x, y, rot };
-      const result = evaluateRoom(room, placed);
+      const result = evaluateRoom(room, placed, 3, thresholds);
       const s = score(result);
       if (!best || s > best.s) best = { placed, result, s };
     }

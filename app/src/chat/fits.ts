@@ -6,21 +6,24 @@
 import type { Listing, Room } from '../data/types';
 import type { FitAnswer, FitRequest } from './fit.worker';
 import type { Fit } from './rows';
+import type { WALKWAY_DEFAULTS } from '../muat/roomChecks';
+
+type Widths = typeof WALKWAY_DEFAULTS;
 
 type Fits = Record<string, Fit>;
-let last: { room: Room; listings: Listing[]; fits: Fits | null; done: Promise<Fits> } | null = null;
+let last: { room: Room; listings: Listing[]; thresholds: Widths; fits: Fits | null; done: Promise<Fits> } | null = null;
 
-const same = (room: Room, listings: Listing[]) => last !== null && last.room === room && last.listings === listings;
+const same = (room: Room, listings: Listing[], thresholds: Widths) => last !== null && last.room === room && last.listings === listings && last.thresholds === thresholds;
 
 /** The finished check for this room and list, or null if it isn't done (or started). Has no side effects. */
-export function knownFits(room: Room, listings: Listing[]): Fits | null {
-  return same(room, listings) ? last!.fits : null;
+export function knownFits(room: Room, listings: Listing[], thresholds: Widths): Fits | null {
+  return same(room, listings, thresholds) ? last!.fits : null;
 }
 
 /** Start the check for this room and list if needed; resolves when it is done. */
-export function roomFits(room: Room, listings: Listing[]): Promise<Fits> {
-  if (same(room, listings)) return last!.done;
-  const entry: NonNullable<typeof last> = { room, listings, fits: null, done: Promise.resolve({}) };
+export function roomFits(room: Room, listings: Listing[], thresholds: Widths): Promise<Fits> {
+  if (same(room, listings, thresholds)) return last!.done;
+  const entry: NonNullable<typeof last> = { room, listings, thresholds, fits: null, done: Promise.resolve({}) };
   entry.done = new Promise<Fits>((resolve) => {
     const got: Fits = {};
     const workers: Worker[] = [];
@@ -50,7 +53,7 @@ export function roomFits(room: Room, listings: Listing[]): Promise<Fits> {
       w.onmessage = (e: MessageEvent<FitAnswer>) => { Object.assign(got, e.data.fits); done(); };
       w.onerror = done;
       w.onmessageerror = done;
-      w.postMessage({ room, listings: listings.filter((_, j) => j % n === i) } satisfies FitRequest);
+      w.postMessage({ room, listings: listings.filter((_, j) => j % n === i), thresholds } satisfies FitRequest);
       workers.push(w);
     }
   });

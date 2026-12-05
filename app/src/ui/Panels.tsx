@@ -39,20 +39,24 @@ export function ListingCard({ l }: { l: Listing }) {
           </div>
         </div>
       </div>
-      <div className="small muted" style={{ marginTop: 10 }}>Shipping boxes</div>
-      {l.boxes.map((b, i) => (
-        <div key={i} className="row between small" style={{ padding: '4px 0', borderTop: i ? '1px solid var(--line-2)' : undefined }}>
-          <span>{b.count > 1 ? `${b.count} × ` : ''}{b.label}</span>
-          <span style={{ fontVariantNumeric: 'tabular-nums' }}>
-            {[b.l.value, b.w.value, b.h.value].map((v) => (v === null ? '?' : Math.round(v))).join(' × ')} cm · {b.kg.value ?? '?'} kg <Src status={b.l.status} source={b.l.source} />
-          </span>
+      {l.missing.length > 0 && (
+        <div className="row small wrap" style={{ marginTop: 10, gap: 6, color: 'var(--close)' }}>
+          <StateBadge state="unknown" text="Seller didn't state" /> {l.missing.map((m) => m.field).join(', ')}
         </div>
-      ))}
-      {l.missing.map((m) => (
-        <div key={m.field} className="row small" style={{ marginTop: 8, color: 'var(--close)' }}>
-          <StateBadge state="unknown" text="Seller didn't state this" /> {m.field}
-        </div>
-      ))}
+      )}
+      {l.boxes.length > 0 && (
+        <details className="small" style={{ marginTop: 10 }}>
+          <summary>Shipping boxes ({l.boxes.reduce((n, b) => n + b.count, 0)})</summary>
+          {l.boxes.map((b, i) => (
+            <div key={i} className="row between small" style={{ padding: '4px 0', borderTop: i ? '1px solid var(--line-2)' : undefined }}>
+              <span>{b.count > 1 ? `${b.count} × ` : ''}{b.label}</span>
+              <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+                {[b.l.value, b.w.value, b.h.value].map((v) => (v === null ? '?' : Math.round(v))).join(' × ')} cm · {b.kg.value ?? '?'} kg <Src status={b.l.status} source={b.l.source} />
+              </span>
+            </div>
+          ))}
+        </details>
+      )}
       {l.placeholder && <div className="small muted" style={{ marginTop: 8 }}>Example listing</div>}
     </div>
   );
@@ -70,7 +74,7 @@ export function MuatList({ r, thresholds = WALKWAY_DEFAULTS }: { r: MuatResult; 
         {!r.walkways.length && <li className="seg row between"><span>Walkways</span><StateBadge state="unknown" text="Not checked: no door yet" /></li>}
         {r.walkways.map((w) => (
           <li key={w.target} className="seg row between">
-            <span>Walkway to {w.target.replace(/^the /, 'the ')}{w.existing && <span className="small muted"> · already so</span>}</span>
+            <span>Walkway to {w.target.replace(/^the /, 'the ')}{w.existing && <span className="small muted"> · {w.byDoor ? 'set by the door' : 'already so'}</span>}</span>
             <StateBadge state={w.state === 'green' ? 'yes' : w.state === 'amber' ? 'close' : 'no'} text={w.width === null ? 'Blocked' : `${w.width} cm`} />
           </li>
         ))}

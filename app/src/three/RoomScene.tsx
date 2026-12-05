@@ -8,10 +8,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { FixedItem, Room } from '../data/types';
 import { followOnFloor, placeOnFloor } from '../muat/place';
-import { footprint, itemDoorSwings, roomDoorSwings, type MuatResult, type Placed, type Swing } from '../muat/roomChecks';
+import { footprint, itemDoorSwings, roomDoorSwings, type MuatResult, type Placed, type Swing, type Walkway } from '../muat/roomChecks';
+import type { Mark } from '../muat/layers';
 import { Furniture } from './Furniture';
 import { PrayerMat } from './PrayerMat';
 import { Label3D } from './Label3D';
+import { Marks } from './Marks';
 import { planks, StudioLight } from './look';
 
 const V = (x: number, y: number, h = 0) => new THREE.Vector3(x, h, -y);
@@ -112,7 +114,7 @@ function Walls({ room }: { room: Room }) {
   );
 }
 
-function WalkwayMark({ pinch, width, state, target, rects, room }: { pinch: { x: number; y: number; r: number }; width: number; state: string; target: string; rects: { x0: number; y0: number; x1: number; y1: number }[]; room: Room }) {
+function WalkwayMark({ pinch, state, text, rects, room }: { pinch: { x: number; y: number; r: number }; state: string; text: string; rects: { x0: number; y0: number; x1: number; y1: number }[]; room: Room }) {
   // Draw the gap across the pinch: from the nearest obstacle through the pinch point.
   let best = { d: Infinity, x: pinch.x, y: pinch.y - pinch.r };
   const cands: [number, number][] = [[0, pinch.y], [room.width, pinch.y], [pinch.x, 0], [pinch.x, room.depth]];
@@ -124,7 +126,7 @@ function WalkwayMark({ pinch, width, state, target, rects, room }: { pinch: { x:
   return (
     <group>
       <Line points={[a, b]} color={col} lineWidth={3} />
-      <Label3D position={[(a.x + b.x) / 2, 14, (a.z + b.z) / 2]} className={`label3d ${state === 'red' ? 'red' : state === 'amber' ? 'amber' : 'green'}`}>{width} cm to {target.replace(/^the /, '')}</Label3D>
+      <Label3D position={[(a.x + b.x) / 2, 14, (a.z + b.z) / 2]} className={`label3d ${state === 'red' ? 'red' : state === 'amber' ? 'amber' : 'green'}`}>{text}</Label3D>
     </group>
   );
 }
@@ -269,9 +271,27 @@ export interface RoomSceneProps {
   onProportions?: (r: { l: number; w: number; h: number }) => void;
   /** Gets the new item's furniture (no labels), e.g. to export it for AR Quick Look. */
   itemRef?: React.Ref<THREE.Group>;
+  /** What the switched-on layers draw on the floor (wheelchair, Feng Shui…). */
+  marks?: Mark[];
 }
 
-export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, onMove, onMoveFixed, onDrop, selected = null, onSelect, onProportions, itemRef }: RoomSceneProps) {
+/** Walkways squeezed at the same spot share one mark: the narrowest, naming them all. Those only as narrow
+ *  as the doorway (see Walkway.byDoor) are one mark at the door. */
+function pinchGroups(walkways: Walkway[]): { w: Walkway; text: string }[] {
+  const groups = new Map<string, Walkway[]>();
+  for (const w of walkways) {
+    const k = w.byDoor ? 'door' : `${Math.round(w.pinch!.x / 20)}:${Math.round(w.pinch!.y / 20)}`;
+    groups.set(k, [...(groups.get(k) ?? []), w]);
+  }
+  return [...groups.entries()].map(([k, g]) => {
+    const w = g.reduce((a, b) => ((b.width ?? 0) < (a.width ?? 0) ? b : a));
+    if (k === 'door') return { w, text: `Door lets through ${w.width} cm` };
+    const names = g.map((x) => x.target.replace(/^the /, ''));
+    return { w, text: `${w.width} cm to ${names.length <= 2 ? names.join(' and ') : `${names[0]}, ${names[1]} +${names.length - 2}`}` };
+  });
+}
+
+export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, onMove, onMoveFixed, onDrop, selected = null, onSelect, onProportions, itemRef, marks }: RoomSceneProps) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const orbit = useRef<{ enabled: boolean } | null>(null);
@@ -371,9 +391,10 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
           <Label3D position={[0, item.h + 22, 0]} className={`label3d ${bad ? 'red' : selected === NEW_ITEM ? 'sel' : ''}`}>{item.label} · {Math.round(item.l)} × {Math.round(item.w)} cm</Label3D>
         </group>
       )}
-      {result.walkways.filter((w) => w.pinch && w.width !== null && (w === result.narrowest || w.state !== 'green')).map((w) => (
-        <WalkwayMark key={w.target} pinch={w.pinch!} width={w.width!} state={w.state} target={w.target} rects={rects} room={room} />
+      {pinchGroups(result.walkways.filter((w) => w.pinch && w.width !== null && (w === result.narrowest || w.state !== 'green'))).map(({ w, text }) => (
+        <WalkwayMark key={w.target} pinch={w.pinch!} state={w.state} text={text} rects={rects} room={room} />
       ))}
+      {marks && marks.length > 0 && <Marks marks={marks} />}
       <OrbitControls ref={orbit as never} makeDefault enabled={!drag} target={[room.width / 2, 0, -room.depth / 2]} maxPolarAngle={Math.PI / 2.2} minDistance={200} maxDistance={1400} />
     </Canvas>
   );

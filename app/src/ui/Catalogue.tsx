@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CATALOG } from '../data/catalog';
 import type { Room } from '../data/types';
-import { useApp, useHasRoom, useRoom } from '../store';
+import { useApp, useHasRoom, useRoom, useThresholds } from '../store';
 import type { VerdictState } from '../verdict';
 import { KindIcon, StateBadge, fmtRM } from './bits';
-import type { FitMessage } from './catalogueFit.worker';
+import type { FitMessage, FitRequest } from './catalogueFit.worker';
 
 const GROUPS: { key: string; label: string }[] = [
   { key: 'all', label: 'All' },
@@ -30,7 +30,7 @@ const FIT_WORDS: Record<VerdictState, string> = {
 };
 
 export function Catalogue({ onClose }: { onClose: () => void }) {
-  const room = useRoom(), hasRoom = useHasRoom();
+  const room = useRoom(), hasRoom = useHasRoom(), thresholds = useThresholds();
   const setListing = useApp((s) => s.setListing);
   const [group, setGroup] = useState('all');
   // Answers belong to the room they were worked out for; a changed room starts again from nothing.
@@ -40,9 +40,9 @@ export function Catalogue({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const w = new Worker(new URL('./catalogueFit.worker.ts', import.meta.url), { type: 'module' });
     w.onmessage = (e: MessageEvent<FitMessage>) => setRes((r) => (r.room === room ? { room, fits: { ...r.fits, [e.data.id]: e.data.fit } } : { room, fits: { [e.data.id]: e.data.fit } }));
-    w.postMessage(room);
+    w.postMessage({ room, thresholds } satisfies FitRequest);
     return () => w.terminate();
-  }, [room]);
+  }, [room, thresholds]);
 
   const shown = useMemo(() => CATALOG.filter((l) => group === 'all' || l.catalogue === group), [group]);
   const counts = useMemo(() => Object.fromEntries(GROUPS.map((g) => [g.key, CATALOG.filter((l) => g.key === 'all' || l.catalogue === g.key).length])), []);
