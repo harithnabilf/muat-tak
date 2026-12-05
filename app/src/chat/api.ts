@@ -1,6 +1,6 @@
 // Browser side of Ask Gemini. Finds a server that has it (the local proxy first, then the public reader)
 // and sends it the conversation. The Gemini key stays on that server.
-import type { ChatInput, ChatOutput } from '../../server/chat';
+import type { ChatErrorCode, ChatInput, ChatOutput } from '../../server/chat';
 import { PUBLIC_READER } from '../reader/api';
 
 async function hasChat(base: string, ms: number): Promise<boolean> {
@@ -21,25 +21,44 @@ export function chatBase(): Promise<string | null> {
   return found;
 }
 
+/** What the sheet offers after an error: ask again, the catalogue instead, start a new conversation, or
+ * nothing (the message says how to put the question differently). */
+export type ChatAction = 'retry' | 'browse' | 'restart' | 'rephrase';
+
 export class ChatError extends Error {
-  /** Whether asking again could help (busy, network) or not (quota, not set up). */
-  retry: boolean;
-  constructor(msg: string, retry: boolean) { super(msg); this.retry = retry; }
+  action: ChatAction;
+  constructor(msg: string, action: ChatAction) { super(msg); this.action = action; }
 }
 
-export async function askGemini(input: ChatInput): Promise<ChatOutput> {
+/** The answer has the shape the sheet draws; anything else (a cut-off body, a page from a proxy) is refused. */
+function isAnswer(j: unknown): j is ChatOutput {
+  const a = j as Partial<ChatOutput> | null;
+  return !!a && typeof a.reply === 'string' && typeof a.model === 'string'
+    && (a.budgetRM === null || typeof a.budgetRM === 'number')
+    && Array.isArray(a.picks) && a.picks.every((p) => !!p && typeof p.id === 'string' && typeof p.why === 'string');
+}
+
+/** Ask about the conversation. `fresh` asks Gemini again instead of reusing a saved answer. */
+export async function askGemini(input: ChatInput, fresh = false): Promise<ChatOutput> {
   const base = await chatBase();
-  if (!base) throw new ChatError("Ask Gemini isn't available here right now. Browse the catalogue instead.", true);
-  let r: Response;
+  if (!base) throw new ChatError("Ask Gemini isn't available right now.", 'browse');
+  let r: Response, j: unknown;
   try {
-    r = await fetch(`${base}/api/chat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input), signal: AbortSignal.timeout(45000) });
+    // The server gives up after 40 s, so this only fires if the connection itself hangs.
+    r = await fetch(`${base}/api/chat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(fresh ? { ...input, fresh } : input), signal: AbortSignal.timeout(50_000) });
+    j = await r.json().catch(() => null);
   } catch (e) {
-    throw new ChatError((e as Error).name === 'TimeoutError' ? 'Gemini took too long to answer.' : "Couldn't reach Gemini. Check your connection.", true);
+    throw new ChatError((e as Error).name === 'TimeoutError' ? 'Gemini took too long to answer.' : "Couldn't reach Gemini. Check your connection.", 'retry');
   }
-  const j = (await r.json().catch(() => ({}))) as Partial<ChatOutput> & { error?: string };
-  if (r.ok) return j as ChatOutput;
-  if (r.status === 404) throw new ChatError("Ask Gemini isn't available here yet. Browse the catalogue instead.", false);
-  if (r.status === 429) throw new ChatError(j.error ?? 'Gemini is out of free answers for now. Browse the catalogue instead.', false);
-  if (r.status === 422) throw new ChatError(j.error ?? "Gemini didn't answer that one. Try describing the furniture you need.", false);
-  throw new ChatError('Gemini is busy just now.', true);
+  if (r.ok) {
+    if (isAnswer(j)) return j;
+    throw new ChatError("Gemini's answer didn't come through.", 'retry');
+  }
+  const { error, code } = (j ?? {}) as { error?: string; code?: ChatErrorCode };
+  if (r.status === 404) throw new ChatError("Ask Gemini isn't available here yet.", 'browse');
+  if (code === 'off' || code === 'quota' || r.status === 403 || r.status === 503) throw new ChatError(error ?? "Ask Gemini isn't available right now.", 'browse');
+  if (r.status === 429) throw new ChatError(error ?? 'Too many questions just now. Wait a minute and try again.', 'retry');
+  if (r.status === 422) throw new ChatError(error ?? "Gemini didn't answer that one. Try describing the furniture you need.", 'rephrase');
+  if (r.status === 413 || r.status === 400) throw new ChatError(r.status === 413 ? 'This conversation is too long.' : "Something in this conversation couldn't be sent.", 'restart');
+  throw new ChatError('Gemini is busy just now.', 'retry');
 }

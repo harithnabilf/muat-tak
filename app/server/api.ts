@@ -5,7 +5,7 @@
 //   POST /api/chat    -> { reply, picks, budgetRM, model, cached }  body: { messages, listings, room }   (Ask Gemini)
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
-import { ChatCore } from './chat.ts';
+import { ChatCore, ChatHttpError } from './chat.ts';
 import { fileCache, HttpError, loadEnv, Reader } from './reader.ts';
 
 const MAX_BODY = 12 * 1024 * 1024;
@@ -48,7 +48,7 @@ export function createApi(root: string, log: (msg: string) => void = (m) => cons
       return send(res, 404, { error: 'Not found' });
     } catch (e) {
       const status = e instanceof HttpError ? e.status : e instanceof SyntaxError ? 400 : 500;
-      return send(res, status, { error: (e as Error).message });
+      return send(res, status, { error: (e as Error).message, ...(e instanceof ChatHttpError ? { code: e.code } : {}) });
     }
   };
 }

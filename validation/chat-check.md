@@ -14,9 +14,11 @@ What each column means:
 - **Numbers in text**: Gemini wrote a price or a length in its own words, which it is told to leave to the app (shown, not counted).
 - **Corrected**: how many picks code sent back to Gemini to be corrected.
 
-The grader checks these hard rules only, not taste. For example, for "a small sofa" in the holdout set, Gemini's first pick was a 3-seater; the listings carry no colour, so "white if possible" can only be matched from titles.
+The grader checks these hard rules only, not taste or whether a pick was the best one. "10 of 10" means every pick passed every rule above. For example, for "a small sofa" in the holdout set Gemini's first pick was a 3-seater, and "something smaller?" is graded only for type; the listings carry no colour, so "white if possible" can only be matched from titles. The budget and type a pick is checked against in the app come from Gemini's own reading of the question; this grader uses the budget and types we wrote for each question instead.
 
-## Holdout: 10 questions written after the prompt was tuned, scored once
+## Holdout: 10 questions written after the prompt was tuned, run once
+
+No change was made to the prompt or to these expectations after this run.
 
 | Question | Picks (type, price RM, room check) | Type right | Budget kept | No "no" fits | Picks nothing when it should | Language | Numbers in text | Corrected |
 |---|---|---|---|---|---|---|---|---|

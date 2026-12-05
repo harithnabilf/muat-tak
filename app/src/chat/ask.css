@@ -3,6 +3,7 @@
 .sheet.ask {
   width: min(640px, 100%);
   height: min(86vh, 860px);
+  height: min(86dvh, 860px);
   display: flex;
   flex-direction: column;
   overflow: hidden;

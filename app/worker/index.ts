@@ -6,7 +6,7 @@
 //   POST /api/plan    -> { raw, provider, model, cached }   body: { image: dataURL }   (a floor plan)
 //   POST /api/chat    -> { reply, picks, budgetRM, model, cached }   body: { messages, listings, room }   (Ask Gemini)
 // Deploy with tools/deploy-reader.sh (from the repo root).
-import { ChatCore } from '../server/chat.ts';
+import { ChatCore, ChatHttpError } from '../server/chat.ts';
 import { type AnswerCache, HttpError, type ReadOutput, ReaderCore } from '../server/core.ts';
 
 interface RateLimit { limit(o: { key: string }): Promise<{ success: boolean }> }
@@ -86,7 +86,7 @@ export default {
       return send(404, { error: 'Not found' }, h);
     } catch (e) {
       const status = e instanceof HttpError ? e.status : e instanceof SyntaxError ? 400 : 500;
-      return send(status, { error: (e as Error).message }, h);
+      return send(status, { error: (e as Error).message, ...(e instanceof ChatHttpError ? { code: e.code } : {}) }, h);
     }
   },
 };
