@@ -1,0 +1,99 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>MuatTak? · Feng Shui preview</title><style>*{box-sizing:border-box}body{font:17px/1.5 system-ui;color:#223e35;background:#f6f5ef;margin:4vh auto;padding:0 24px;max-width:850px}header{border-bottom:1px solid #c4cec7;padding-bottom:12px}h1{font:44px Georgia;margin:22px 0}main{display:flex;gap:24px;flex-wrap:wrap}section{flex:1;min-width:220px}svg{width:100%;touch-action:none}button{background:#254d41;color:white;border:0;border-radius:8px;padding:12px 18px;font:inherit}label{font-weight:bold;display:block;margin:15px 0}#bed{cursor:grab}small{color:#557061}</style>
+<header>MuatTak? · Local feature preview</header><h1>Try a bedroom layout</h1><main><section><svg id="plan" viewBox="0 0 400 400" aria-label="Bedroom plan"><rect x="2" y="2" width="396" height="396" fill="#eadfcf" stroke="#40594f" stroke-width="4"/><path d="M2 160v80" stroke="#ad783b" stroke-width="7" stroke-dasharray="6 3"/><path d="M398 150v100" stroke="#609ba9" stroke-width="7"/><g id="bed" tabindex="0" aria-label="Bed. Use arrow keys to move."><rect x="-100" y="-48" width="200" height="96" rx="6" fill="#73998b" stroke="#385e50" stroke-width="3"/><rect x="56" y="-37" width="34" height="74" rx="7" fill="#fffaf0"/></g><g id="desk" tabindex="0" role="group" aria-label="Desk"><rect x="-55" y="-25" width="110" height="50" rx="4" fill="#c89562" stroke="#634a36" stroke-width="3"/><rect x="-15" y="-31" width="30" height="8" rx="3" fill="#514539"/></g></svg><small>4 × 4 m · Door on left · Window on right</small></section><section><h2>Furniture placement</h2><p>Select a piece to drag or turn it. The pillow marks the bed head. The dark strip marks the desk seat.</p><label>Selected piece <select id="piece"><option value="bed">Bed</option><option value="desk">Desk</option></select></label><button id="turn">Turn 90°</button><label><input id="enable" type="checkbox"> Chinese Feng Shui (风水) tips</label><div id="tips" aria-live="polite"></div><aside id="guide" hidden><p>Traditional interpretations vary by school. These suggestions do not predict health, luck or wealth.</p><details><summary>Check your room · 常见风水自查 (8)</summary><details><summary>横梁压床 · Beam over the bed</summary><p>Is an exposed beam directly above your pillow or mattress?</p><p>A beam pressing down over the sleeper symbolises pressure in traditional readings.</p><p>Try shifting the bed clear of the beam’s projection.</p><a href="https://winfredquek.com/insights/feng-shui-bedroom-bed-position" target="_blank" rel="noreferrer">Read source</a></details><details><summary>镜子照床 · Mirror reflecting the bed</summary><p>From your pillow, can you see yourself in a mirror or mirrored wardrobe?</p><p>Some schools associate the reflection with activity in a space intended for rest. Other schools welcome bedroom mirrors, especially to see an entrance.</p><p>If you follow the first custom, angle the mirror away or cover it at night.</p><a href="https://winfredquek.com/insights/feng-shui-bedroom-bed-position" target="_blank" rel="noreferrer">Read source</a> · <a href="https://www.anjiecho.com/holistic-spaces-blog/2018/7/8/q-a-sunday-mirrors-bedroom" target="_blank" rel="noreferrer">Another school’s view</a></details><details><summary>床上方悬重物 · Heavy objects overhead</summary><p>Is a bulky cupboard or heavy decoration directly above the bed?</p><p>In bedroom feng shui, a large object overhead can symbolise a burden.</p><p>Try the bed against a different wall, clear of the overhead object.</p><a href="https://mystofa.com/guides/living/feng-shui-bedroom" target="_blank" rel="noreferrer">Read source</a></details><details><summary>尖角对床 · Sharp corner pointing at the pillow</summary><p>Does an exposed cabinet corner point towards the pillow?</p><p>Some practitioners describe a projecting corner as directing sharp qi towards a resting place.</p><p>Turn the cabinet or shift the pillow out of the corner’s line.</p><a href="https://mystofa.com/guides/living/feng-shui-bedroom" target="_blank" rel="noreferrer">Read source</a></details><details><summary>床位见门 · Seeing the bedroom entrance</summary><p>When sitting up against the headboard, can you see who comes in?</p><p>Being able to see the entrance symbolises awareness and a sense of command.</p><p>Try a diagonal view of the door and check the sightline past any tall wardrobe.</p><a href="https://www.anjiecho.com/holistic-spaces-blog/2018/7/8/q-a-sunday-mirrors-bedroom" target="_blank" rel="noreferrer">Read source</a></details><details><summary>座后有靠 · Support behind the desk chair</summary><p>When you sit at your desk, is there a solid wall behind your chair?</p><p>A solid backing symbolises support in the traditional desk position.</p><p>Try placing the chair with its back towards a wall while keeping the door in view.</p><a href="https://www.goodhousekeeping.com/home/decorating-ideas/g69889049/feng-shui-office-ideas-boost-mood/" target="_blank" rel="noreferrer">Read source</a></details><details><summary>入户宜畅 · Clear home entrance</summary><p>Do shoes or storage boxes stop your home’s main door from opening fully?</p><p>The main entrance is traditionally called the mouth of qi. Clutter there symbolises an obstructed welcome.</p><p>Move loose items outside the door’s swing and keep the entry open.</p><a href="https://fengshuisignal.com/rooms/entryway/" target="_blank" rel="noreferrer">Read source</a></details><details><summary>床头与卫生间共墙 · Shared bathroom wall</summary><p>Is the toilet directly behind the wall supporting your headboard?</p><p>Some practitioners avoid this arrangement because they traditionally regard a toilet as an unclean place and prefer a different backing for the head of the bed.</p><p>If this custom matters to you, try another solid wall for the headboard.</p><a href="https://winfredquek.com/insights/feng-shui-bedroom-bed-position" target="_blank" rel="noreferrer">Read source</a></details></details></aside></section></main><script>
+function frontDir(rot        )                   {
+  return rot === 0 ? [0, 1] : rot === 90 ? [-1, 0] : rot === 180 ? [0, -1] : [1, 0];
+}
+                                                     
+
+
+                                                                    
+
+function bedTips(room      , bed     )           {
+  // The scene draws the pillow at local -X and rotates the model by rot + 180°.
+  const footWall = ({ 0: 3, 90: 0, 180: 1, 270: 2 }         )[bed.rot];
+  const headWall = (footWall + 2) % 4;
+  const alongWall = [bed.x, bed.y, room.width - bed.x, room.depth - bed.y];
+  const overlaps = (opening                                                 ) =>
+    alongWall[opening.wall] + bed.w / 2 > opening.offset &&
+    alongWall[opening.wall] - bed.w / 2 < opening.offset + opening.width;
+  const tips           = [];
+  for (const door of room.doors) {
+    if (door.wall === footWall && overlaps(door)) {
+      tips.push(`${bed.label}: the foot faces ${door.label}. In feng shui, a doorway is a path for qi and a bed directly in that path is considered less sheltered. Try moving it sideways.`);
+    }
+  }
+  const gap = [bed.y, room.width - bed.x, room.depth - bed.y, bed.x][headWall] - bed.l / 2;
+  const openingBehind = [...room.windows, ...room.doors].some(o => o.wall === headWall && overlaps(o));
+  if (openingBehind || gap > 10) {
+    tips.push(`${bed.label}: try placing the head of the bed against a solid section of wall. In feng shui, solid backing symbolises stability and support.`);
+  }
+  const parallelToX = bed.rot % 180 === 0;
+  const sideGaps = parallelToX ? [bed.y, room.depth - bed.y] : [bed.x, room.width - bed.x];
+  if (Math.min(...sideGaps) - bed.w / 2 < 10) {
+    tips.push(`${bed.label}: one long side is close to a wall. If you prefer access on both sides, try shifting the bed towards the centre.`);
+  }
+  return tips;
+}
+
+function openingCentre(room      , opening                                                 ) {
+  const mid = opening.offset + opening.width / 2;
+  return [[mid, 0], [room.width, mid], [room.width - mid, room.depth], [0, room.depth - mid]][opening.wall];
+}
+
+function deskTips(room      , desk     )           {
+  const [fx, fy] = frontDir(desk.rot);
+  const seatX = desk.x + fx * desk.w / 2;
+  const seatY = desk.y + fy * desk.w / 2;
+  const tips           = [];
+  for (const door of room.doors) {
+    const [x, y] = openingCentre(room, door);
+    const behind = (x - seatX) * fx + (y - seatY) * fy;
+    if (behind > 0) {
+      tips.push(`${desk.label}: ${door.label} is behind the seated position. In feng shui, seeing arrivals symbolises being prepared. Try turning the desk.`);
+    } else if (behind < 0 && (door.wall % 2 === 0 ? fy !== 0 : fx !== 0)
+      && Math.abs((x - seatX) * fy - (y - seatY) * fx) < door.width / 2) {
+      tips.push(`${desk.label}: your seat faces straight down the centre line of ${door.label}'s opening. Feng shui favours seeing the entrance from a sheltered position. Shift the desk to one side.`);
+    }
+  }
+  return tips;
+}
+
+function openingTips(room      )           {
+  return room.doors.flatMap(door => room.windows.flatMap((window, index) => {
+    if ((door.wall + 2) % 4 !== window.wall) return [];
+    const axis = door.wall % 2;
+    const distance = Math.abs(openingCentre(room, door)[axis] - openingCentre(room, window)[axis]);
+    if (distance >= (door.width + window.width) / 2) return [];
+    return [`${door.label} lines up with window ${index + 1} on the opposite wall. Some practitioners describe this as qi passing straight through. Try placing your chair outside that line.`];
+  }));
+}
+
+const el=id=>document.getElementById(id);
+const room={"width":400,"depth":400,"doors":[{"label":"Door","wall":3,"offset":160,"width":80}],"windows":[{"wall":1,"offset":150,"width":100}]};
+const pieces={bed:{label:'Bed',x:240,y:200,l:200,w:96,rot:0},desk:{label:'Desk',x:85,y:70,l:110,w:50,rot:90}};
+function draw(){
+ for(const [id,p] of Object.entries(pieces)){
+  const halfX=(p.rot%180?p.w:p.l)/2, halfY=(p.rot%180?p.l:p.w)/2;
+  p.x=Math.max(halfX,Math.min(400-halfX,p.x));
+  p.y=Math.max(halfY,Math.min(400-halfY,p.y));
+  el(id).setAttribute('transform','translate('+p.x+' '+(400-p.y)+') rotate('+(-p.rot)+')');
+ }
+ const list=el('tips');list.replaceChildren();
+ el('guide').hidden=!el('enable').checked; if(!el('enable').checked)return;
+ const tips=[...bedTips(room,pieces.bed),...deskTips(room,pieces.desk),...openingTips(room)];
+ for(const tip of tips.length?tips:['No suggestions for this layout.']){
+  const row=document.createElement('p');row.textContent=tip;list.append(row);
+ }
+}
+el('turn').onclick=()=>{const p=pieces[el('piece').value];p.rot=(p.rot+90)%360;draw()};
+el('enable').onchange=draw;
+for(const [id,p] of Object.entries(pieces)){
+ const box=el(id);let drag;
+ box.onfocus=()=>el('piece').value=id;
+ box.onpointerdown=e=>{el('piece').value=id;drag=[e.clientX,e.clientY,p.x,p.y];box.setPointerCapture(e.pointerId)};
+ box.onlostpointercapture=()=>drag=null;
+ box.onpointermove=e=>{if(!drag)return;const k=400/el('plan').getBoundingClientRect().width;p.x=drag[2]+(e.clientX-drag[0])*k;p.y=drag[3]-(e.clientY-drag[1])*k;draw()};
+ box.onkeydown=e=>{const d={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[e.key];if(d){e.preventDefault();p.x+=d[0];p.y+=d[1];draw()}};
+}
+draw();
+</script></html>

@@ -55,7 +55,7 @@ export const fmtCm = (n: number | null | undefined) => (n === null || n === unde
 
 export function KindIcon({ kind, size = 28 }: { kind: string; size?: number }) {
   const s = { width: size, height: size };
-  const common = { fill: 'none', stroke: '#1d1d1f', strokeWidth: 1.6, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+  const common = { fill: 'none', stroke: '#0a0a0a', strokeWidth: 1.6, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
   if (kind === 'sofa') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M6 14v-3a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v3M4 15a2 2 0 0 1 4 0v3h16v-3a2 2 0 0 1 4 0v8H4zM7 23v2M25 23v2" /></svg>;
   if (kind === 'wardrobe') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M8 4h16v22H8zM16 4v22M14 14v3M18 14v3M9 26v2M23 26v2" /></svg>;
   if (kind === 'bookcase') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M9 3h14v26H9zM9 10h14M9 16h14M9 22h14" /></svg>;
@@ -65,4 +65,22 @@ export function KindIcon({ kind, size = 28 }: { kind: string; size?: number }) {
   if (kind === 'chair') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M10 4h12v11H10zM8 17h16M16 17v6M9 27l7-4 7 4M16 23v4" /></svg>;
   if (kind === 'tv') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M3 18h26v7H3zM16 18v7M6 25v2M26 25v2M9 5h14v10H9z" /></svg>;
   return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M6 8h20v16H6z" /></svg>;
+}
+
+/**
+ * A centred page (welcome, sign-in, a shared room) on the 12-column grid: the full width on phones,
+ * 10 columns on large phones, 8 or 9 on tablets, then 7 or 6 (narrow: 5, then 4) on laptops and up.
+ */
+export function CenteredPage({ narrow = false, className = '', cardClass = '', children }: { narrow?: boolean; className?: string; cardClass?: string; children: React.ReactNode }) {
+  return (
+    <div className={`welcome ${className}`.trim()}>
+      <div className="container">
+        <div className="grid-row justify-content-center">
+          <div className={narrow ? 'col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4' : 'col-12 col-sm-10 col-md-9 col-lg-7 col-xl-6'}>
+            <div className={`welcome-card ${cardClass}`.trim()}>{children}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

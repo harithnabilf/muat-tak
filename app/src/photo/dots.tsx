@@ -1,4 +1,4 @@
-// Shared by "Measure from a photo" and "Import a floor plan": a full-screen sheet, an image loaded
+// Used by "Import a floor plan": a full-screen sheet, an image loaded
 // upright and scaled down, and dots the user drags onto it. Dots move by how far the finger moves
 // (they don't jump under it), a loupe shows what is under the dot being moved, and arrow keys nudge
 // a focused dot (one screen pixel, ten with Shift).

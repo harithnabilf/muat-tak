@@ -1,9 +1,9 @@
 // The listing at true scale: the assembled item next to the boxes it ships in.
 import { OrbitControls } from '@react-three/drei';
-import { Html } from './Html';
 import { Canvas } from '@react-three/fiber';
 import type { Listing } from '../data/types';
 import { Furniture } from './Furniture';
+import { Label3D } from './Label3D';
 import { StudioLight } from './look';
 
 export function ProductScene({ l }: { l: Listing }) {
@@ -22,12 +22,12 @@ export function ProductScene({ l }: { l: Listing }) {
       <mesh rotation-x={-Math.PI / 2} position={[cx, 0, 0]} receiveShadow><planeGeometry args={[span * 2, 600]} /><meshStandardMaterial color="#ebe8e2" roughness={0.9} /></mesh>
       <group>
         <Furniture kind={l.kind} l={L} w={W} h={H} colour={l.colour} glb={l.model?.glb} />
-        <Html center position={[0, H + 22, 0]}><div className="label3d big">Assembled {Math.round(L)} × {Math.round(W)} × {l.assembled.h.value === null ? '?' : Math.round(H)} cm</div></Html>
+        <Label3D position={[0, H + 22, 0]} className="label3d big">Assembled {Math.round(L)} × {Math.round(W)} × {l.assembled.h.value === null ? '?' : Math.round(H)} cm</Label3D>
       </group>
       {placed.map((p, i) => (
         <group key={i} position={[p.px, 0, 0]}>
           <Furniture kind="box" l={p.c} w={p.b} h={p.a} colour="#c9a46c" boxColour="#7a5a2a" />
-          <Html center position={[0, p.a + 20, 0]}><div className="label3d">Box {Math.round(p.c)} × {Math.round(p.b)} × {Math.round(p.a)} cm</div></Html>
+          <Label3D position={[0, p.a + 20, 0]} className="label3d">Box {Math.round(p.c)} × {Math.round(p.b)} × {Math.round(p.a)} cm</Label3D>
         </group>
       ))}
       <OrbitControls makeDefault target={[cx, 40, 0]} enableDamping />
