@@ -37,6 +37,7 @@ export const LISTINGS: Listing[] = [
     boxes: [box('KLIPPAN 2-seat sofa', 90, 39, 202, 49.18)],
     missing: [],
     colour: '#2b2b2e',
+    model: { glb: 'models/ikea-klippan-hi3d.glb', hi3dLink: 'https://www.hi3d.ai/3d-model/4da0ff826b1044558a313d969c6cb188' },
   },
   {
     ...ikeaCommon,
@@ -50,6 +51,7 @@ export const LISTINGS: Listing[] = [
     boxes: [box('GLOSTAD 2-seat sofa', 66, 21, 118, 20.15)],
     missing: [{ field: 'Overall height', askSeller: { original: 'What is the overall height of the sofa?', en: 'What is the overall height of the sofa?' } }],
     colour: '#4a4d52',
+    model: { glb: 'models/ikea-glostad-hi3d.glb', hi3dLink: 'https://www.hi3d.ai/3d-model/a75dd993d58e48bc8ae1081e5451969c' },
   },
   {
     ...ikeaCommon,
@@ -63,6 +65,7 @@ export const LISTINGS: Listing[] = [
     boxes: [box('FRIHETEN package 1', 91, 20, 206, 46.86), box('FRIHETEN package 2', 93, 36, 207, 56.45)],
     missing: [],
     colour: '#b9b6ae',
+    model: { glb: 'models/ikea-friheten-hi3d.glb', hi3dLink: 'https://www.hi3d.ai/3d-model/0f00259c15bd495180bedf87e2be4cc6' },
   },
   {
     ...ikeaCommon,
@@ -76,6 +79,7 @@ export const LISTINGS: Listing[] = [
     boxes: [box('BILLY bookcase', 29, 13, 206, 40.0)],
     missing: [],
     colour: '#f2f1ec',
+    model: { glb: 'models/ikea-billy-hi3d.glb', hi3dLink: 'https://www.hi3d.ai/3d-model/c7cc92bcd6244ad6ae1ca40497a2f9b0' },
   },
   {
     ...ikeaCommon,
@@ -89,6 +93,7 @@ export const LISTINGS: Listing[] = [
     boxes: [box('KLEPPSTAD package 1', 56, 5, 181, 24.5), box('KLEPPSTAD package 2', 56, 6, 181, 30.74)],
     missing: [],
     colour: '#f4f4f2',
+    model: { glb: 'models/ikea-kleppstad-hi3d.glb', hi3dLink: 'https://www.hi3d.ai/3d-model/a9aea0bb91654553a594d8d88e4ac309' },
   },
   {
     ...ikeaCommon,
@@ -102,6 +107,7 @@ export const LISTINGS: Listing[] = [
     boxes: [box('LAGKAPTEN table top', 60, 3, 120, 7.09), box('ADILS leg', 12, 6, 75, 0.86, 4)],
     missing: [],
     colour: '#f6f6f4',
+    model: { glb: 'models/ikea-lagkapten-hi3d.glb', hi3dLink: 'https://www.hi3d.ai/3d-model/b6a96a184fea48448ee32644d28060be' },
   },
 ];
 
@@ -165,6 +171,7 @@ LISTINGS.push(
     assemblyFee: notStated<number>('No assembly service offered: you build it (the seller says two people)'),
     missing: [ASK_BOX],
     colour: '#f4f4f2',
+    model: { glb: 'models/lazada-essehome-wardrobe-hi3d.glb', hi3dLink: 'https://www.hi3d.ai/3d-model/361c4b88b29b4c86840312df360a7261' },
   },
   {
     ...lazadaCommon,
@@ -186,6 +193,7 @@ LISTINGS.push(
     assemblyFee: notStated<number>('No assembly service offered: the four legs screw in'),
     missing: [ASK_BOX],
     colour: '#f6f6f4',
+    model: { glb: 'models/lazada-kekee-desk-hi3d.glb', hi3dLink: 'https://www.hi3d.ai/3d-model/529dab03123e47b298fad929d57045e8' },
   },
   {
     ...lazadaCommon,
@@ -207,6 +215,7 @@ LISTINGS.push(
     assemblyFee: st(30, 'Listing text: "INSTALLATION service may have ADDITIONAL Charges RM 30", Klang Valley only'),
     missing: [ASK_BOX],
     colour: '#7d8084',
+    model: { glb: 'models/lazada-oskar-sofa-hi3d.glb', hi3dLink: 'https://www.hi3d.ai/3d-model/9a296e536e81485996b616251e6607dd' },
   },
   {
     ...lazadaCommon,
@@ -228,6 +237,7 @@ LISTINGS.push(
     assemblyFee: { value: 0, status: 'estimated', source: 'A mattress has nothing to assemble' },
     missing: [{ field: 'Packed size', askSeller: { original: 'Tilam ini dihantar dalam gulungan (vakum) atau rata? Berapa saiz dan berat bungkusannya?', en: 'Does the mattress come rolled (vacuum-packed) or flat? What is the size and weight of the package?' } }],
     colour: '#f1eee8',
+    model: { glb: 'models/lazada-spinarez-mattress-hi3d.glb', hi3dLink: 'https://www.hi3d.ai/3d-model/8e4b839f71c4405ea3526c263432b92b' },
   },
 );
 

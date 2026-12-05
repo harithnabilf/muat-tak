@@ -36,6 +36,7 @@ The app works fully offline on saved listings, and anyone can add a listing by t
 - `#/app` puts Muat Tak? in the phone's Share menu (below). `#/shared…` is where a shared screenshot opens.
 - **Ask Gemini** (first chip in the listing rail) asks what you need in your own words and recommends listings: see [Ask Gemini](#ask-gemini).
 - **Browse 37 more** (next to it) opens the Lazada catalogue: filter by type and see which items have a clear spot against a wall in your room.
+- `node scripts/render-thumbs.mjs` redraws the listing rail's pictures (`public/thumbs/`) after a model is added or changed. It starts the dev server and a headless Chrome itself.
 
 ## Share a screenshot from your phone
 
@@ -61,7 +62,7 @@ Take a screenshot of any listing, tap **Share**, pick **Muat Tak?**, and the app
 | Job | Done by |
 |---|---|
 | Read a listing (up to 4 screenshots or pasted text, any language) into sizes, boxes, price, what it was read from, and what is missing | Vision LLM through the proxy (local server or the public Cloudflare Worker): Gemini Flash-Lite, then Gemini Flash, Mistral Small and an OpenRouter free model if one fails. Model names are taken from each provider's model list at start-up, not hard-coded. |
-| Turn a product photo into a 3D model | Hi3D (v3.0 quality). One model so far: the UNICO ALISA sofa, made from the seller's Lazada photo. Every other listing is a stand-in, and `#/models` says which. |
+| Turn a product photo into a 3D model | Hi3D (v3.0 quality). All 11 sample listings have one, each made from one product photo: IKEA's own photo for the six IKEA items, the seller's photo for the five Lazada ones (for two of them a Hi3D image edit first took away the room and props). Each is shrunk for the web with `tools/shrink-hi3d.sh` (about 46 MB to 0.3 to 0.46 MB); `tools/hi3d-fix.mjs` repaired four (a missing back panel, marks in two textures, a model made sideways) and stretched four to their listed size, where Hi3D's proportions from one photo were off by a fifth to a quarter. The listing rail shows a picture of each model, drawn by `scripts/render-thumbs.mjs`. Catalogue items and listings people add are stand-ins, and `#/models` says which. |
 | Draft the question to the seller in the listing's language | The same LLM call, for what the listing leaves out; deterministic templates for fees offline |
 | Recommend listings from what a person says they need (Ask Gemini) | Gemini Flash-Lite, Gemini only, choosing from the app's own listings; code checks every pick |
 | Decide Muat and Berbaloi | Deterministic code, no LLM |

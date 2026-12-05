@@ -1,1 +1,12 @@
-{"task_id": "8e4b839f71c4405ea3526c263432b92b", "item": "SpinaRez Comfort360 queen mattress (lazada-spinarez-mattress)", "version": "v3.0", "model_type": "quality", "points": 45, "created_utc": "2026-12-05T14:01Z", "source": "seller's product photo (gallery-01), title text cropped off, 512 px WEBP"}
+{
+ "task_id": "8e4b839f71c4405ea3526c263432b92b",
+ "item": "SpinaRez Comfort360 queen mattress (lazada-spinarez-mattress)",
+ "version": "v3.0",
+ "model_type": "quality",
+ "points": 45,
+ "created_utc": "2026-12-05T14:01Z",
+ "source": "seller's product photo (gallery-01), title text cropped off, 512 px WEBP",
+ "model_page": "https://www.hi3d.ai/3d-model/8e4b839f71c4405ea3526c263432b92b",
+ "web_model": "app/public/models/lazada-spinarez-mattress-hi3d.glb",
+ "repair": "Hi3D made it with the long side front to back, about a quarter too thick and an eighth too wide: stretched to the listed 150 x 25.4 x 190 cm, then turned 90 degrees about the vertical (tools/hi3d-fix.mjs --fit 150 25.4 190 --turn 90) before shrinking."
+}
