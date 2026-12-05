@@ -50,8 +50,10 @@ export default function App() {
   const listings = allListings(extraListings);
   const listing = listings.find((l) => l.id === listingId) ?? listings[0];
   const room = useRoom(), opt = useOptions();
-  const [adding, setAdding] = useState(false);
-  const [browsing, setBrowsing] = useState(false);
+  // A sheet belongs to the page it was opened on: going to another page closes it.
+  const [addingAt, setAddingAt] = useState<string | null>(null);
+  const [browsingAt, setBrowsingAt] = useState<string | null>(null);
+  const adding = addingAt === hash, browsing = browsingAt === hash;
   // The rail keeps the hand-read listings, any you added, and the catalogue item you picked.
   const picked = CATALOG.find((l) => l.id === listing.id);
   const rail = [...(picked ? [picked] : []), ...LISTINGS, ...extraListings];
@@ -85,18 +87,18 @@ export default function App() {
         </div>
       </header>
       <div className="rail" role="list">
-        <button className="chip add browse" onClick={() => setBrowsing(true)}>
+        <button className="chip add browse" onClick={() => setBrowsingAt(hash)}>
           <div className="thumb" aria-hidden="true"><KindIcon kind="drawers" /></div>
           <div><div className="t1">Browse {CATALOG.length} more</div><div className="t2">Lazada catalogue: which fit your room</div></div>
         </button>
         {rail.map((l) => <Chip key={l.id} l={l} active={l.id === listing.id} onClick={() => setListing(l.id)} />)}
-        <button className="chip add" onClick={() => setAdding(true)} aria-label="Add a listing">
+        <button className="chip add" onClick={() => setAddingAt(hash)} aria-label="Add a listing">
           <div className="thumb" aria-hidden="true">+</div>
           <div><div className="t1">Add a listing</div><div className="t2">Screenshot or type it in</div></div>
         </button>
       </div>
-      {adding && <AddListing onClose={() => setAdding(false)} />}
-      {browsing && <Catalogue onClose={() => setBrowsing(false)} />}
+      {adding && <AddListing onClose={() => setAddingAt(null)} />}
+      {browsing && <Catalogue onClose={() => setBrowsingAt(null)} />}
       <Workspace listing={listing} room={room} opt={opt} />
     </div>
   );
