@@ -1,25 +1,31 @@
-// Browser side of the listing reader. The proxy holds the keys; here we only ask whether it is there
-// and send it screenshots or text. On the public static site there is no proxy, so health fails and
-// the app offers typing the numbers in instead.
+// Browser side of the listing reader. The keys stay on a server; here we only find a reader, ask
+// whether it is up, and send it screenshots or text. A local proxy (npm run dev or npm run serve) is
+// tried first, then the public reader (a Cloudflare Worker, worker/index.ts) that the public site uses.
+// If neither answers, the app offers typing the numbers in instead.
 import { useEffect, useState } from 'react';
 
-export interface Health { ok: boolean; providers: string[] }
+/** The public reader. Override with VITE_READER_URL at build time; empty turns it off. */
+export const PUBLIC_READER: string = (import.meta.env.VITE_READER_URL ?? 'https://muat-tak-reader.PLACEHOLDER.workers.dev').trim().replace(/\/+$/, '');
+
+export interface Health { ok: boolean; providers: string[]; base: string; public: boolean }
+
+async function probe(base: string, ms: number): Promise<Health | null> {
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), ms);
+    const r = await fetch(`${base}/api/health`, { signal: ctl.signal });
+    clearTimeout(t);
+    if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) return null;
+    const j = (await r.json()) as { ok: boolean; providers: string[] };
+    return j.ok ? { ...j, base, public: base !== '.' } : null;
+  } catch {
+    return null;
+  }
+}
 
 let healthOnce: Promise<Health | null> | null = null;
 export function checkHealth(): Promise<Health | null> {
-  healthOnce ??= (async () => {
-    try {
-      const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 2500);
-      const r = await fetch('./api/health', { signal: ctl.signal });
-      clearTimeout(t);
-      if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) return null;
-      const j = (await r.json()) as Health;
-      return j.ok ? j : null;
-    } catch {
-      return null;
-    }
-  })();
+  healthOnce ??= (async () => (await probe('.', 2500)) ?? (PUBLIC_READER ? await probe(PUBLIC_READER, 8000) : null))();
   return healthOnce;
 }
 
@@ -32,7 +38,14 @@ export function useReaderHealth(): Health | null | 'checking' {
 export interface ReadResult { raw: unknown; provider: string; model: string; cached: boolean }
 
 export async function readListing(input: { images: string[]; text: string; url: string }): Promise<ReadResult> {
-  const r = await fetch('./api/read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
+  const base = (await checkHealth())?.base ?? '.';
+  let r: Response;
+  try {
+    r = await fetch(`${base}/api/read`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
+  } catch {
+    throw new Error('Could not reach the listing reader. Check your connection, or type the numbers in below.');
+  }
+  if (r.status === 502 || r.status === 503) throw new Error('The AI reader is busy or out of free reads for today. Try again later, or type the numbers in below.');
   const j = await r.json().catch(() => ({ error: `The reader answered ${r.status}` }));
   if (!r.ok) throw new Error(j.error ?? `The reader answered ${r.status}`);
   return j as ReadResult;
