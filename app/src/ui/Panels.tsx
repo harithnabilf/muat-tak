@@ -53,7 +53,7 @@ export function ListingCard({ l }: { l: Listing }) {
           <StateBadge state="unknown" text="Seller didn't state this" /> {m.field}
         </div>
       ))}
-      <div className="small muted" style={{ marginTop: 8 }}>{l.provenance}{l.placeholder ? ' · PLACEHOLDER' : ''}</div>
+      {l.placeholder && <div className="small muted" style={{ marginTop: 8 }}>Example listing</div>}
     </div>
   );
 }
@@ -84,7 +84,7 @@ export function MuatList({ r, thresholds = WALKWAY_DEFAULTS }: { r: MuatResult; 
       </ul>
       {r.prayer && <div className="small" style={{ marginTop: 8, color: r.prayer.state === 'yes' ? 'var(--ink-2)' : r.prayer.state === 'unknown' ? 'var(--unk)' : r.prayer.state === 'close' ? 'var(--close)' : 'var(--no)' }}>{r.prayer.reason}</div>}
       <div className="small muted" style={{ marginTop: 8 }}>
-        Walkway colours are our defaults, not a standard: {thresholds.green} cm or more is clear, {thresholds.amber}–{thresholds.green} cm is tight, under {thresholds.amber} cm blocks the way. Widths are measured on a 5 cm grid.
+        Walkways: {thresholds.green} cm or more is clear, {thresholds.amber}–{thresholds.green} cm is tight, under {thresholds.amber} cm is blocked.
       </div>
     </>
   );
@@ -114,9 +114,9 @@ export function CostCard({ c, listing }: { c: CostResult; listing: Listing }) {
           </tr>
         </tbody>
       </table>
-      {c.isSubtotal && <div className="small" style={{ marginTop: 8, color: 'var(--close)' }}>Not yet known: {c.unknownLabels.join(', ')}. The real total is higher than this subtotal.</div>}
+      {c.isSubtotal && <div className="small" style={{ marginTop: 8, color: 'var(--close)' }}>Not yet known: {c.unknownLabels.join(', ')}.</div>}
       {c.warnings.map((w) => <div key={w} className="small" style={{ marginTop: 8, color: 'var(--no)' }}>{w}</div>)}
-      {listing.platform === 'lazada' && LISTING_IDS.has(listing.id) && <div className="small muted" style={{ marginTop: 8 }}>Delivery is what the listing showed for a Kuala Lumpur postcode on 5 Dec 2026. Other areas, and East Malaysia above all, can cost more or not be served.</div>}
+      {listing.platform === 'lazada' && LISTING_IDS.has(listing.id) && <div className="small muted" style={{ marginTop: 8 }}>Delivery quoted for Kuala Lumpur. Elsewhere may cost more.</div>}
       {listing.platform === 'ikea' && (
         <div className="row wrap" style={{ marginTop: 12 }}>
           <span className="small muted">Your IKEA delivery zone:</span>

@@ -47,11 +47,7 @@ function toRoom(d: Draft): Room | null {
   return { ...d, measured, width: d.width, depth: d.depth, placeholder: false, source: `Measured by you, ${date}${how ? `; ${how}` : ''}${ex ? `; ${ex} example size${ex > 1 ? 's' : ''} not measured` : ''}` };
 }
 
-const HOW_LABEL: Record<MeasuredHow, [string, string, string]> = {
-  plan: ['plan', 'stated', 'From a floor plan: plan sizes are nominal (often to the middle of the walls), check tight spots with a tape'],
-  typed: ['typed', 'stated', 'Typed in by you'],
-};
-const EXAMPLE_LABEL: [string, string, string] = ['example', 'placeholder', 'Our typical size, not measured. Replace it with what you measure.'];
+const EXAMPLE_TIP = 'A typical size, not measured. Replace it with yours.';
 
 // ---------- a length field that says where its number came from ----------
 function Len({ label, value, onChange, how, hint, example, required, min = 1, max = 2000 }: {
@@ -88,10 +84,7 @@ function Len({ label, value, onChange, how, hint, example, required, min = 1, ma
         <span className="inrow">
           <input inputMode="decimal" value={shown} aria-label={`${label}, in cm`} onFocus={() => setErr('')} onChange={(e) => setText(e.target.value)} onBlur={(e) => commit(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && commit((e.target as HTMLInputElement).value)} />
           <span className="unit">cm</span>
-          {value !== null && (() => {
-            const [t, cls, tip] = how ? HOW_LABEL[how] : example ? EXAMPLE_LABEL : HOW_LABEL.typed;
-            return <span className={`src ${cls}`} title={tip}>{t}</span>;
-          })()}
+          {value !== null && !how && example && <span className="src placeholder" title={EXAMPLE_TIP}>example</span>}
         </span>
       </label>
       {hint && <div className="small muted">{hint}</div>}
@@ -306,7 +299,7 @@ export function RoomEditor() {
     closePlan();
     setFocusWall(null);
     const n = (k: number, one: string) => `${k} ${one}${k > 1 ? 's' : ''}`;
-    setNote(`Room filled in from the plan: ${Math.round(made.width)} × ${Math.round(made.depth)} cm, ${n(made.doors.length, 'door')}${made.windows.length ? `, ${n(made.windows.length, 'window')}` : ''}${brings ? `, ${made.fixed.length} piece${made.fixed.length > 1 ? 's' : ''} of furniture` : ''}.${moved ? ` ${moved} piece${moved > 1 ? 's' : ''} of furniture didn't fit where ${moved > 1 ? 'they were' : 'it was'} and moved: check ${moved > 1 ? 'them' : 'it'} on the plan.` : ''} A plan shows no heights: add the ceiling${made.windows.length ? ', the window sills' : ''}${brings ? ' and each piece\'s height' : ''} when you can measure them.`);
+    setNote(`Room added from the plan: ${Math.round(made.width)} × ${Math.round(made.depth)} cm.${moved ? ` ${n(moved, 'piece')} of furniture moved to fit: check ${moved > 1 ? 'them' : 'it'} on the plan.` : ''} Add the ceiling height when you can.`);
   };
 
   const save = () => { if (room) { setRoom(room); window.location.hash = '#/muat'; } };
@@ -346,17 +339,17 @@ export function RoomEditor() {
         </div>
 
         <div className="editor-steps col-12 col-md-7 col-lg-5 col-xl-4">
-          <button className="btn plan-btn" onClick={() => setPlanOpen(true)}>Start from a floor plan <span className="muted small">AI reads it, you check it</span></button>
+          <button className="btn plan-btn" onClick={() => setPlanOpen(true)}>Start from a floor plan</button>
           {note && <div className="panel small" role="status" style={{ background: 'var(--yes-bg)' }}>{note}</div>}
           {planOpen && <PlanImport onImport={importPlan} onClose={closePlan} />}
           <div className="panel how small"><strong>Measure with a tape</strong> and type each length in cm.</div>
 
           <section className="panel">
             <h2>1 · The walls</h2>
-            <div className="small muted" style={{ marginBottom: 8 }}>Stand in the doorway, facing into the room. Measure along the floor, corner to corner.</div>
+            <div className="small muted" style={{ marginBottom: 8 }}>Stand in the doorway, facing in. Measure along the floor.</div>
             <Len label="Door wall, corner to corner" value={d.width} how={how('width')} onChange={(v, h) => { set({ width: v }); mark('width', h); }} min={100} max={1500} />
             <Len label="Side wall, corner to corner" value={d.depth} how={how('depth')} onChange={(v, h) => { set({ depth: v }); mark('depth', h); }} min={100} max={1500} />
-            <Len label="Ceiling height" value={d.ceiling} how={how('ceiling')} hint="Optional. Leave it empty if you can’t measure it." onChange={(v, h) => { set({ ceiling: v }); mark('ceiling', h); }} min={180} max={600} />
+            <Len label="Ceiling height" value={d.ceiling} how={how('ceiling')} hint="Optional" onChange={(v, h) => { set({ ceiling: v }); mark('ceiling', h); }} min={180} max={600} />
           </section>
 
           <section className="panel">
@@ -393,7 +386,7 @@ export function RoomEditor() {
 
           <section className="panel">
             <h2>4 · Furniture already there</h2>
-            <div className="small muted" style={{ marginBottom: 8 }}>Add each piece, enter its size, then drag it on the plan to where it stands.</div>
+            <div className="small muted" style={{ marginBottom: 8 }}>Add each piece, then drag it into place on the plan.</div>
             {d.fixed.map((f) => (
               <div key={f.id} className={`sub-card${sel === f.id ? ' selected' : ''}`} onPointerDown={() => { setSel(f.id); setFocusWall(null); }}>
                 <div className="row between">
@@ -412,12 +405,11 @@ export function RoomEditor() {
               </div>
             ))}
             <div className="row wrap" style={{ gap: 8 }}>{KINDS.map((k) => <button key={k.kind} className="btn" disabled={!room} onClick={() => addFixed(k)}>+ {k.label}</button>)}</div>
-            {d.fixed.length > 0 && <div className="small muted" style={{ marginTop: 6 }}>New pieces start at our typical size. Replace it with what you measure.</div>}
           </section>
 
           <section className="panel">
             <h2>5 · Floor and lift</h2>
-            <div className="small muted" style={{ marginBottom: 8 }}>Used for the delivery cost: carrying a big item upstairs often costs extra.</div>
+            <div className="small muted" style={{ marginBottom: 8 }}>For the delivery cost.</div>
             <div className="field len">
               <label><span className="lbl">Floor (0 = ground)</span>
                 <span className="inrow"><input inputMode="numeric" value={d.floor ?? ''} onChange={(e) => { const n = parseInt(e.target.value, 10); set({ floor: Number.isFinite(n) && n >= 0 && n < 100 ? n : null }); }} /></span>
@@ -447,7 +439,7 @@ export function RoomEditor() {
               {saved && <button className="btn" onClick={() => { if (confirm('Delete your room from this device?')) { setRoom(null); setD(blank()); } }}>Delete room</button>}
             </div>
             {shared && <div className="small" style={{ marginTop: 8, wordBreak: 'break-all' }}>{shared}</div>}
-            <div className="small muted" style={{ marginTop: 8 }}>Your room stays on this device. The link carries the measurements, nothing else.</div>
+            <div className="small muted" style={{ marginTop: 8 }}>Saved on this device only.</div>
           </section>
         </div>
       </div>
