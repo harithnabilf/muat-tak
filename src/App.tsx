@@ -10,7 +10,6 @@ import { ModelsPage } from './ui/Models';
 import { RoomEditor, SharedRoom } from './ui/RoomEditor';
 import { AccountButton, SignIn } from './ui/SignIn';
 import { Logo } from './ui/brand';
-import { Landing } from './ui/Landing';
 import { Rail } from './ui/Rail';
 import { GetApp } from './share/GetApp';
 import { SharedIn } from './share/SharedIn';
@@ -51,28 +50,27 @@ export default function App() {
   }, [hash]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (hash.startsWith('#/signin')) return <SignIn />;
-  if (hash.startsWith('#/home')) return <Landing hasRoom={hasRoom} />;
   if (hash.startsWith('#/models')) return <ModelsPage listings={listings} />;
   if (hash.startsWith('#/demo')) return <Demo listing={listing} room={room} opt={opt} />;
   if (hash.startsWith('#/room/')) return <SharedRoom code={hash.slice('#/room/'.length)} />;
   if (hash.startsWith('#/room')) return <RoomEditor />;
   if (hash.startsWith('#/app')) return <GetApp />;
+  // Everything else opens the app itself: your room, or the example room until you make one.
   const sharing = hash.startsWith('#/shared'); // screenshots sent from the phone's Share menu
-  if (!hasRoom && !sharing && !hash.startsWith('#/example') && !hash.match(/^#\/(muat|berbaloi)/)) return <Landing hasRoom={false} />;
 
   return (
     <div className="app">
       <header className="topbar">
-        <a className="logo-link" href="#/home"><Logo height={24} /><small>Will it fit?</small></a>
+        <a className="logo-link" href="#/"><Logo height={24} /><small>Will it fit?</small></a>
         <nav className="center segmented" aria-label="Verdict">
           {VIEWS.map((x) => (
             <button key={x.v} aria-pressed={view === x.v} onClick={() => setView(x.v)}>{x.word} <small>{x.gloss}</small></button>
           ))}
         </nav>
         <div className="right">
-          <a className="btn" href="#/room">{hasRoom ? 'Your room' : 'Create your room'}</a>
+          <a className={hasRoom ? 'btn' : 'btn primary'} href="#/room">{hasRoom ? 'Your room' : 'Create your room'}</a>
           <a className="btn" href="#/models">3D models</a>
-          <a className="btn primary" href="#/demo">Demo</a>
+          <a className={hasRoom ? 'btn primary' : 'btn'} href="#/demo">Demo</a>
           <AccountButton />
         </div>
       </header>

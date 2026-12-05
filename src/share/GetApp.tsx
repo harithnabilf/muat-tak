@@ -77,7 +77,7 @@ export function GetApp() {
   return (
     <div className="get-app">
       <header className="ga-top">
-        <a className="logo-link" href="#/home" aria-label="Muat Tak? home"><Logo height={24} /></a>
+        <a className="logo-link" href="#/" aria-label="Muat Tak?, back to the app"><Logo height={24} /></a>
         <a className="btn" href="#">Back to the app</a>
       </header>
       <main className="ga-main">
