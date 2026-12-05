@@ -59,7 +59,7 @@ export function Catalogue({ onClose }: { onClose: () => void }) {
         <div className="row between">
           <div>
             <h2 id="cat-title" style={{ margin: 0 }}>Lazada catalogue</h2>
-            <div className="small muted">{CATALOG.length} popular listings</div>
+            <div className="small muted">{CATALOG.length} popular listings. Sizes are as listed: check before you buy.</div>
           </div>
           <button className="btn" onClick={onClose}>Close</button>
         </div>

@@ -74,7 +74,7 @@ export function PhotoMeasure({ title, where, min, max, onUse, onClose }: {
             <input type="file" accept="image/*" capture="environment" onChange={(e) => pick(e.target)} className="vh" />
           </label>
           {loadErr && <div className="small" style={{ color: 'var(--no)' }}>{loadErr}</div>}
-          <div className="small muted" style={{ maxWidth: 420, textAlign: 'center' }}>The photo stays on this phone.</div>
+          <div className="small muted" style={{ maxWidth: 420, textAlign: 'center' }}>Only points on the same wall as the sheet measure correctly. The photo stays on this phone.</div>
         </div>
       ) : (
         <>
