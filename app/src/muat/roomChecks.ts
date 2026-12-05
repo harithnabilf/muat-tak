@@ -274,6 +274,8 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
   if (!room.doors.length) { bump('unknown'); reasons.push('The room has no door yet, so walkways cannot be checked. Add the door in Your room.'); }
   // Height: against the ceiling, and the diagonal needed to stand a flat-pack item up after building it on the floor.
   let tooTall = false;
+  // Said after every problem, so the first reason shown is always what actually stands in the way.
+  let ceilingNote: string | null = null;
   if (placed && placed.heightUnknown) {
     bump('unknown'); reasons.push("The listing doesn't state its height, so it is not checked against the ceiling");
   } else if (placed) {
@@ -285,7 +287,7 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
     const need = placed.tiltUp ? diag : placed.h;
     const what = placed.tiltUp ? `Standing it up after building it on the floor needs ${Math.round(need)} cm (its height and depth on the diagonal)` : `It is ${Math.round(need)} cm tall`;
     if (need > limit) { tooTall = ceil !== null; bump(ceil === null ? 'unknown' : 'no'); reasons.push(`${what}; ${ceilText}`); }
-    else if (ceil === null) reasons.push(`${what}; ${ceilText}`);
+    else if (ceil === null) ceilingNote = `${what}; ${ceilText}`;
     else if (ceil - need < tolerance) { bump('close'); reasons.push(`${what}; ${ceilText}, less than ${tolerance} cm to spare`); }
     // Not stated whether it comes flat-packed: if it does, it has to be stood up.
     if (placed.tiltUp === null && diag > limit) {
@@ -307,6 +309,7 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
     : overlaps.length ? `Doesn't fit here: it overlaps ${overlaps.join(' and ')}`
     : tooTall ? "Doesn't fit under the ceiling"
     : 'Fits, but blocks the way';
+  if (ceilingNote) reasons.push(ceilingNote);
   // Without a door there is no way in, so no walkway is reported (the reason above says why).
   if (!room.doors.length) return { state, headline, reasons, overlaps, swings, walkways: [], narrowest: null };
   return { state, headline, reasons, overlaps, swings, walkways, narrowest };
