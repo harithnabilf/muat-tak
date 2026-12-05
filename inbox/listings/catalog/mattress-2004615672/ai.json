@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "Queen",
+ "assembled": {
+  "l": 190.5,
+  "w": 153.5,
+  "h": 25,
+  "source": "text",
+  "quote": "Queen - 190.5cm x 153.5cm x 25cm"
+ },
+ "all_variant_sizes": "King: 190.5cm x 183cm x 25cm, Queen: 190.5cm x 153.5cm x 25cm, Super Single: 190.5cm x 107cm x 25cm, Single: 190.5cm x 91.5cm x 25cm",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "yes",
+ "assembly_quote": "",
+ "material": "Graphene Fabric, Bonnel Spring",
+ "delivery_note": "FREE SHIPPING within Peninsular Malaysia. Delivery is usually 7–14 days. Remote areas may take longer Delivery team will contact one day before delivery. Please make sure your phone is reachable and your address & number are correct.\n\n❗️Please chat with us first to confirm if your area is covered.\n Delivery is unavailable to:\nGemas, Kuala Pilah, Kota Tinggi, Mersing, Muadzam Shah, Maran, Kuala Lipis, Rompin, Genting Highlands, Pangkor Island, Cameron Highlands, remote parts of Pahang, Perlis and Felda areas, Ulu (remote) areas, as well as Sabah and Sarawak.\n️ Langkawi Delivery: RM80 per piece ferry charge applies. May take longer due to island access",
+ "hi3d_image": "PHOTO gallery-04.jpg",
+ "hi3d_reason": "Clean product view with plain background and clear angle.",
+ "description_en": "The Lucrezia Marino is a 10-inch spine support spring mattress featuring Graphene fabric for anti-static and anti-stress comfort. It utilizes a durable Bonnel spring structure designed to provide proper spinal alignment and relieve back pain.",
+ "_model": "gemini-flash-lite-latest"
+}

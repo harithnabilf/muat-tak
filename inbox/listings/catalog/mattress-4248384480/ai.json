@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "10.5 inch / Queen",
+ "assembled": {
+  "l": 190.5,
+  "w": 153.5,
+  "h": 27,
+  "source": "text",
+  "quote": "Queen - 190.5cm x 153.5cm x 27cm"
+ },
+ "all_variant_sizes": "10.5 inch Single: 190.5cm x 91.5cm x 27cm, Super Single: 190.5cm x 107cm x 27cm, Queen: 190.5cm x 153.5cm x 27cm, King: 190.5cm x 183cm x 27cm; 11 inch Single: 190.5cm x 91.5cm x 28cm, Super Single: 190.5cm x 107cm x 28cm, Queen: 190.5cm x 153.5cm x 28cm, King: 190.5cm x 183cm x 28cm; 12 inch Single: 190.5cm x 91.5cm x 30.5cm, Super Single: 190.5cm x 107cm x 30.5cm, Queen: 190.5cm x 153.5cm x 30.5cm, King: 190.5cm x 183cm x 30.5cm; 13 inch Single: 190.5cm x 91.5cm x 33cm, Super Single: 190.5cm x 107cm x 33cm, Queen: 190.5cm x 153.5cm x 33cm, King: 190.5cm x 183cm x 33cm",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "yes",
+ "assembly_quote": "",
+ "material": "Bonnel Spring and Quilted Fabric Cover",
+ "delivery_note": "FREE SHIPPING within Peninsular Malaysia. Delivery is usually 7–14 days. Remote areas may take longer. Delivery team will contact one day before delivery. Please make sure your phone is reachable and your address & number are correct.",
+ "hi3d_image": "PHOTO desc-01.png",
+ "hi3d_reason": "Clear whole mattress view with minimal background distraction.",
+ "description_en": "The Lucrezia Vesper spring mattress features a durable Bonnel spring system designed to offer solid structural support and classic bounce. It is equipped with a breathable, quilted fabric cover that promotes moisture-wicking and airflow for a cooler, more comfortable sleep environment.",
+ "_model": "gemini-flash-lite-latest"
+}

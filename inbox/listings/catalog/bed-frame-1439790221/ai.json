@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "White / Super Single 3.5'",
+ "assembled": {
+  "l": 200.0,
+  "w": 109.8,
+  "h": 90.5,
+  "source": "text",
+  "quote": "3.5' SUPER SINGLE Size : L200cm X W109.8cm X H90.5cm"
+ },
+ "all_variant_sizes": "SINGLE Size: L200 X W93.8 X H90.5CM, 3.5' SUPER SINGLE Size : L200cm X W109.8cm X H90.5cm",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "DIY product , Simple Self Assembly Required",
+ "material": "Metal",
+ "delivery_note": "",
+ "hi3d_image": "gallery-02.jpg",
+ "hi3d_reason": "White metal bed frame in three-quarter view with plain white background.",
+ "description_en": "This is a heavy-duty metal bed frame made from durable rock iron quality material with export quality standards. It supports up to 200kg and requires simple self-assembly.",
+ "_model": "gemini-flash-lite-latest"
+}

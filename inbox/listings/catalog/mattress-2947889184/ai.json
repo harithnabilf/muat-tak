@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "Queen",
+ "assembled": {
+  "l": 190,
+  "w": 150,
+  "h": 25.4,
+  "source": "desc-06.jpg",
+  "quote": "190, 150, H25.4CM"
+ },
+ "all_variant_sizes": "King: 190 x 180 x H25.4cm, Queen: 190 x 150 x H25.4cm, Super Single: 190 x 107 x H25.4cm, Single: 190 x 90 x H25.4cm",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "yes",
+ "assembly_quote": "",
+ "material": "3D Mesh Fabric, Inner Coil Spring System",
+ "delivery_note": "For residential apartments: items to deliver towards unit’s doorstep via elevator. For landed residences: items to delivered to front main doorstep.",
+ "hi3d_image": "gallery-01.png",
+ "hi3d_reason": "Clear view of mattress on a plain white background with minimal text.",
+ "description_en": "The SpinaRez Comfort360 is a 10-inch inner coil spring mattress featuring a breathable 3D mesh fabric. It is designed to provide targeted support and maintain correct spinal alignment.",
+ "_model": "gemini-flash-lite-latest"
+}

@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "LUXURY PVC GREY / 3 SEATER",
+ "assembled": {
+  "l": 170,
+  "w": 63,
+  "h": 80,
+  "source": "desc-03.jpg",
+  "quote": "170CM, 63CM, 80CM"
+ },
+ "all_variant_sizes": "3 Seater: 170cm L x 63cm W x 80cm H; 2 Seater: 125cm L x 63cm W x 80cm H",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "not stated",
+ "assembly_quote": "",
+ "material": "PVC Leather",
+ "delivery_note": "",
+ "hi3d_image": "gallery-03.png",
+ "hi3d_reason": "Grey 3 seater sofa on clean background with three quarter view.",
+ "description_en": "This is a luxury 3 seater sofa upholstered in high quality PVC leather. It features a comfortable design with high density foam for excellent back and hip support.",
+ "_model": "gemini-flash-lite-latest"
+}

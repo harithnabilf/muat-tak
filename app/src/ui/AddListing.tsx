@@ -28,7 +28,6 @@ function blank(): Listing {
 }
 
 function Num({ label, s, onChange, unit = 'cm' }: { label: string; s: Sourced<number>; onChange: (v: Sourced<number>) => void; unit?: string }) {
-  const ai = s.source?.startsWith('Read by');
   return (
     <label className="field">
       <span className="small muted">{label}</span>
@@ -37,7 +36,6 @@ function Num({ label, s, onChange, unit = 'cm' }: { label: string; s: Sourced<nu
           onChange={(e) => onChange(typed(e.target.value === '' ? null : Number(e.target.value), s))} />
         <span className="small muted">{unit}</span>
       </span>
-      {ai && <span className="src stated ai" title={s.source}>read by AI, check</span>}
     </label>
   );
 }
@@ -53,7 +51,6 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
   const [err, setErr] = useState<string | null>(null);
   const [d, setD] = useState<Listing>(blank);
   const [problems, setProblems] = useState<string[]>([]);
-  const [readBy, setReadBy] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const live = health !== 'checking' && health !== null;
   const autoRead = useRef(false);
@@ -77,7 +74,6 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
       const n = normalise(r.raw, { provider: r.provider, model: r.model, when: TODAY, how: images.length ? 'screenshot' : 'pasted text', url });
       setD({ ...n.listing, id: `read-${Date.now().toString(36)}` });
       setProblems(n.problems);
-      setReadBy(`${r.provider} (${r.model})${r.cached ? ', from cache' : ''}`);
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -125,13 +121,7 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
         )}
         <section className="sheet-sec">
           <h3>1. Read it from the listing</h3>
-          {health === 'checking' && <p className="small muted">Checking for the listing reader…</p>}
-          {health === null && (
-            <p className="small muted">
-              The AI listing reader is not answering right now (it needs a connection, and its free daily reads may be used up).
-              You can still type the numbers from the listing below.
-            </p>
-          )}
+          {health === null && <p className="small muted">Reading screenshots isn't available right now. Type the details below.</p>}
           {health === null && images.length > 0 && (
             <div className="thumbs">{images.map((src, i) => <div key={i} className="thumbimg"><img src={src} alt={`Shared screenshot ${i + 1}`} /></div>)}</div>
           )}
@@ -155,9 +145,8 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
               <input className="urlin" placeholder="Listing link (optional)" value={url} onChange={(e) => setUrl(e.target.value)} />
               <div className="row" style={{ gap: 10, marginTop: 8 }}>
                 <button className="btn primary" disabled={busy || (!images.length && !text.trim())} onClick={read}>{busy ? 'Reading…' : 'Read listing'}</button>
-                <span className="small muted">Read by {health.providers.join(', then ')} through our server. Usually 5 to 30 seconds.</span>
               </div>
-              <p className="small muted" style={{ margin: '6px 0 0' }}>Your screenshots and text are sent to these AI services to be read. Our server keeps only the values read from them, so the same listing is not read twice.{shared ? ' A shared screenshot is read as soon as it opens, so share only the listing, not your address or phone number.' : ' Crop out your address, phone number and anything else personal first.'}{shared?.via === 'iphone' && ' Shared from iPhone, the screenshots also passed through our server on the way here; they are deleted when you close this, or after 15 minutes.'}</p>
+              <p className="small muted" style={{ margin: '6px 0 0' }}>Screenshots and text are sent online to be read.{shared ? ' A shared screenshot is read as soon as it opens, so share only the listing, not your address or phone number.' : ' Crop out your address and phone number first.'}{shared?.via === 'iphone' && ' Shared from iPhone, the screenshots also passed through our server on the way here; they are deleted when you close this, or after 15 minutes.'}</p>
               {err && <p className="small" style={{ color: 'var(--no)' }}>{err}</p>}
               {!shared && <p className="small muted" style={{ margin: '6px 0 0' }}>On your phone, you can send a screenshot here straight from the Share button. <a href="#/app">Get the app</a></p>}
             </>
@@ -165,8 +154,7 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
         </section>
 
         <section className="sheet-sec">
-          <h3>2. Check every number</h3>
-          {readBy && <p className="small">Read by {readBy}. Values marked <span className="src stated ai">read by AI, check</span> show what they were read from when you hover. Fix anything that is wrong.</p>}
+          <h3>2. Check against the listing</h3>
           {problems.length > 0 && <ul className="problems small">{problems.map((p, i) => <li key={i}>{p}</li>)}</ul>}
           <div className="grid2">
             <label className="field wide"><span className="small muted">Name</span><input value={d.titleEn} onChange={(e) => set({ titleEn: e.target.value })} placeholder="e.g. 3-seat fabric sofa" /></label>
@@ -214,7 +202,7 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
             <Num label="Carry upstairs" unit="RM" s={d.upstairsFee} onChange={(upstairsFee) => set({ upstairsFee })} />
             <Num label="Assembly" unit="RM" s={d.assemblyFee} onChange={(assemblyFee) => set({ assemblyFee })} />
           </div>
-          <p className="small muted">Leave a box empty when the listing doesn't say. Unknown is an answer: the verdicts will say what to ask the seller.</p>
+          <p className="small muted">Leave blank anything the listing doesn't say.</p>
           {d.missing.length > 0 && (
             <>
               <h4>Ask the seller</h4>

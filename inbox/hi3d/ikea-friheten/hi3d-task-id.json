@@ -1,0 +1,11 @@
+{
+ "task_id": "0f00259c15bd495180bedf87e2be4cc6",
+ "item": "IKEA FRIHETEN 3-seat sofa-bed (ikea-friheten)",
+ "version": "v3.0",
+ "model_type": "quality",
+ "points": 45,
+ "created_utc": "2026-12-05T13:59Z",
+ "source": "IKEA product photo (main image on ikea.com/my), trimmed, 512 px WEBP",
+ "model_page": "https://www.hi3d.ai/3d-model/0f00259c15bd495180bedf87e2be4cc6",
+ "web_model": "app/public/models/ikea-friheten-hi3d.glb"
+}

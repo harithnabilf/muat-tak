@@ -1,7 +1,7 @@
 // The listing rail under the top bar, sorted into categories: tabs to filter by Sofas, Storage,
 // Desks, Beds or Other, and in "All" the chips grouped under a small label per category. Each
 // category has its own colour (never the verdict green, amber or red), shown on hover and on the
-// chosen listing.
+// chosen listing. Each chip shows the item itself: a picture of its Hi3D model.
 import { useRef, useState } from 'react';
 import type { Listing } from '../data/types';
 import { SparkIcon } from '../chat/AskGemini';
@@ -17,13 +17,22 @@ const CATS: { id: Cat; label: string; icon: string; kinds: Listing['kind'][] }[]
 ];
 const catOf = (k: Listing['kind']): Cat => CATS.find((c) => c.kinds.includes(k))?.id ?? 'other';
 
+/** The listing's picture: its Hi3D model, drawn by scripts/render-thumbs.mjs into public/thumbs/.
+ *  A listing with no model (a catalogue pick, one someone added) shows the stand-in for its kind,
+ *  and so does a model whose picture has not been drawn yet. */
+function Thumb({ l }: { l: Listing }) {
+  const standIn = `thumbs/kind-${l.kind}.webp`;
+  const [src, setSrc] = useState(l.model ? `thumbs/${l.id}.webp` : standIn);
+  return <img src={src} alt="" width={48} height={48} decoding="async" onError={() => setSrc(standIn)} />;
+}
+
 function Chip({ l, active, onClick }: { l: Listing; active: boolean; onClick: () => void }) {
   const a = l.assembled;
   const size = [a.l.value, a.w.value, a.h.value].map((x) => (x === null ? '?' : Math.round(x))).join(' × ');
   const price = l.price.value === null ? 'price unknown' : l.currency === 'CNY' ? `¥${l.price.value}` : fmtRM(l.price.value);
   return (
     <button className={`chip cat-${catOf(l.kind)}`} aria-pressed={active} onClick={onClick} role="listitem">
-      <div className="thumb"><KindIcon kind={l.kind} /></div>
+      <div className="thumb pic"><Thumb l={l} /></div>
       <div>
         <div className="t1">{l.titleEn}</div>
         <div className="t2">{l.platform === 'ikea' ? 'IKEA' : l.platform[0].toUpperCase() + l.platform.slice(1)} · {price}</div>
@@ -69,8 +78,8 @@ export function Rail({ items, activeId, onPick, onBrowse, onAdd, catalogCount, o
           </button>
         )}
         <button className="chip add browse" onClick={() => { setCat('all'); onBrowse(); }} role="listitem">
-          <div className="thumb" aria-hidden="true"><KindIcon kind="drawers" /></div>
-          <div><div className="t1">Browse {catalogCount} more</div><div className="t2">Lazada catalogue: which fit your room</div></div>
+          <div className="thumb pic pair" aria-hidden="true"><img src="thumbs/kind-wardrobe.webp" alt="" /><img src="thumbs/kind-sofa.webp" alt="" /></div>
+          <div><div className="t1">Browse {catalogCount} more</div><div className="t2">See which fit your room</div></div>
         </button>
         {groups.map(({ c, list }) => (
           <div key={c.id} className={`rail-group cat-${c.id}`} role="presentation">

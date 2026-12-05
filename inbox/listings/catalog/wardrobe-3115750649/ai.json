@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "Beige",
+ "assembled": {
+  "l": 78.5,
+  "w": 48.5,
+  "h": 181.0,
+  "source": "desc-02.png",
+  "quote": "L 785 x W 485 x H 1810mm"
+ },
+ "all_variant_sizes": "Beige/Wenge: L 785 x W 485 x H 1810 mm; Brown Color: L 750 x W 420 x H 1650 mm",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "not stated",
+ "assembly_quote": "Free Installation",
+ "material": "Particle Board",
+ "delivery_note": "Our delivery line only available within Klang Valley area",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Beige wardrobe facing front on simple background with minimal text.",
+ "description_en": "This is a 2-door 2-drawer wardrobe made from durable particle board in a beige woodgrain finish. It features an internal hanging rod, smooth steel handles, and a secure drawer lock.",
+ "_model": "gemini-flash-lite-latest"
+}

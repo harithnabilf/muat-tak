@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "Anjoe (Sandstone) / Queen",
+ "assembled": {
+  "l": 202,
+  "w": 154,
+  "h": 122,
+  "source": "text",
+  "quote": "- (Queen) : 202cm (L) X 154cm (W) X 122cm (H)"
+ },
+ "all_variant_sizes": "Single: 202cm x 91cm x 122cm, Super Single: 202cm x 108cm x 122cm, Queen: 202cm x 154cm x 122cm, King: 202cm x 183cm x 122cm",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "FREE Installation at all states in (Peninsular Malaysia)\n- FREE Assemble for Divan Leg",
+ "material": "Full Solid Wood Structure with Water Repellent Fabric",
+ "delivery_note": "",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Shows the entire bed frame clearly with minimal visual clutter.",
+ "description_en": "This is an elegant A-series bedframe featuring a full solid wood structure and water-repellent fabric upholstery. It comes with a comfortable high-density cushioned headboard for enhanced back support.",
+ "_model": "gemini-flash-lite-latest"
+}

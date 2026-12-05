@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "Kelabu/Grey",
+ "assembled": {
+  "l": 63.0,
+  "w": 56.0,
+  "h": 93.0,
+  "source": "text",
+  "quote": "Dimensi: 63cm (L) x 56cm (D) x 93cm (T)"
+ },
+ "all_variant_sizes": "",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "not stated",
+ "assembly_quote": "",
+ "material": "Mesh, sponge, nylon/chrome iron",
+ "delivery_note": "",
+ "hi3d_image": "PHOTO variant-chosen.jpg",
+ "hi3d_reason": "Grey Maya office chair, clear three-quarter view, plain background.",
+ "description_en": "The MAYA office chair features an ergonomic design with breathable mesh and a high-density sponge cushion. It includes adjustable height, lumbar support, and durable nylon armrests and legs.",
+ "_model": "gemini-flash-lite-latest"
+}
