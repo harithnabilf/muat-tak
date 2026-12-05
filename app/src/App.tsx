@@ -6,7 +6,6 @@ import { Catalogue } from './ui/Catalogue';
 import { CATALOG } from './data/catalog';
 import { LISTINGS } from './data/listings';
 import { Workspace } from './ui/Workspace';
-import { Demo } from './ui/Demo';
 import { ModelsPage } from './ui/Models';
 import { RoomEditor, SharedRoom } from './ui/RoomEditor';
 import { AccountButton, SignIn } from './ui/SignIn';
@@ -53,7 +52,6 @@ export default function App() {
 
   if (hash.startsWith('#/signin')) return <SignIn />;
   if (hash.startsWith('#/models')) return <ModelsPage listings={listings} />;
-  if (hash.startsWith('#/demo')) return <Demo listing={listing} room={room} opt={opt} />;
   if (hash.startsWith('#/room/')) return <SharedRoom code={hash.slice('#/room/'.length)} />;
   if (hash.startsWith('#/room')) return <RoomEditor />;
   if (hash.startsWith('#/app')) return <GetApp />;
@@ -72,7 +70,6 @@ export default function App() {
         <div className="right">
           <a className={hasRoom ? 'btn' : 'btn primary'} href="#/room">{hasRoom ? 'Your room' : 'Create your room'}</a>
           <a className="btn" href="#/models">3D models</a>
-          <a className={hasRoom ? 'btn primary' : 'btn'} href="#/demo">Demo</a>
           <AccountButton />
         </div>
       </header>

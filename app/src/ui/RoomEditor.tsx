@@ -13,7 +13,6 @@ import { CenteredPage } from './bits';
 import { PlanSvg, wallStart } from './PlanSvg';
 import { currentMarks, decodeRoom, encodeRoom, exampleKeys, measuredSummary, roomFacts } from '../data/roomShare';
 
-export { roomFacts };
 
 // ---------- the draft: a room whose two wall lengths may not be measured yet ----------
 type Draft = Omit<Room, 'width' | 'depth'> & { width: number | null; depth: number | null };

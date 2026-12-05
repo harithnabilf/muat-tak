@@ -40,7 +40,7 @@ const q = new URLSearchParams(location.search);
 const listing = LISTINGS.find((x) => x.id === q.get('id'));
 const kind = (listing?.kind ?? q.get('kind') ?? 'other') as Listing['kind'];
 const [L, W, H] = listing
-  ? [listing.assembled.l.value ?? 100, listing.assembled.w.value ?? 60, listing.assembled.h.value ?? 80] // as ProductScene
+  ? [listing.assembled.l.value ?? 100, listing.assembled.w.value ?? 60, listing.assembled.h.value ?? 80]
   : KIND_SIZE[kind] ?? KIND_SIZE.other;
 
 /** Places the camera so the item's box fills `fill` of the square, centred. */
