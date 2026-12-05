@@ -85,7 +85,7 @@ export function ModelsPage({ listings }: { listings: Listing[] }) {
   return (
     <div className="models">
       <header className="topbar">
-        <a className="logo-link" href="#/home"><Logo height={24} /><small>Will it fit?</small></a>
+        <a className="logo-link" href="#/"><Logo height={24} /><small>Will it fit?</small></a>
         <div className="center" style={{ fontWeight: 600 }}>{made.length ? 'Hi3D models' : '3D models'}</div>
         <div className="right"><a className="btn" href="#">Back to the app</a></div>
       </header>

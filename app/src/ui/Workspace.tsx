@@ -48,7 +48,7 @@ export function RoomBanner({ room }: { room: Room }) {
   if (!room.placeholder) return null;
   return (
     <div className="placeholder-banner">
-      Example room. <a href="#/room">Create your room</a> to check a real fit.
+      Example room. Pick a listing to see if it fits, or <a href="#/room">create your room</a>.
     </div>
   );
 }

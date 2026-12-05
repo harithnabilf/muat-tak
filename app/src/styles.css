@@ -611,3 +611,9 @@ button.link { color: var(--accent-ink); }
 .chip .thumb.pic.pair img { position: absolute; width: 70%; height: 70%; }
 .chip .thumb.pic.pair img:first-child { left: 0; top: 0; }
 .chip .thumb.pic.pair img:last-child { right: -2px; bottom: 2px; }
+
+/* The middle of a top bar stays centred (this rule used to come in with the landing page's styles). */
+.topbar .center { text-align: center; }
+
+/* The example-room note: its link reads as a link. */
+.placeholder-banner a { text-decoration: underline; }
