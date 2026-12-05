@@ -61,7 +61,7 @@ function Viewer({ l, glb }: { l: Listing; glb?: string }) {
       onBlur={() => setZoom(false)}
       onKeyDown={onKey}
     >
-      {near && <Canvas shadows="soft" camera={{ position: [r * 1.3, r * 0.9, r * 1.5], fov: 35, near: 1, far: 5000 }} dpr={[1, 2]}>
+      {near && <Canvas shadows="percentage" camera={{ position: [r * 1.3, r * 0.9, r * 1.5], fov: 35, near: 1, far: 5000 }} dpr={[1, 2]}>
         <StudioLight span={r} />
         <mesh rotation-x={-Math.PI / 2} receiveShadow><circleGeometry args={[r * 1.2, 48]} /><meshStandardMaterial color="#e9e6e0" /></mesh>
         <Furniture kind={l.kind} l={L} w={W} h={H} colour={l.colour} glb={glb} onProportions={setProp} />

@@ -261,6 +261,8 @@ export interface RoomSceneProps {
   onMove?: (x: number, y: number) => void;
   /** Furniture already in the room can be dragged too when this is given. */
   onMoveFixed?: (id: string, x: number, y: number) => void;
+  /** A drag ended with the piece moved (after its last spot was sent). */
+  onDrop?: (id: string) => void;
   /** The selected piece: NEW_ITEM, a room furniture id, or null. */
   selected?: string | null;
   onSelect?: (id: string | null) => void;
@@ -269,7 +271,7 @@ export interface RoomSceneProps {
   itemRef?: React.Ref<THREE.Group>;
 }
 
-export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, onMove, onMoveFixed, selected = null, onSelect, onProportions, itemRef }: RoomSceneProps) {
+export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, onMove, onMoveFixed, onDrop, selected = null, onSelect, onProportions, itemRef }: RoomSceneProps) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const orbit = useRef<{ enabled: boolean } | null>(null);
@@ -317,6 +319,7 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
   const groups = useRef(new Map<string, THREE.Group>());
   const groupRef = (id: string) => (g: THREE.Group | null) => { if (g) groups.current.set(id, g); else groups.current.delete(id); };
   const onDragEnd = () => {
+    if (drag?.moved) onDrop?.(drag.id);
     setDrag(null);
     if (orbit.current) orbit.current.enabled = true;
   };
@@ -327,8 +330,10 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
   });
   const cursor = drag?.moved ? 'grabbing' : hover ? 'grab' : undefined;
 
+  // PCF shadows: three r187 removed PCFSoftShadowMap and swaps it for PCF at its first shadow pass,
+  // which recompiled every shader the first time a piece was selected. Ask for PCF to begin with.
   return (
-    <Canvas shadows="soft" camera={{ position: [room.width * 0.5 + 60, 520, 300], fov: 40, near: 5, far: 5000 }} dpr={[1, 2]}
+    <Canvas shadows="percentage" camera={{ position: [room.width * 0.5 + 60, 520, 300], fov: 40, near: 5, far: 5000 }} dpr={[1, 2]}
       style={{ cursor, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}
       onPointerMissed={() => onSelect?.(null)}>
       <color attach="background" args={['#f3f3f5']} />
