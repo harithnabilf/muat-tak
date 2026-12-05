@@ -15,7 +15,7 @@ Every verdict can be **yes**, **yes, with handling**, **tight** (a narrow walkwa
 
 Entry for the ATOX × TAMAPUSC Malaysia AI Hackathon 2026 (Kuala Lumpur, 5–6 December 2026), Hi3D Special Track.
 
-**Try it:** https://harithnabilf.github.io/muat-tak/ (guided demo: https://harithnabilf.github.io/muat-tak/#/demo)
+**Try it:** https://harithnabilf.github.io/muat-tak/
 
 ## Run it
 
@@ -31,7 +31,6 @@ The app works fully offline on saved listings, and anyone can add a listing by t
 
 - Opening the app goes straight in: you look around an example room (typical numbers, not measured) until you save your own, and **Create your room** is the main button.
 - `#/room` creates or edits your room. `#/room/<code>` opens a room sent from another device.
-- `#/demo` runs the guided demo (space or arrow keys).
 - `#/models` shows the 3D models at true scale, and says which are Hi3D and which are stand-ins.
 - `#/app` puts Muat Tak? in the phone's Share menu (below). `#/shared…` is where a shared screenshot opens.
 - **Ask Gemini** (first chip in the listing rail) asks what you need in your own words and recommends listings: see [Ask Gemini](#ask-gemini).

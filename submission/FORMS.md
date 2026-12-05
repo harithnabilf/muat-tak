@@ -15,7 +15,6 @@ Sources:
 | What | Where | Checked |
 |---|---|---|
 | Live app | https://harithnabilf.github.io/muat-tak/ | Returns 200. Which commit is live was not checked. |
-| Guided demo | https://harithnabilf.github.io/muat-tak/#/demo | Same site |
 | 3D models page | https://harithnabilf.github.io/muat-tak/#/models | Same site |
 | Public source repo | https://github.com/harithnabilf/muat-tak (MIT licence) | Returns 200 |
 | Hi3D model page (UNICO ALISA sofa) | https://www.hi3d.ai/3d-model/8119e984dfb0426e84fd3ecb8e8063a3 | Returns 200 when fetched without logging in. Not opened in a browser to see whether the model shows. |
@@ -46,7 +45,7 @@ https://wcndia7nxaeh.feishu.cn/share/base/form/shrcn2Pf29vzhdVW7FlA7ErT3Zg (open
 | 6 | `*` Track selection | The README calls the entry "Hi3D Special Track". The form's option label, read on 5 Dec, is **Hi3D Special Track \| Imagine Beyond 3D**. Whether the field allows more than one choice has not been checked. |
 | 7 | `*` Project summary (100–200 words, with evidence of need) | Not written yet. Product facts are below, under "Facts the answers can use". There is no survey evidence yet. |
 | 8 | `*` AI approach and data sources | Facts are available (see below); the answer is not written yet. |
-| 9 | `*` Working prototype or live demo, with brief test instructions | https://harithnabilf.github.io/muat-tak/ (guided demo at `#/demo`). Test instructions not written yet. |
+| 9 | `*` Working prototype or live demo, with brief test instructions | https://harithnabilf.github.io/muat-tak/ (opens straight into the app on an example room). Test instructions not written yet. |
 | 10 | `*` Pitch deck (.pptx) link | Not available yet (local file only, and out of date). |
 | 11 | `*` Pitch deck PDF backup link | Not available yet (local file only, and out of date). |
 | 12 | `*` Recorded demo | Not available yet. |

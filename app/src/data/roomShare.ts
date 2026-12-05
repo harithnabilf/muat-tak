@@ -117,7 +117,7 @@ function lengthsLine(r: Room, how: string): string {
   return `${how ? `Measured: ${how}; the rest typed in.` : 'Lengths typed in by you.'}${exText}`;
 }
 
-/** Plain sentences about a room, for the demo and the summary. */
+/** Plain sentences about a room, for the room summary. */
 export function roomFacts(r: Room): string[] {
   const how = measuredSummary(r.measured);
   const fixed = r.fixed.map((f) => f.label.toLowerCase());
