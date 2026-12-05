@@ -292,3 +292,26 @@ button.link { background: none; border: 0; color: var(--accent-ink); cursor: poi
 .ar-bar { display: flex; gap: 10px; justify-content: center; padding: 18px 18px 30px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.45)); }
 .ar-btn { font: inherit; font-size: 17px; font-weight: 600; border: 0; border-radius: 980px; padding: 12px 20px; background: rgba(255, 255, 255, 0.92); color: #1d1d1f; text-shadow: none; }
 .ar-btn.primary { background: #0a84ff; color: #fff; }
+
+/* Catalogue sheet */
+.sheet.catalogue { width: min(720px, 100%); max-height: min(86vh, 900px); display: flex; flex-direction: column; overflow: hidden; }
+.sheet.catalogue > * { flex: none; }
+.sheet.catalogue > .cat-list { flex: 1 1 auto; min-height: 0; }
+.cat-filter { display: flex; gap: 6px; overflow-x: auto; padding: 12px 0 6px; margin: 0 -2px; scrollbar-width: none; }
+.cat-filter::-webkit-scrollbar { display: none; }
+.pill { flex: none; border: 1px solid var(--line-2); background: var(--panel); color: var(--ink); border-radius: 980px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.pill[aria-selected='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.pill[aria-selected='true'] .muted { color: rgba(255, 255, 255, 0.7); }
+.pill:focus-visible, .cat-row:focus-visible { outline: 3px solid rgba(0, 113, 227, 0.5); outline-offset: 2px; }
+.cat-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; border-top: 1px solid var(--line-2); }
+.cat-row { width: 100%; display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; text-align: left; padding: 10px 4px; background: none; border: 0; border-bottom: 1px solid var(--line-2); font: inherit; color: inherit; cursor: pointer; }
+.cat-row:hover { background: var(--bg); }
+.cat-row .thumb { width: 40px; height: 40px; border-radius: 10px; background: var(--bg); display: grid; place-items: center; }
+.cat-main { display: flex; flex-direction: column; min-width: 0; }
+.cat-main .t1 { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.cat-main .t2 { font-size: 12.5px; color: var(--ink-2); }
+.chip.browse { border-style: solid; border-color: var(--accent); }
+@media (max-width: 520px) {
+  .cat-row { grid-template-columns: 36px 1fr; }
+  .cat-fit { grid-column: 2; }
+}

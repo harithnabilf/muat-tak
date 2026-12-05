@@ -56,5 +56,8 @@ export function KindIcon({ kind, size = 28 }: { kind: string; size?: number }) {
   if (kind === 'bookcase') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M9 3h14v26H9zM9 10h14M9 16h14M9 22h14" /></svg>;
   if (kind === 'bed') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M4 22V9M4 17h24v5M28 22v-5M8 17v-3h7v3" /></svg>;
   if (kind === 'desk') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M3 11h26M5 11v14M27 11v14M19 11v8h8" /></svg>;
+  if (kind === 'drawers') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M6 5h20v21H6zM6 10.5h20M6 15.5h20M6 20.5h20M14 8h4M14 13h4M14 18h4M14 23h4" /></svg>;
+  if (kind === 'chair') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M10 4h12v11H10zM8 17h16M16 17v6M9 27l7-4 7 4M16 23v4" /></svg>;
+  if (kind === 'tv') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M3 18h26v7H3zM16 18v7M6 25v2M26 25v2M9 5h14v10H9z" /></svg>;
   return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M6 8h20v16H6z" /></svg>;
 }

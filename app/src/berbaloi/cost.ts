@@ -127,5 +127,10 @@ export function computeCost(l: Listing, home: Home, opt: CostOptions): CostResul
 
   const known = round2(lines.reduce((s, x) => s + (x.value ?? 0), 0));
   const unknownLabels = lines.filter((x) => x.value === null).map((x) => x.label);
+  // A price that may be for a different option (read off a search card) is a floor, not the price.
+  if (l.price.status === 'estimated' && l.price.value !== null) {
+    unknownLabels.unshift('The price of your option');
+    warnings.push(`The item price is ${l.price.source ?? 'an estimate'}. Check the price of the option you want.`);
+  }
   return { lines, known, isSubtotal: unknownLabels.length > 0, unknownLabels, warnings, sellerQuestions };
 }
