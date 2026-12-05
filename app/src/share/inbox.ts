@@ -15,6 +15,8 @@ export interface Shared {
   id?: string;
   /** Images that could not be opened (e.g. a format this browser can't draw). */
   skipped: number;
+  /** The first image as it was shared, full size (a floor plan's small labels need it). */
+  original: Blob | null;
 }
 
 const BOX = 'muat-tak-share';
@@ -42,6 +44,14 @@ const toDataUrl = async (b: Blob): Promise<string | null> => {
   try { return await fileToDataUrl(b as File); } catch { return null; }
 };
 
+/** Shrink each image for the reader; keep the first one as it was. */
+async function opened(blobs: Blob[]): Promise<{ images: string[]; skipped: number; original: Blob | null }> {
+  const imgs = await Promise.all(blobs.map(toDataUrl));
+  const images = imgs.filter((x): x is string => !!x);
+  const first = imgs.findIndex((x) => !!x);
+  return { images, skipped: imgs.length - images.length, original: first >= 0 ? blobs[first] : null };
+}
+
 async function fromPhone(): Promise<Shared> {
   if (!('caches' in window)) throw new Error('This browser kept nothing to open. Add the screenshot here instead.');
   const box = await caches.open(BOX);
@@ -51,12 +61,10 @@ async function fromPhone(): Promise<Shared> {
   if (!metaReq) throw new Error('Nothing to open: this share was already added or closed. Share the screenshot again.');
   const meta = (await (await box.match(metaReq))!.json()) as { title?: string; text?: string; url?: string };
   const files = keys.filter((r) => /^\d+$/.test(name(r))).sort((a, b) => Number(name(a)) - Number(name(b)));
-  const blobs = await Promise.all(files.map(async (r) => (await box.match(r))?.blob()));
-  const imgs = await Promise.all(blobs.map((b) => (b ? toDataUrl(b) : null)));
-  const images = imgs.filter((x): x is string => !!x);
+  const blobs = (await Promise.all(files.map(async (r) => (await box.match(r))?.blob()))).filter((b): b is Blob => !!b);
   const words = [meta.title, meta.text].filter((x) => x && x.trim()).join('\n');
   const url = meta.url || words.match(/https?:\/\/\S+/)?.[0] || '';
-  return { images, text: words, url, via: 'phone', skipped: imgs.length - images.length };
+  return { ...(await opened(blobs)), text: words, url, via: 'phone' };
 }
 
 async function fromIphone(id: string): Promise<Shared> {
@@ -70,10 +78,16 @@ async function fromIphone(id: string): Promise<Shared> {
       throw new Error("Couldn't reach Muat Tak?'s server to open the screenshot. Check your connection and reload.");
     }
     if (r.ok) {
-      const j = (await r.json()) as { images: string[] };
-      const imgs = await Promise.all(j.images.map(async (d) => toDataUrl(await (await fetch(d)).blob())));
-      const images = imgs.filter((x): x is string => !!x);
-      return { images, text: '', url: '', via: 'iphone', id, skipped: imgs.length - images.length };
+      // The images' bytes one after another; x-share-parts gives each one's type and length.
+      const buf = await r.arrayBuffer();
+      let at = 0;
+      const blobs = (r.headers.get('x-share-parts') ?? '').split(',').filter(Boolean).map((p) => {
+        const [type, n] = p.split(' ');
+        const b = new Blob([buf.slice(at, at + Number(n))], { type });
+        at += Number(n);
+        return b;
+      });
+      return { ...(await opened(blobs)), text: '', url: '', via: 'iphone', id };
     }
     if (r.status !== 404 || i >= 3) throw new Error(r.status === 404 ? 'This share has expired (they last 15 minutes) or was already added. Share the screenshot again.' : `Muat Tak?'s server answered ${r.status}. Reload to try again.`);
     await new Promise((ok) => setTimeout(ok, 1200));
@@ -97,14 +111,15 @@ export function forgetShared(s: Shared): void {
   if (s.via === 'phone') {
     if ('caches' in window) caches.delete(BOX).catch(() => {});
   } else if (s.id && PUBLIC_READER) {
-    fetch(`${PUBLIC_READER}/api/share/${s.id}`, { method: 'DELETE', keepalive: true }).catch(() => {});
+    // The page stays open (only the address changes), so this needs no keepalive.
+    fetch(`${PUBLIC_READER}/api/share/${s.id}`, { method: 'DELETE' }).catch(() => {});
   }
 }
 
 // A shared floor plan waits here while the room editor opens its plan sheet.
 let plan: { image: Blob; via: Shared['via'] } | null = null;
 export async function handOverPlan(s: Shared): Promise<void> {
-  plan = { image: await (await fetch(s.images[0])).blob(), via: s.via };
+  plan = { image: s.original ?? (await (await fetch(s.images[0])).blob()), via: s.via };
 }
 export function takePlan(): { image: Blob; via: Shared['via'] } | null {
   const p = plan;

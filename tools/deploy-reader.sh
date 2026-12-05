@@ -31,7 +31,8 @@ SHARES_NS=$(curl -s -H "Authorization: Bearer $TOKEN" "$KV?per_page=100" | pytho
 if [ -z "$SHARES_NS" ]; then
   SHARES_NS=$(curl -s -X POST -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' "$KV" -d '{"title":"muat-tak-shares"}' | python -c 'import json,sys; print((json.load(sys.stdin).get("result") or {}).get("id", ""))')
 fi
-[ -n "$SHARES_NS" ] || echo "Could not find or make the KV store: sharing from iPhone stays off."
+# The upload below replaces every binding, so deploying without the store would switch iPhone sharing off.
+[ -n "$SHARES_NS" ] || { echo "Could not find or make the KV store muat-tak-shares (does the token have Workers KV Storage: Edit?). Not deploying." >&2; exit 1; }
 export SHARES_NS
 
 echo "3/5 upload with secrets, a rate limit and the share store"
