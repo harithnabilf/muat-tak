@@ -49,8 +49,8 @@ export interface Listing {
 
 export interface Pt { x: number; y: number }
 
-/** How a length got into the room: the Android camera, Apple's Measure app, a photo with an A4 sheet, a floor plan, or typed (tape). */
-export type MeasuredHow = 'camera' | 'measure-app' | 'photo' | 'plan' | 'typed';
+/** How a length got into the room: from a floor plan, or typed in (from a tape measure). */
+export type MeasuredHow = 'plan' | 'typed';
 
 export interface RoomDoor {
   id: string;
