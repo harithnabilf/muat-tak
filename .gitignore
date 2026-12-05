@@ -1,0 +1,19 @@
+# Organiser files: the spreadsheets hold other participants' emails and phone numbers
+*.xlsx
+*.pdf
+ATOX*Participant Handbook.md
+
+# Secrets and local config
+.env
+.env.*
+.claude/
+.vercel/
+.wrangler/
+
+# Build output
+node_modules/
+dist/
+*.log
+
+# Raw Hi3D exports are tens of MB each; commit only the optimised models
+inbox/hi3d/**/*.glb
