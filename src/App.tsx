@@ -72,7 +72,7 @@ export default function App() {
         </nav>
         <div className="right">
           <a className="btn" href="#/room">{hasRoom ? 'Your room' : 'Create your room'}</a>
-          <a className="btn" href="#/models">Hi3D models</a>
+          <a className="btn" href="#/models">3D models</a>
           <a className="btn primary" href="#/demo">Demo</a>
           <AccountButton />
         </div>
