@@ -36,24 +36,20 @@ export function ModelsPage({ listings }: { listings: Listing[] }) {
     <div style={{ minHeight: '100%', background: 'var(--bg)' }}>
       <header className="topbar">
         <a className="wordmark" href="#" style={{ color: 'inherit', textDecoration: 'none' }}>Muat Tak? <small>Will it fit?</small></a>
-        <div className="center" style={{ fontWeight: 600 }}>Hi3D models</div>
+        <div className="center" style={{ fontWeight: 600 }}>{made.length ? 'Hi3D models' : '3D models'}</div>
         <div className="right"><a className="btn" href="#">Back to the app</a></div>
       </header>
       <main style={{ maxWidth: 1180, margin: '0 auto', padding: '40px 24px 80px' }}>
-        <h1 style={{ fontSize: 48, letterSpacing: '-0.035em', margin: 0, lineHeight: 1.05 }}>Real listings, turned into true-scale 3D.</h1>
+        <h1 style={{ fontSize: 48, letterSpacing: '-0.035em', margin: 0, lineHeight: 1.05 }}>{made.length ? 'Real listings, turned into true-scale 3D.' : 'Every listing, drawn at its true size.'}</h1>
         <p style={{ fontSize: 21, color: 'var(--ink-2)', maxWidth: 760, lineHeight: 1.4 }}>
-          Each furniture model was generated with Hi3D from the listing's own product photo, then scaled by our code to the size the listing states. The black box around each model is the true size; the model is only the picture inside it. The room checks always use the box, never the mesh.
+          {made.length
+            ? "These models were generated with Hi3D from the listing's own product photo, then scaled by our code to the size the listing states. The black box around each model is the true size; the model is only the picture inside it. The room checks always use the box, never the mesh."
+            : "No Hi3D model is in the app yet. Each item below is a stand-in built by our code from the listing's stated size: the black box is the true size, and the room checks always use the box. When a Hi3D model is added, it is scaled to sit inside that same box."}
         </p>
         <div className="panel" style={{ maxWidth: 760 }}>
-          <h2>Workflow</h2>
+          <h2>{made.length ? 'Workflow' : 'How a Hi3D model gets in'}</h2>
           <ol style={{ margin: 0, paddingLeft: 20, lineHeight: 1.6 }}>{HI3D_WORKFLOW.map((s) => <li key={s}>{s}</li>)}</ol>
         </div>
-        {made.length === 0 && (
-          <div className="panel" style={{ maxWidth: 760, borderLeft: '4px solid #f0c27a' }}>
-            <strong>Hi3D models are on their way from the team's workshop session.</strong>
-            <div className="muted small" style={{ marginTop: 4 }}>Until they arrive, the items below are drawn as plain stand-ins from the listing's dimensions. They are not Hi3D output.</div>
-          </div>
-        )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 18, marginTop: 18 }}>
           {(made.length ? made.map((m) => ({ m, l: listings.find((l) => l.id === m.listingId)! })) : listings.slice(0, 4).map((l) => ({ m: null, l }))).map(({ m, l }) => (
             <div key={l.id} className="panel" style={{ margin: 0 }}>
