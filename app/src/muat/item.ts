@@ -15,6 +15,8 @@ export function itemOf(listing: Listing): Omit<Placed, 'x' | 'y' | 'rot'> | null
     h: a.h.value ?? 80, heightUnknown: a.h.value === null,
     // Room to use it: sit at a desk or chair, open drawers and doors, walk past the rest.
     accessDepth: listing.kind === 'desk' || listing.kind === 'chair' ? 70 : listing.kind === 'tv' ? 40 : 55,
+    // You get into a bed from either long side.
+    bothSides: listing.kind === 'bed',
     // Wardrobes and bookcases built from flat-pack are stood up after building; unknown stays unknown.
     tiltUp: listing.kind === 'wardrobe' || listing.kind === 'bookcase' ? (listing.shipsAssembled.value === null ? null : !listing.shipsAssembled.value) : false,
   };

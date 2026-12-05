@@ -5,7 +5,7 @@
 import { useMemo, useRef, useState } from 'react';
 import type { FixedItem, MeasuredHow, Room, RoomDoor, RoomWindow } from '../data/types';
 import { turnOnFloor } from '../muat/place';
-import { evaluateRoom, footprint } from '../muat/roomChecks';
+import { evaluateRoom, faceIntoRoom, footprint } from '../muat/roomChecks';
 import { useSheet } from '../photo/dots';
 import { RoomScene } from '../three/RoomScene';
 import { PlanSvg, wallStart } from '../ui/PlanSvg';
@@ -96,6 +96,11 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
 
   const updDoor = (id: string, p: Partial<RoomDoor>) => setR((x) => ({ ...x, doors: x.doors.map((d) => (d.id === id ? { ...d, ...p } : d)) }));
   const updWin = (id: string, p: Partial<RoomWindow>) => setR((x) => ({ ...x, windows: x.windows.map((w) => (w.id === id ? { ...w, ...p } : w)) }));
+  /** Dragged: a piece pushed front-first against a wall turns round to face the room. */
+  const moveFixed = (id: string, x: number, y: number) => {
+    const f = r.fixed.find((g) => g.id === id);
+    updFixed(id, f ? { x, y, rot: faceIntoRoom(r, { ...f, x, y }) } : { x, y });
+  };
   /** Change a piece and keep it inside the walls (a wider piece against a wall grows into the room). */
   const updFixed = (id: string, p: Partial<FixedItem>) => setR((x) => ({
     ...x,
@@ -164,9 +169,9 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
           <div className="pc-canvas">
             {view === '3d' ? (
               <RoomScene key={`${r.width}x${r.depth}`} room={r} item={null} itemKind="other" result={preview} selected={sel} onSelect={setSel}
-                onMoveFixed={(id, x, y) => updFixed(id, { x, y })} />
+                onMoveFixed={moveFixed} />
             ) : (
-              <div className="pc-plan"><PlanSvg room={r} item={null} result={preview} width={440} selected={sel} onSelect={setSel} marker={marker} onMoveFixed={(id, x, y) => updFixed(id, { x, y })} /></div>
+              <div className="pc-plan"><PlanSvg room={r} item={null} result={preview} width={440} selected={sel} onSelect={setSel} marker={marker} onMoveFixed={moveFixed} /></div>
             )}
             <div className="segmented pc-toggle" role="group" aria-label="View">
               <button aria-pressed={view === '3d'} onClick={() => setView('3d')}>3D</button>

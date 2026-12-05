@@ -61,17 +61,22 @@ export function ListingCard({ l }: { l: Listing }) {
 export function MuatList({ r, thresholds = WALKWAY_DEFAULTS }: { r: MuatResult; thresholds?: typeof WALKWAY_DEFAULTS }) {
   return (
     <>
+      {r.existing.length > 0 && (
+        <div className="small muted" style={{ marginBottom: 8 }}>
+          Already in your room before this item, so not counted against it: {r.existing.map((x) => x[0].toLowerCase() + x.slice(1)).join('; ')}.
+        </div>
+      )}
       <ul className="seglist">
         {!r.walkways.length && <li className="seg row between"><span>Walkways</span><StateBadge state="unknown" text="Not checked: no door yet" /></li>}
         {r.walkways.map((w) => (
           <li key={w.target} className="seg row between">
-            <span>Walkway to {w.target.replace(/^the /, 'the ')}</span>
+            <span>Walkway to {w.target.replace(/^the /, 'the ')}{w.existing && <span className="small muted"> · already so</span>}</span>
             <StateBadge state={w.state === 'green' ? 'yes' : w.state === 'amber' ? 'close' : 'no'} text={w.width === null ? 'Blocked' : `${w.width} cm`} />
           </li>
         ))}
         {r.swings.map((s) => (
           <li key={s.swing.id} className="seg row between">
-            <span>{s.swing.label} swing</span>
+            <span>{s.swing.label} swing{s.existing && <span className="small muted"> · already so</span>}</span>
             <StateBadge state={s.maxAngle >= 90 ? 'yes' : 'no'} text={s.maxAngle >= 90 ? 'Opens fully' : `Opens ${s.maxAngle}°`} />
           </li>
         ))}
@@ -109,13 +114,16 @@ export function CostCard({ c, listing }: { c: CostResult; listing: Listing }) {
       </table>
       {c.isSubtotal && <div className="small" style={{ marginTop: 8, color: 'var(--close)' }}>Not yet known: {c.unknownLabels.join(', ')}. The real total is higher than this subtotal.</div>}
       {c.warnings.map((w) => <div key={w} className="small" style={{ marginTop: 8, color: 'var(--no)' }}>{w}</div>)}
+      {c.notes.map((n) => <div key={n} className="small muted" style={{ marginTop: 8 }}>{n}</div>)}
       {listing.platform === 'lazada' && LISTING_IDS.has(listing.id) && <div className="small muted" style={{ marginTop: 8 }}>Delivery is what the listing showed for a Kuala Lumpur postcode on 5 Dec 2026. Other areas, and East Malaysia above all, can cost more or not be served.</div>}
       {listing.platform === 'ikea' && (
         <div className="row wrap" style={{ marginTop: 12 }}>
-          <span className="small muted">Your IKEA delivery zone:</span>
-          <div className="segmented">
-            {(['A', 'B', 'C'] as const).map((z) => <button key={z} aria-pressed={zone === z} onClick={() => setZone(zone === z ? null : z)}>{z}</button>)}
-          </div>
+          {c.ikeaParcel !== true && <>
+            <span className="small muted">Your IKEA delivery zone:</span>
+            <div className="segmented">
+              {(['A', 'B', 'C'] as const).map((z) => <button key={z} aria-pressed={zone === z} onClick={() => setZone(zone === z ? null : z)}>{z}</button>)}
+            </div>
+          </>}
           <label className="small row"><input type="checkbox" checked={asm} onChange={(e) => setAsm(e.target.checked)} /> Add assembly</label>
         </div>
       )}

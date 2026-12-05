@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import type { FixedItem, MeasuredHow, Room, RoomDoor, RoomWindow } from '../data/types';
 import { PlanImport } from '../plan/PlanImport';
 import type { ConfirmedPlan } from '../plan/PlanConfirm';
-import { evaluateRoom, findBestSpot, footprint } from '../muat/roomChecks';
+import { evaluateRoom, faceIntoRoom, findBestSpot, footprint } from '../muat/roomChecks';
 import { useApp } from '../store';
 import { CenteredPage } from './bits';
 import { PlanSvg, wallStart } from './PlanSvg';
@@ -214,14 +214,14 @@ export function RoomEditor() {
         <div className="editor-plan col-12 col-md-5 col-lg-7 col-xl-8">
           {room ? (
             <PlanSvg room={room} item={null} result={preview} width={400} selected={sel} onSelect={setSel} marker={marker}
-              onMoveFixed={(id, x, y) => updFixed(id, { x, y })} />
+              onMoveFixed={(id, x, y) => { const f = room.fixed.find((g) => g.id === id); updFixed(id, f ? { x, y, rot: faceIntoRoom(room, { ...f, x, y }) } : { x, y }); }} />
           ) : (
             <div className="plan-empty">
               <div style={{ fontSize: 17, fontWeight: 600 }}>Your plan appears here</div>
               <div className="muted small">Start with the length of the wall the door is in, then the wall beside it.</div>
             </div>
           )}
-          {room && <div className="small muted" style={{ textAlign: 'center' }}>The door wall is at the bottom. {marker ? 'Distances along a wall start at the blue corner.' : 'Drag furniture to where it stands.'}</div>}
+          {room && <div className="small muted" style={{ textAlign: 'center' }}>The door wall is at the bottom. {marker ? 'Distances along a wall start at the blue corner.' : 'Drag furniture to where it stands. The arrow marks its front.'}</div>}
           {issues.map((t) => <div key={t} className="small" style={{ color: 'var(--close)', textAlign: 'center' }}>{t}</div>)}
         </div>
 
