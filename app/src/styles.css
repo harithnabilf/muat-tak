@@ -379,3 +379,18 @@ label.btn:focus-within { outline: 3px solid rgba(0, 113, 227, 0.5); outline-offs
 .pm-status.bad { background: rgba(200, 30, 40, 0.92); }
 .plan-check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #d1d1d6; }
 .plan-check input { margin-top: 2px; }
+
+.plan-lengths { display: flex; gap: 10px; flex-wrap: wrap; }
+/* Phones: the plan stays as large as it can; the fields sit two to a row and the preview beside its summary. */
+@media (max-width: 520px) {
+  .plan-panel { max-height: 50vh; padding: 10px 12px; gap: 6px; }
+  .plan-grid { gap: 8px; }
+  .plan-lengths { flex-wrap: nowrap; }
+  .plan-lengths .plan-field { flex: 1 1 0; min-width: 0; }
+  .plan-field input { width: 100%; font-size: 16px; padding: 7px 9px; }
+  .plan-preview { flex: 1 1 100%; flex-direction: row; align-items: center; }
+  .plan-preview svg { width: 120px !important; height: auto; flex: 0 0 120px; }
+}
+.plan-field select { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.1); color: #fff; min-height: 44px; }
+.plan-field select option { color: #1d1d1f; }
+@media (max-width: 520px) { .plan-lengths .plan-unit { flex: 0 0 auto; } }

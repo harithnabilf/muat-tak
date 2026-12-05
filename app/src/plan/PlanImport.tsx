@@ -157,21 +157,26 @@ export function PlanImport({ onImport, onClose }: { onImport: (p: PlanRoom, side
             <div className="small"><span className="dot blue" /> Drag onto the room's four corners (inside faces of the walls). <span className="dot orange" /> Drag onto the two sides of the room door's opening.</div>
             <div className="plan-grid">
               <div className="plan-fields">
+                <div className="plan-lengths">
                 <label className="plan-field">
-                  <span>Door wall length</span>
+                  <span>Door wall</span>
                   <input inputMode="decimal" value={doorText} onChange={(e) => setDoorText(e.target.value)} placeholder={unit === 'ft' ? `e.g. 11'2"` : unit === 'mm' ? 'e.g. 3400' : unit === 'm' ? 'e.g. 3.4' : 'e.g. 340'} aria-invalid={badDoor} />
                 </label>
-                <label className="plan-field">
-                  <span>Side wall length {sideFromDrawing ? <em>(estimated from the drawing: {Math.round(plan!.depth)} cm)</em> : null}</span>
-                  <input inputMode="decimal" value={sideText} onChange={(e) => setSideText(e.target.value)} placeholder={toScale ? 'optional' : 'needed unless drawn to scale'} aria-invalid={badSide} />
+                  <label className="plan-field">
+                  <span>Side wall</span>
+                  <input inputMode="decimal" value={sideText} onChange={(e) => setSideText(e.target.value)} placeholder={sideFromDrawing ? `≈ ${Math.round(plan!.depth)} cm` : toScale ? 'optional' : 'needed'} aria-invalid={badSide} />
                 </label>
+                  <label className="plan-field plan-unit">
+                    <span>Units</span>
+                    <select value={unit} onChange={(e) => setUnit(e.target.value as LengthUnit)}>
+                      {UNITS.map(([u, l]) => <option key={u} value={u}>{l}</option>)}
+                    </select>
+                  </label>
+                </div>
                 <label className="plan-check">
                   <input type="checkbox" checked={toScale} onChange={(e) => setToScale(e.target.checked)} />
-                  <span>The plan is drawn to scale and seen square on (a screenshot, not a photo at an angle), so its proportions can give the side wall. Many listing plans say “not to scale”: then type the side wall.</span>
+                  <span>Drawn to scale and seen square on (a screenshot), so the drawing can give the side wall. Not for plans marked “not to scale”.</span>
                 </label>
-                <div className="segmented small-seg" role="group" aria-label="Units the plan uses">
-                  {UNITS.map(([u, l]) => <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)}>{l}</button>)}
-                </div>
                 <div className="row wrap" style={{ gap: 8 }}>
                   <button className="btn small-btn" onClick={() => add('door')}>+ Another door</button>
                   <button className="btn small-btn" onClick={() => add('window')}>+ Window</button>
@@ -186,11 +191,11 @@ export function PlanImport({ onImport, onClose }: { onImport: (p: PlanRoom, side
               {plan && (
                 <div className="plan-preview">
                   <PlanSvg room={previewRoom(plan)} item={null} result={null} width={220} />
-                  <div className="small">{Math.round(plan.width)} × {Math.round(plan.depth)} cm, {plan.doors.length} door{plan.doors.length > 1 ? 's' : ''}{plan.windows.length ? `, ${plan.windows.length} window${plan.windows.length > 1 ? 's' : ''}` : ''}. Door wall at the bottom: check the doors sit where the plan shows them.</div>
+                  <div className="small">{Math.round(plan.width)} × {Math.round(plan.depth)} cm, {plan.doors.length} door{plan.doors.length > 1 ? 's' : ''}{plan.windows.length ? `, ${plan.windows.length} window${plan.windows.length > 1 ? 's' : ''}` : ''}. Door wall at the bottom: check the doors sit where the plan shows.</div>
                 </div>
               )}
             </div>
-            <div className="small muted">Plan sizes are often rounded or measured to the middle of the walls, so the room can be a few cm smaller. You'll set which way each door opens next. Check tight spots with a tape.</div>
+            <div className="small muted">Plan sizes are often rounded or to the middle of the walls, so the room can be a few cm smaller: check tight spots with a tape. You'll set which way doors open next.</div>
           </div>
         </>
       )}
