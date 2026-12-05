@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type * as THREE from 'three';
+import { QuickLookButton } from '../ar/QuickLookButton';
 import { computeCost } from '../berbaloi/cost';
 import type { Listing, Room } from '../data/types';
 import { evaluateRoom, findBestSpot, type Placed } from '../muat/roomChecks';
@@ -64,6 +66,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   const setPos = useApp((s) => s.setPos);
   const v = useVerdicts(listing, room, opt);
   const [proportions, setProportions] = useState<{ l: number; w: number; h: number } | null>(null);
+  const itemRef = useRef<THREE.Group>(null);
 
   const costState: VerdictState | null = v.cost ? (v.cost.isSubtotal ? 'unknown' : 'yes') : null;
   const costText = v.cost ? (v.cost.isSubtotal ? 'Subtotal' : 'Total') : undefined;
@@ -77,10 +80,11 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
           <>
             <RoomBanner room={room} />
             <RoomScene room={room} item={v.placed} itemKind={listing.kind} itemColour={listing.colour} itemGlb={listing.model?.glb} result={v.muat}
-              onMove={(x, y) => setPos(listing.id, { x, y, rot: v.placed!.rot })} onProportions={setProportions} />
+              onMove={(x, y) => setPos(listing.id, { x, y, rot: v.placed!.rot })} onProportions={setProportions} itemRef={itemRef} />
             <div className="stage-bar">
               <button className="btn" onClick={() => v.placed && setPos(listing.id, { x: v.placed.x, y: v.placed.y, rot: (((v.placed.rot + 90) % 360) as Pos['rot']) })}>Turn 90°</button>
               <button className="btn primary" onClick={() => { const b = v.base && findBestSpot(room, v.base); if (b) setPos(listing.id, { x: b.placed.x, y: b.placed.y, rot: b.placed.rot }); }}>Find best spot</button>
+              {v.placed && <QuickLookButton target={itemRef} version={`${listing.id}:${v.placed.l}x${v.placed.w}x${v.placed.h}:${listing.colour ?? ''}:${listing.model?.glb ?? ''}`} />}
             </div>
           </>
         ) : (

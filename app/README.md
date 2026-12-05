@@ -36,8 +36,12 @@ The app works fully offline on saved listings, and anyone can add a listing by t
 
 ## How it decides
 
-- **Your room.** A rectangular room: the two wall lengths, ceiling height, doors (wall, distance from a corner, opening width, hinge side, in or out), windows, the furniture already there (size and position, dragged on the plan), and the floor and lift. Every length is marked as measured with the phone camera or typed in, and the plan redraws as you type, so a wrong corner shows at once.
-  - **Camera measuring** uses WebXR hit-testing (Chrome on Android phones with ARCore): tap two points on the floor and the horizontal distance between them fills the field. Heights are typed, because the camera only measures along the floor. Safari on iPhone has no WebXR AR, so iPhone users type lengths from Apple's Measure app or a tape. **Accuracy has not been checked against a tape yet**; until it is, treat camera lengths as approximate and check tight spots by hand.
+- **Your room.** A rectangular room: the two wall lengths, ceiling height, doors (wall, distance from a corner, opening width, hinge side, in or out), windows, the furniture already there (size and position, dragged on the plan), and the floor and lift. Every length is marked as measured with the phone camera, with Apple's Measure app, from a photo, or typed in, and the plan redraws as you type, so a wrong corner shows at once.
+  - **Camera measuring** uses WebXR hit-testing (Chrome on Android phones with ARCore): tap two points on the floor and the horizontal distance between them fills the field. Heights come from a photo or a tape, because the camera only measures along the floor.
+  - **On iPhone**, Safari has no WebXR AR (as of December 2026), so a web page cannot measure with the camera itself. The room editor walks the user through Apple's Measure app, which is built into iPhone, and the lengths typed from it are marked "Measure app" (the user can switch this to "A tape").
+  - **Measuring from a photo** works on any phone. Tape a sheet of A4 paper (29.7 × 21.0 cm) flat on the wall and take one photo. Drag four dots onto the sheet's corners and two onto the ends of the length. The four corners give a homography from the photo onto the wall's surface, so any length on that wall (wall length, door, window, sill, ceiling height) comes out in centimetres. It is offered only for lengths on a wall, because points off the sheet's surface do not measure correctly. Dots move by how far the finger moves and a magnifier shows what is under them. The maths is unit-tested on synthetic perspective photos ([plane.test.ts](src/photo/plane.test.ts)).
+  - **Accuracy of all three has not been checked against a tape yet.** Until it is, treat these lengths as approximate and check tight spots by hand.
+- **See it in your room (iPhone and iPad).** The furniture in the 3D view is exported to USDZ in metres and opened in AR Quick Look with pinch-to-resize turned off, so it stands in your real room at the listing's size. The exporter loads only on devices that support Quick Look.
   - **Send to another device** puts the room in a link (no server), so a room measured on a phone opens on a laptop.
 - **Muat.** Overlaps, door and wardrobe swings (how far each opens), and the widest walkway from the door to the bed, wardrobe, window and the new item on a 5 cm grid; the item's height against the ceiling, and for flat-pack wardrobes and bookcases the diagonal needed to stand them up after building them on the floor. Walkway colours (60 cm and up clear, 45 to 60 tight, under 45 blocked) are our defaults, not a standard.
 - **Berbaloi.** Item price (CNY converted at the Bank Negara Malaysia middle rate with its date), shipping, the upstairs or no-lift fee for your floor and lift, optional assembly. Any unknown fee, including a floor not yet entered, makes the total a **subtotal**.
@@ -64,7 +68,9 @@ The code was written during the hackathon with an AI coding assistant (Claude Co
 - Saved listings, screenshot reading and typed-in listings, not live scraping.
 - The AI reader is on the local server only, not the public static site.
 - Rectangular rooms only. Furniture turns in 90° steps.
-- Camera measuring needs Chrome on an Android phone with ARCore, and its accuracy is not yet checked against a tape.
+- Camera measuring needs Chrome on an Android phone with ARCore. On iPhone, lengths come from the Measure app (typed in) or from a photo. None of the three is checked against a tape yet.
+- Photo measuring needs the A4 sheet flat on the same wall as the length, and the photo taken roughly square on.
+- AR Quick Look was tested only by exporting the file on a desktop browser, not yet on a real iPhone.
 - Getting the item through the building (stairs, lift, corridors) is not checked.
 - No real purchase or delivery was followed end to end.
 
