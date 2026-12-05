@@ -218,7 +218,7 @@ export function RoomEditor() {
     const keep = Object.fromEntries(Object.entries(d.measured ?? {}).filter(([k]) => k !== 'width' && k !== 'depth' && !k.startsWith('door:') && !k.startsWith('win:') && !(brings && k.startsWith('fixed:'))));
     const measured: Record<string, MeasuredHow> = { ...keep, ...marks };
     // Furniture already entered stays when the plan shows none, but anything now outside the new room
-    // (or blocking its new doors) is moved to the best free spot, as when it was first added.
+    // is moved to the best free spot, as when it was first added.
     const next: Room = { ...d, ...made, id: d.id, name: d.name, source: d.source, ceiling: d.ceiling, floor: d.floor, hasLift: d.hasLift, measured, fixed: [], schema: 2 };
     let moved = 0;
     const fixed: FixedItem[] = [];

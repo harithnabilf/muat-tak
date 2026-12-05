@@ -277,7 +277,8 @@ export class ReaderCore {
 
   /** Read a floor plan (one image). */
   async readPlan(image: unknown): Promise<ReadOutput> {
-    if (typeof image !== 'string' || !image.startsWith('data:image/')) throw new HttpError(400, 'Send one image of the plan.');
+    if (typeof image !== 'string' || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]{100,}={0,2}$/.test(image)) throw new HttpError(400, 'Send one image of the plan (PNG, JPEG or WebP).');
+    if (image.length > 6 * 1024 * 1024) throw new HttpError(413, 'The plan image is too large. Try a smaller image.');
     return this.run('plan', { images: [image] });
   }
 
@@ -304,7 +305,8 @@ export class ReaderCore {
         const raw = extractJson(text);
         this.working[task] = o;
         const out = { raw, provider: o.provider.name, model: o.model };
-        await this.cache.set(key, out);
+        // A plan answer with no rooms is not kept, so trying again asks again.
+        if (task !== 'plan' || ((raw as { rooms?: unknown[] } | null)?.rooms?.length ?? 0) > 0) await this.cache.set(key, out);
         this.log(`${task} read with ${o.provider.name} ${o.model}`);
         return { ...out, cached: false };
       } catch (e) {
