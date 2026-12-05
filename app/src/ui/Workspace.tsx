@@ -9,9 +9,10 @@ import { itemOf } from '../muat/item';
 import { bedTips, deskTips, openingTips } from '../muat/fengShui';
 import { fengShuiGuide } from '../data/fengShuiGuide';
 import { turnOnFloor } from '../muat/place';
-import { evaluateRoom, findBestSpot, type Placed } from '../muat/roomChecks';
+import { evaluateRoom, faceIntoRoom, findBestSpot, type Placed } from '../muat/roomChecks';
 import { NEW_ITEM, RoomScene } from '../three/RoomScene';
-import { roomKey, useApp, usePositions, type Pos } from '../store';
+import { activeRoom, roomKey, useApp, usePositions, withMoves, type Pos } from '../store';
+import { EXAMPLE_ROOM } from '../data/fixtures';
 import type { Options, VerdictState } from '../verdict';
 import { CostBadge, StateBadge, fmtRM } from './bits';
 import { CostCard, ListingCard, MuatList } from './Panels';
@@ -90,6 +91,22 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     pin();
     moveFixed(id, { x, y, rot: f.rot });
   };
+  /** Let go of a dragged piece: one pushed front-first against a wall turns round to face the room
+   *  (beds stay as they are). Read from the store: the room passed in may be a render behind the drop. */
+  const onDrop = (id: string) => {
+    const s = useApp.getState();
+    const r = activeRoom(s) ?? withMoves(EXAMPLE_ROOM, s.exampleMoves);
+    if (id === NEW_ITEM) {
+      const p = savedPos(listing.id);
+      if (!p || !v.base || v.base.bothSides) return;
+      const rot = faceIntoRoom(r, { ...v.base, ...p, kind: listing.kind });
+      if (rot !== p.rot) setPos(listing.id, { ...p, rot });
+    } else {
+      const f = r.fixed.find((g) => g.id === id);
+      const rot = f ? faceIntoRoom(r, f) : null;
+      if (f && rot !== null && rot !== f.rot) moveFixed(id, { x: f.x, y: f.y, rot });
+    }
+  };
   /** Turn the selected piece (the new item when nothing is selected) 90°, kept inside the walls. */
   const turn = () => {
     if (fixedSel) { pin(); moveFixed(fixedSel.id, turnOnFloor(room, fixedSel)); }
@@ -121,7 +138,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
           <>
             <RoomBanner room={room} />
             <RoomScene room={room} item={v.placed} itemKind={listing.kind} itemColour={listing.colour} itemGlb={listing.model?.glb} result={v.muat}
-              onMove={(x, y) => setPos(listing.id, { x, y, rot: v.placed!.rot })} onMoveFixed={onMoveFixed} selected={selected} onSelect={setPicked}
+              onMove={(x, y) => setPos(listing.id, { x, y, rot: v.placed!.rot })} onMoveFixed={onMoveFixed} onDrop={onDrop} selected={selected} onSelect={setPicked}
               onProportions={setProportions} itemRef={itemRef} />
             <div className="stage-bar">
               <button className="btn" onClick={turn} aria-label={`Turn the ${(fixedSel?.label ?? v.placed?.label ?? 'item').toLowerCase()} 90 degrees`} title="Turn the selected piece 90° (R)">Turn 90°</button>

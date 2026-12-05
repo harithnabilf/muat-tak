@@ -2,7 +2,7 @@
 // it as the visual. Until a Hi3D model arrives, a stand-in is built from real parts (legs, cushions,
 // doors, a quilted top) at the listing's dimensions, with wood, fabric and metal surfaces.
 import { Edges, RoundedBox, useGLTF } from '@react-three/drei';
-import { Component, Suspense, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react';
+import { Component, memo, Suspense, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { hi3dFinish } from '../data/models';
 import { cardboard, quilt, weave, woodGrain } from './look';
@@ -292,7 +292,10 @@ class ModelFallback extends Component<{ fallback: ReactNode; children: ReactNode
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-export function Furniture(props: FurnitureProps) {
+/** A piece of furniture. Memoised: dragging one piece re-renders the room, and the others needn't follow. */
+export const Furniture = memo(FurnitureImpl);
+
+function FurnitureImpl(props: FurnitureProps) {
   const { l, w, h, showBox = true, boxColour = '#1d1d1f', glb } = props;
   return (
     <group>
