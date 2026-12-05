@@ -1,6 +1,7 @@
 // The /api proxy. Mounted into the Vite dev server (vite.config.ts) and into server/serve.ts.
 //   GET  /api/health  -> { ok, providers }   (provider names only, never keys)
 //   POST /api/read    -> { raw, provider, model, cached }  body: { images?: dataURL[], text?, url? }
+//   POST /api/plan    -> { raw, provider, model, cached }  body: { image: dataURL }   (a floor plan)
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { HttpError, loadEnv, Reader } from './reader.ts';
@@ -34,6 +35,10 @@ export function createApi(root: string, log: (msg: string) => void = (m) => cons
       if (url === '/api/read' && req.method === 'POST') {
         const body = JSON.parse(await readBody(req));
         return send(res, 200, await reader.read({ images: body.images, text: body.text, url: body.url }));
+      }
+      if (url === '/api/plan' && req.method === 'POST') {
+        const body = JSON.parse(await readBody(req));
+        return send(res, 200, await reader.readPlan(body.image));
       }
       return send(res, 404, { error: 'Not found' });
     } catch (e) {

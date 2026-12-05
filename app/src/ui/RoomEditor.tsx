@@ -7,7 +7,7 @@ import { measureWithCamera, useArSupport } from '../ar/measure';
 import type { FixedItem, MeasuredHow, Room, RoomDoor, RoomWindow } from '../data/types';
 import { PhotoMeasure } from '../photo/PhotoMeasure';
 import { PlanImport } from '../plan/PlanImport';
-import { previewRoom, type PlanRoom } from '../plan/planGeom';
+import type { ConfirmedPlan } from '../plan/PlanConfirm';
 import { evaluateRoom, findBestSpot, footprint } from '../muat/roomChecks';
 import { useApp } from '../store';
 import { PlanSvg, wallStart } from './PlanSvg';
@@ -153,7 +153,9 @@ export function RoomEditor() {
   const [sel, setSel] = useState<string | null>(null);
   const [focusWall, setFocusWall] = useState<number | null>(null);
   const [shared, setShared] = useState('');
-  const [planOpen, setPlanOpen] = useState(false);
+  // "#/room?plan" (the welcome page's "Start from a floor plan") opens the plan sheet at once.
+  const [planOpen, setPlanOpen] = useState(() => window.location.hash.includes('?plan'));
+  const closePlan = () => { setPlanOpen(false); if (window.location.hash.includes('?plan')) history.replaceState(null, '', '#/room'); };
   const [note, setNote] = useState('');
   const ar = useArSupport();
   const ios = isIOS();
@@ -205,29 +207,33 @@ export function RoomEditor() {
     setSel(id);
   };
 
-  const importPlan = (p: PlanRoom, sideFromDrawing: boolean) => {
-    if ((d.width || d.depth || d.doors.length || d.windows.length) && !confirm('Replace the walls, doors and windows you entered with the ones from the plan? Furniture, ceiling, floor and lift stay as they are.')) return;
-    const made = previewRoom(p, `plan-${Date.now().toString(36)}-`);
-    // Forget how the old walls, doors and windows were measured; mark everything from the plan.
-    const keep = Object.fromEntries(Object.entries(d.measured ?? {}).filter(([k]) => k !== 'width' && k !== 'depth' && !k.startsWith('door:') && !k.startsWith('win:')));
-    const measured: Record<string, MeasuredHow> = { ...keep, width: 'plan', depth: 'plan' };
-    for (const x of made.doors) { measured[`door:${x.id}:offset`] = 'plan'; measured[`door:${x.id}:width`] = 'plan'; }
-    for (const x of made.windows) { measured[`win:${x.id}:offset`] = 'plan'; measured[`win:${x.id}:width`] = 'plan'; }
-    // Furniture already entered stays, but anything now outside the new room (or blocking its new
-    // doors) is moved to the best free spot, as when it was first added.
-    const next: Room = { ...d, ...made, id: d.id, name: d.name, source: d.source, measured, fixed: [], schema: 2 };
+  /** The room the person confirmed on the plan screens: walls, doors, windows and, when the plan showed any, furniture. */
+  const importPlan = ({ room: made, measured: marks }: ConfirmedPlan) => {
+    const brings = made.fixed.length > 0;
+    const had = d.width || d.depth || d.doors.length || d.windows.length || (brings && d.fixed.length);
+    if (had && !confirm(brings
+      ? 'Replace the walls, doors, windows and furniture you entered with the ones from the plan? Ceiling, floor and lift stay as they are.'
+      : 'Replace the walls, doors and windows you entered with the ones from the plan? Furniture, ceiling, floor and lift stay as they are.')) return;
+    // Forget how the old walls, doors and windows (and replaced furniture) were measured.
+    const keep = Object.fromEntries(Object.entries(d.measured ?? {}).filter(([k]) => k !== 'width' && k !== 'depth' && !k.startsWith('door:') && !k.startsWith('win:') && !(brings && k.startsWith('fixed:'))));
+    const measured: Record<string, MeasuredHow> = { ...keep, ...marks };
+    // Furniture already entered stays when the plan shows none, but anything now outside the new room
+    // (or blocking its new doors) is moved to the best free spot, as when it was first added.
+    const next: Room = { ...d, ...made, id: d.id, name: d.name, source: d.source, ceiling: d.ceiling, floor: d.floor, hasLift: d.hasLift, measured, fixed: [], schema: 2 };
     let moved = 0;
     const fixed: FixedItem[] = [];
-    for (const f of d.fixed) {
+    for (const f of brings ? [] : d.fixed) {
       const r = footprint(f);
-      const inside = r.x0 >= -0.5 && r.y0 >= -0.5 && r.x1 <= p.width + 0.5 && r.y1 <= p.depth + 0.5;
+      const inside = r.x0 >= -0.5 && r.y0 >= -0.5 && r.x1 <= made.width + 0.5 && r.y1 <= made.depth + 0.5;
       const spot = inside ? null : findBestSpot({ ...next, fixed }, { id: f.id, label: f.label, l: f.l, w: f.w, h: f.h, accessDepth: f.accessDepth });
       if (spot) { moved++; fixed.push({ ...f, x: spot.placed.x, y: spot.placed.y, rot: spot.placed.rot }); } else fixed.push(f);
     }
-    setD((x) => ({ ...x, width: p.width, depth: p.depth, doors: made.doors, windows: made.windows, fixed, measured, schema: 2 }));
-    setPlanOpen(false);
+    if (brings) fixed.push(...made.fixed);
+    setD((x) => ({ ...x, width: made.width, depth: made.depth, doors: made.doors, windows: made.windows, fixed, measured, schema: 2 }));
+    closePlan();
     setFocusWall(null);
-    setNote(`Room filled in from the plan: ${Math.round(p.width)} × ${Math.round(p.depth)} cm${sideFromDrawing ? ' (side wall estimated from the drawing)' : ''}, ${made.doors.length} door${made.doors.length > 1 ? 's' : ''}${made.windows.length ? `, ${made.windows.length} window${made.windows.length > 1 ? 's' : ''}` : ''}.${moved ? ` ${moved} piece${moved > 1 ? 's' : ''} of furniture didn't fit where ${moved > 1 ? 'they were' : 'it was'} and moved: check ${moved > 1 ? 'them' : 'it'} on the plan.` : ''} Set which way each door opens, then check the plan view.`);
+    const n = (k: number, one: string) => `${k} ${one}${k > 1 ? 's' : ''}`;
+    setNote(`Room filled in from the plan: ${Math.round(made.width)} × ${Math.round(made.depth)} cm, ${n(made.doors.length, 'door')}${made.windows.length ? `, ${n(made.windows.length, 'window')}` : ''}${brings ? `, ${made.fixed.length} piece${made.fixed.length > 1 ? 's' : ''} of furniture` : ''}.${moved ? ` ${moved} piece${moved > 1 ? 's' : ''} of furniture didn't fit where ${moved > 1 ? 'they were' : 'it was'} and moved: check ${moved > 1 ? 'them' : 'it'} on the plan.` : ''} A plan shows no heights: add the ceiling${made.windows.length ? ', the window sills' : ''}${brings ? ' and each piece\'s height' : ''} when you can measure them.`);
   };
 
   const save = () => { if (room) { setRoom(room); window.location.hash = '#/muat'; } };
@@ -266,9 +272,9 @@ export function RoomEditor() {
         </div>
 
         <div className="editor-steps">
-          <button className="btn plan-btn" onClick={() => setPlanOpen(true)}>Start from a floor plan</button>
+          <button className="btn plan-btn" onClick={() => setPlanOpen(true)}>Start from a floor plan <span className="muted small">AI reads it, you check it</span></button>
           {note && <div className="panel small" role="status" style={{ background: 'var(--yes-bg)' }}>{note}</div>}
-          {planOpen && <PlanImport onImport={importPlan} onClose={() => setPlanOpen(false)} />}
+          {planOpen && <PlanImport onImport={importPlan} onClose={closePlan} />}
           <div className="panel how">
             {ar === null ? <div className="small muted">Checking whether this phone can measure with its camera…</div>
               : ar ? <div className="small"><strong>This phone can measure with its camera.</strong> Tap "Measure with camera", point at the floor, then tap where the length starts and where it ends. Phone measurements can be off by a few centimetres, so check a tight spot with a tape. Heights can be measured from a photo.</div>
@@ -409,12 +415,13 @@ export function Welcome() {
         <h1>Will it fit your room?</h1>
         <p className="lead">Measure your room once. Then see any furniture listing in it at its true size, with the delivery cost to your floor, before you pay.</p>
         <ol className="steps">
-          <li><strong>Measure your room.</strong> With the phone camera on Android, the Measure app on iPhone, a photo with an A4 sheet as the ruler, or a tape.</li>
+          <li><strong>Measure your room.</strong> With the phone camera on Android, the Measure app on iPhone, a photo with an A4 sheet as the ruler, or a tape. Or upload a floor plan: AI reads it, you check every measurement.</li>
           <li><strong>Pick a listing.</strong> Real IKEA and Lazada items, or add your own from a screenshot.</li>
           <li><strong>See it in your room.</strong> Walkways, door swings and the ceiling are checked in centimetres.</li>
         </ol>
         <div className="row wrap" style={{ gap: 10, justifyContent: 'center', marginTop: 20 }}>
           <a className="btn primary large" href="#/room">Create your room</a>
+          <a className="btn large" href="#/room?plan">Start from a floor plan</a>
           <a className="btn large" href="#/example">Look around with an example room</a>
         </div>
         <div className="small muted" style={{ marginTop: 12 }}>The example room uses typical numbers, not measurements.</div>
