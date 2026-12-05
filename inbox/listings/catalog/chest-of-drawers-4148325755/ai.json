@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "MODEL A- BEIGE",
+ "assembled": {
+  "l": 790,
+  "w": 395,
+  "h": 810,
+  "source": "gallery-03.jpg",
+  "quote": "790 mm, 395 mm, 810 mm"
+ },
+ "all_variant_sizes": "MODEL A & MODEL B: L 790 x W 395 x H 810 mm; MODEL C, MODEL D & MODEL E: L 790 x W 395 x H 1025 mm",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "yes",
+ "assembly_quote": "This Chest Drawer is done assembly",
+ "material": "Environment-Friendly Material",
+ "delivery_note": "Additional labour charge will be required for apartment/flat unit are non-lift-accessible (Kindly online chat with our customer service).",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Beige chest drawer shown clearly against a pink wall.",
+ "description_en": "This is a 4-layer chest drawer made from environment-friendly material with a handleless beige design. It features convenient storage and comes pre-assembled for use in living rooms or bedrooms.",
+ "_model": "gemini-flash-lite-latest"
+}

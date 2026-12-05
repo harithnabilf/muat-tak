@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "White-6Tier-40*24cm",
+ "assembled": {
+  "l": 40,
+  "w": 24,
+  "h": 180,
+  "source": "gallery-08.jpg",
+  "quote": "L 40cm W 24cm H 180cm"
+ },
+ "all_variant_sizes": "3Layer-30*24*96CM, 4Layer-30*24*124CM, 5Layer-30*24*152CM, 6Layer-30*24*180CM, 6Layer-40*24*180CM",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "not stated",
+ "assembly_quote": "",
+ "material": "Wood",
+ "delivery_note": "",
+ "hi3d_image": "gallery-08.jpg",
+ "hi3d_reason": "Clear full view of the 6-tier bookshelf on white background.",
+ "description_en": "This is a simple wooden narrow slit bookcase featuring multiple tiered shelves for zoned storage. It is designed to save space with a raised moisture-resistant base and stable bearing plates.",
+ "_model": "gemini-flash-lite-latest"
+}

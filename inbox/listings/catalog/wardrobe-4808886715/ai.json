@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "Walnut 80CM",
+ "assembled": {
+  "l": 40,
+  "w": 80,
+  "h": 180,
+  "source": "text",
+  "quote": "180cm*80cm*40cm"
+ },
+ "all_variant_sizes": "",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "not stated",
+ "assembly_quote": "",
+ "material": "Solid wood",
+ "delivery_note": "",
+ "hi3d_image": "PHOTO variant-chosen.jpg",
+ "hi3d_reason": "Clear three-quarter view of the wardrobe against a neutral background.",
+ "description_en": "This is a solid wood 2-door wardrobe featuring a durable structure and eco-friendly antibacterial material. It includes hanging and folding zones with a thickened panel design for daily storage needs.",
+ "_model": "gemini-flash-lite-latest"
+}

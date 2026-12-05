@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "HEAD + BASE / Queen",
+ "assembled": {
+  "l": 192,
+  "w": 153,
+  "h": 107,
+  "source": "desc-05.png",
+  "quote": "Queen 192cm 153cm Height Headboard: 107cm"
+ },
+ "all_variant_sizes": "King: 184cm x 192cm, Queen: 153cm x 192cm, Super Single: 108cm x 192cm, Single: 92cm x 192cm, Headboard Height: 107cm",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "not stated",
+ "assembly_quote": "Free Installation",
+ "material": "Canvas Fabric and High Quality Wood",
+ "delivery_note": "Delivery is provided up to your doorstep. Please ensure that access to your home/building is not restricted.",
+ "hi3d_image": "gallery-01.png",
+ "hi3d_reason": "Clear three-quarter view of the whole bed frame against plain background.",
+ "description_en": "The ECOlux Ivy Divan Bedframe is a modern dark grey bed frame upholstered in high-quality canvas fabric with a soft-cushioned linear headboard. It features a sturdy wood construction and durable base for a squeak-free sleeping experience.",
+ "_model": "gemini-flash-lite-latest"
+}

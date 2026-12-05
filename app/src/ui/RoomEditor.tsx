@@ -2,7 +2,9 @@
 // Every length says where it came from. The plan updates as you type, so a wrong wall or corner is
 // visible at once. A share link moves the room to another device.
 import { useMemo, useState } from 'react';
-import type { FixedItem, MeasuredHow, Room, RoomDoor, RoomWindow } from '../data/types';
+import type { FixedItem, HeadingHow, MeasuredHow, Room, RoomDoor, RoomPrayer, RoomWindow } from '../data/types';
+import { mayHaveCompass, readCompass } from '../ar/compass';
+import { compassWords, newPrayer, norm360, PLACES, qiblaBearing, qiblaInRoom } from '../muat/prayer';
 import { PlanImport } from '../plan/PlanImport';
 import type { ConfirmedPlan } from '../plan/PlanConfirm';
 import { evaluateRoom, findBestSpot, footprint } from '../muat/roomChecks';
@@ -106,6 +108,123 @@ function Seg<T extends string | number | boolean>({ value, options, onChange }: 
   );
 }
 
+// ---------- a place to pray: which way the qibla is, and the mat ----------
+const round1 = (v: number) => Math.round(v * 10) / 10;
+
+/** "40° to the right of straight ahead", as seen with your back to the door wall, facing the far wall. */
+function fromDoorWall(a: number): string {
+  const r = Math.round(a);
+  if (r === 0 || r === 360) return 'straight ahead';
+  if (r === 180) return 'straight behind you';
+  return r < 180 ? `${r}° to the right of straight ahead` : `${360 - r}° to the left of straight ahead`;
+}
+
+/** Where you stand to take the room's direction: wall 0, the bottom of the plan, wherever the door is. */
+const STAND = 'Stand with your back to the door wall (the bottom of the plan), facing straight across to the far wall';
+
+function PrayerPlace({ p, update, onRemove, how, mark }: {
+  /** Changes the place to pray as it is when the change lands (a location or compass reading arrives late),
+   * and not at all once it has been removed. */
+  p: RoomPrayer; update: (f: (p: RoomPrayer) => RoomPrayer) => void; onRemove: () => void;
+  how: (k: string) => MeasuredHow | undefined; mark: (k: string, h: MeasuredHow) => void;
+}) {
+  const [mode, setMode] = useState<HeadingHow>(() => p.headingHow ?? (mayHaveCompass() ? 'compass' : 'typed'));
+  const [busy, setBusy] = useState<'' | 'compass' | 'location'>('');
+  const [err, setErr] = useState('');
+  const [typed, setTyped] = useState<string | null>(null);
+  const ang = qiblaInRoom(p);
+  const setQibla = (b: number, from: string) => update((q) => {
+    const qibla = round1(norm360(b)), was = qiblaInRoom(q);
+    // A direction matched to a sign in the room stays where the sign points; a compass heading stays the room's.
+    const heading = q.headingHow === 'sign' && was !== null ? round1(norm360(qibla - was)) : q.heading;
+    return { ...q, qibla, qiblaFrom: from, heading };
+  });
+  const locate = () => {
+    setErr('');
+    if (!navigator.geolocation) { setErr("This browser can't share your location. Pick the nearest city."); return; }
+    setBusy('location');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { setBusy(''); setQibla(qiblaBearing(pos.coords.latitude, pos.coords.longitude), 'your location'); },
+      () => { setBusy(''); setErr("Couldn't get your location. Pick the nearest city instead."); },
+      { timeout: 10000, maximumAge: 600000 },
+    );
+  };
+  const compass = async () => {
+    setErr(''); setBusy('compass');
+    try { const h = await readCompass(); update((q) => ({ ...q, heading: h, headingHow: 'compass' })); }
+    catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
+    finally { setBusy(''); }
+  };
+  const commitTyped = (t: string) => {
+    setTyped(null);
+    const v = t.trim().replace(',', '.');
+    if (v === '') return;
+    const n = /^\d+(\.\d+)?$/.test(v) ? Number(v) : NaN;
+    if (!Number.isFinite(n) || n < 0 || n >= 360) { setErr('Enter the compass reading, 0–359°.'); return; }
+    setErr('');
+    update((q) => ({ ...q, heading: round1(n) % 360, headingHow: 'typed' }));
+  };
+  const place = PLACES.some((x) => x.name === p.qiblaFrom) ? p.qiblaFrom : 'here';
+  return (
+    <>
+      <div className="small muted" style={{ marginBottom: 8 }}>For Muslims who pray in this room. The plan keeps a clear spot for your prayer mat facing the qibla, and the checks say if new furniture would take it. <button className="link small" onClick={onRemove}>Remove</button></div>
+
+      <div className="field len">
+        <label><span className="lbl">Where the room is (for the qibla bearing)</span>
+          <span className="inrow">
+            <select value={place} onChange={(e) => { const x = PLACES.find((q) => q.name === e.target.value); if (x) setQibla(qiblaBearing(x.lat, x.lon), x.name); }}>
+              {PLACES.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
+              {place === 'here' && <option value="here">Your location</option>}
+            </select>
+            <button type="button" className="btn small-btn" disabled={busy === 'location'} onClick={locate}>{busy === 'location' ? 'Finding…' : 'Use my location'}</button>
+          </span>
+        </label>
+        <div className="small muted">Qibla bearing {p.qibla}° ({compassWords(p.qibla)}) from {p.qiblaFrom === 'your location' ? 'your location' : p.qiblaFrom}, on the great circle to the Kaaba. Your location is used on this device to work it out and isn't kept.</div>
+      </div>
+
+      <div className="small muted" style={{ margin: '10px 0 4px' }}>Which way the room faces</div>
+      <Seg value={mode} options={[['compass', 'Phone compass'], ['typed', 'Compass app'], ['sign', 'Qibla sign']]} onChange={(m) => { setErr(''); setMode(m); }} />
+      {mode === 'compass' && (
+        <div className="small" style={{ marginTop: 6 }}>
+          {STAND}. Hold the phone flat, screen up, its top pointing at the far wall, away from metal and electronics. Then:
+          <div className="row wrap" style={{ gap: 8, marginTop: 6 }}>
+            <button type="button" className="btn cam" disabled={busy === 'compass'} onClick={compass}>{busy === 'compass' ? 'Hold still…' : 'Read the compass'}</button>
+            {p.headingHow === 'compass' && p.heading !== null && <span className="muted">Read {Math.round(p.heading) % 360}° ({compassWords(p.heading)})</span>}
+          </div>
+        </div>
+      )}
+      {mode === 'typed' && (
+        <div className="field len">
+          <label><span className="lbl">{STAND}. The compass reads</span>
+            <span className="inrow">
+              <input inputMode="decimal" aria-label="Compass reading facing the far wall, in degrees" value={typed ?? (p.headingHow === 'typed' && p.heading !== null ? String(p.heading) : '')}
+                onChange={(e) => setTyped(e.target.value)} onBlur={(e) => commitTyped(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && commitTyped((e.target as HTMLInputElement).value)} />
+              <span className="unit">°</span>
+            </span>
+          </label>
+          <div className="small muted">From the Compass app on iPhone or the compass in Google Maps, held flat and pointing at the far wall.</div>
+        </div>
+      )}
+      {mode === 'sign' && (
+        <div className="field len">
+          <label><span className="lbl">Many hotel rooms, hostels and surau mark the qibla with an arrow on the ceiling. Turn the arrow on the plan (door wall at the bottom) to point the same way.</span>
+            <input type="range" min={0} max={359} step={1} value={ang === null ? 0 : Math.round(ang)} aria-label="Qibla direction in the room, degrees clockwise from facing the far wall" style={{ width: '100%' }}
+              onChange={(e) => { const a = Number(e.target.value); update((q) => ({ ...q, heading: round1(norm360(q.qibla - a)), headingHow: 'sign' })); }} />
+          </label>
+        </div>
+      )}
+      {err && <div className="small" style={{ color: 'var(--no)', marginTop: 6 }}>{err}</div>}
+      <div className="small" style={{ marginTop: 8, fontWeight: 600 }}>{ang === null ? 'The qibla direction is not set yet.' : `Facing the far wall, the qibla is ${fromDoorWall(ang)}.`}</div>
+
+      <Len label="Prayer mat width" value={p.mat.w} how={how('matW')} example required min={40} max={200}
+        onChange={(v, h) => { if (v !== null) { update((q) => ({ ...q, mat: { ...q.mat, w: v } })); mark('matW', h); } }} />
+      <Len label="Prayer mat length" value={p.mat.l} how={how('matL')} example required min={60} max={300} hint="70 × 120 cm is our typical sejadah, not a standard. Use your own mat's size."
+        onChange={(v, h) => { if (v !== null) { update((q) => ({ ...q, mat: { ...q.mat, l: v } })); mark('matL', h); } }} />
+      <div className="small muted">Phone compasses are easily thrown off by metal, wiring and electronics (the Federal Territories Mufti's office says the same of qibla apps). They also point to magnetic north while the bearing above is from true north: in Kuala Lumpur the two differ by less than a tenth of a degree (World Magnetic Model 2025), but far from Malaysia it can be several degrees. Check the arrow against a qibla sign, a nearby surau or a compass used away from metal. The app only finds floor space facing the direction you set; it doesn't rule on the qibla.</div>
+    </>
+  );
+}
+
 const KINDS: { kind: FixedItem['kind']; label: string; l: number; w: number; h: number; access: number }[] = [
   { kind: 'bed', label: 'Bed', l: 190, w: 90, h: 45, access: 55 },
   { kind: 'wardrobe', label: 'Wardrobe', l: 90, w: 55, h: 180, access: 60 },
@@ -138,6 +257,7 @@ export function RoomEditor() {
     if (room) for (const f of room.fixed) { const r = footprint(f); if (r.x0 < -0.5 || r.y0 < -0.5 || r.x1 > room.width + 0.5 || r.y1 > room.depth + 0.5) out.push(`The ${f.label.toLowerCase()} sticks out of the room. Drag it inside or check its size.`); }
     if (d.width && d.depth && !d.doors.length) out.push('Add the room door: without it, walkways cannot be checked.');
     const ex = exampleKeys(d).filter((k) => !d.measured?.[k]).length;
+    if (d.prayer && d.prayer.heading === null) out.push('Set which way the qibla is (6 · A place to pray) to keep a clear spot facing it.');
     if (ex) out.push(`${ex} size${ex > 1 ? 's are' : ' is'} still our example (marked “example”). Measure ${ex > 1 ? 'them' : 'it'}: until then the checks use typical sizes.`);
     return out;
   }, [d, room]);
@@ -304,6 +424,19 @@ export function RoomEditor() {
               </label>
             </div>
             <Seg value={d.hasLift} options={[[true, 'There is a lift'], [false, 'No lift']]} onChange={(v) => set({ hasLift: v })} />
+          </section>
+
+          <section className="panel">
+            <h2>6 · A place to pray <span className="muted small">(optional)</span></h2>
+            {d.prayer ? (
+              <PrayerPlace p={d.prayer} update={(f) => { setNote(''); setD((x) => (x.prayer ? { ...x, prayer: f(x.prayer) } : x)); }} how={how} mark={mark}
+                onRemove={() => { const { matW: _w, matL: _l, ...rest } = d.measured ?? {}; set({ prayer: undefined, measured: rest }); }} />
+            ) : (
+              <>
+                <div className="small muted" style={{ marginBottom: 8 }}>For Muslims who pray in this room: find which way the qibla is with the phone's compass, and keep a clear spot for the prayer mat facing it.</div>
+                <button className="btn" disabled={!room} onClick={() => set({ prayer: newPrayer() })}>+ Add a place to pray</button>
+              </>
+            )}
           </section>
 
           <section className="panel">
