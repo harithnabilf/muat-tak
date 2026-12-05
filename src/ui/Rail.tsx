@@ -70,7 +70,7 @@ export function Rail({ items, activeId, onPick, onBrowse, onAdd, catalogCount, o
         )}
         <button className="chip add browse" onClick={() => { setCat('all'); onBrowse(); }} role="listitem">
           <div className="thumb" aria-hidden="true"><KindIcon kind="drawers" /></div>
-          <div><div className="t1">Browse {catalogCount} more</div><div className="t2">Lazada catalogue: which fit your room</div></div>
+          <div><div className="t1">Browse {catalogCount} more</div><div className="t2">See which fit your room</div></div>
         </button>
         {groups.map(({ c, list }) => (
           <div key={c.id} className={`rail-group cat-${c.id}`} role="presentation">

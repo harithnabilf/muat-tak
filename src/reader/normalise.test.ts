@@ -79,7 +79,7 @@ describe('ships assembled', () => {
   it('is only used with a quote', () => {
     const m = { provider: 'T', model: 'm', when: 'd', how: 'screenshot' as const };
     expect(normalise({ shipsAssembled: false, shipsAssembledQuote: null }, m).listing.shipsAssembled.value).toBeNull();
-    expect(normalise({ shipsAssembled: false, shipsAssembledQuote: null }, m).problems[0]).toMatch(/could not quote/);
+    expect(normalise({ shipsAssembled: false, shipsAssembledQuote: null }, m).problems[0]).toMatch(/doesn't say clearly/);
     expect(normalise({ shipsAssembled: true, shipsAssembledQuote: '整装发货' }, m).listing.shipsAssembled.value).toBe(true);
   });
 });
