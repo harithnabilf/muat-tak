@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { Listing } from './data/types';
 import { allListings, useApp, useOptions, useRoom, type View } from './store';
-import { KindIcon, fmtRM } from './ui/bits';
+import { AskGemini } from './chat/AskGemini';
 import { AddListing } from './ui/AddListing';
 import { Catalogue } from './ui/Catalogue';
 import { CATALOG } from './data/catalog';
@@ -9,8 +8,13 @@ import { LISTINGS } from './data/listings';
 import { Workspace } from './ui/Workspace';
 import { Demo } from './ui/Demo';
 import { ModelsPage } from './ui/Models';
-import { RoomEditor, SharedRoom, Welcome } from './ui/RoomEditor';
+import { RoomEditor, SharedRoom } from './ui/RoomEditor';
 import { AccountButton, SignIn } from './ui/SignIn';
+import { Logo } from './ui/brand';
+import { Landing } from './ui/Landing';
+import { Rail } from './ui/Rail';
+import { GetApp } from './share/GetApp';
+import { SharedIn } from './share/SharedIn';
 
 function useHash(): string {
   const [h, setH] = useState(window.location.hash);
@@ -20,22 +24,6 @@ function useHash(): string {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   return h;
-}
-
-function Chip({ l, active, onClick }: { l: Listing; active: boolean; onClick: () => void }) {
-  const a = l.assembled;
-  const size = [a.l.value, a.w.value, a.h.value].map((x) => (x === null ? '?' : Math.round(x))).join(' × ');
-  const price = l.price.value === null ? 'price unknown' : l.currency === 'CNY' ? `¥${l.price.value}` : fmtRM(l.price.value);
-  return (
-    <button className="chip" aria-pressed={active} onClick={onClick}>
-      <div className="thumb"><KindIcon kind={l.kind} /></div>
-      <div>
-        <div className="t1">{l.titleEn}</div>
-        <div className="t2">{l.platform === 'ikea' ? 'IKEA' : l.platform[0].toUpperCase() + l.platform.slice(1)} · {price}</div>
-        <div className="t2">{size} cm</div>
-      </div>
-    </button>
-  );
 }
 
 const VIEWS: { v: View; word: string; gloss: string }[] = [
@@ -53,7 +41,8 @@ export default function App() {
   // A sheet belongs to the page it was opened on: going to another page closes it.
   const [addingAt, setAddingAt] = useState<string | null>(null);
   const [browsingAt, setBrowsingAt] = useState<string | null>(null);
-  const adding = addingAt === hash, browsing = browsingAt === hash;
+  const [askingAt, setAskingAt] = useState<string | null>(null);
+  const adding = addingAt === hash, browsing = browsingAt === hash, asking = askingAt === hash;
   // The rail keeps the hand-read listings, any you added, and the catalogue item you picked.
   const picked = CATALOG.find((l) => l.id === listing.id);
   const rail = [...(picked ? [picked] : []), ...LISTINGS, ...extraListings];
@@ -64,16 +53,19 @@ export default function App() {
   }, [hash]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (hash.startsWith('#/signin')) return <SignIn />;
+  if (hash.startsWith('#/home')) return <Landing hasRoom={hasRoom} />;
   if (hash.startsWith('#/models')) return <ModelsPage listings={listings} />;
   if (hash.startsWith('#/demo')) return <Demo listing={listing} room={room} opt={opt} />;
   if (hash.startsWith('#/room/')) return <SharedRoom code={hash.slice('#/room/'.length)} />;
   if (hash.startsWith('#/room')) return <RoomEditor />;
-  if (!hasRoom && !hash.startsWith('#/example') && !hash.match(/^#\/(muat|berbaloi)/)) return <><Welcome /><div className="signin-corner"><AccountButton /></div></>;
+  if (hash.startsWith('#/app')) return <GetApp />;
+  const sharing = hash.startsWith('#/shared'); // screenshots sent from the phone's Share menu
+  if (!hasRoom && !sharing && !hash.startsWith('#/example') && !hash.match(/^#\/(muat|berbaloi)/)) return <Landing hasRoom={false} />;
 
   return (
     <div className="app">
       <header className="topbar">
-        <div className="wordmark">Muat Tak? <small>Will it fit?</small></div>
+        <a className="logo-link" href="#/home"><Logo height={24} /><small>Will it fit?</small></a>
         <nav className="center segmented" aria-label="Verdict">
           {VIEWS.map((x) => (
             <button key={x.v} aria-pressed={view === x.v} onClick={() => setView(x.v)}>{x.word} <small>{x.gloss}</small></button>
@@ -86,19 +78,11 @@ export default function App() {
           <AccountButton />
         </div>
       </header>
-      <div className="rail" role="list">
-        <button className="chip add browse" onClick={() => setBrowsingAt(hash)}>
-          <div className="thumb" aria-hidden="true"><KindIcon kind="drawers" /></div>
-          <div><div className="t1">Browse {CATALOG.length} more</div><div className="t2">Lazada catalogue: which fit your room</div></div>
-        </button>
-        {rail.map((l) => <Chip key={l.id} l={l} active={l.id === listing.id} onClick={() => setListing(l.id)} />)}
-        <button className="chip add" onClick={() => setAddingAt(hash)} aria-label="Add a listing">
-          <div className="thumb" aria-hidden="true">+</div>
-          <div><div className="t1">Add a listing</div><div className="t2">Screenshot or type it in</div></div>
-        </button>
-      </div>
+      <Rail items={rail} activeId={listing.id} onPick={setListing} onBrowse={() => setBrowsingAt(hash)} onAdd={() => setAddingAt(hash)} catalogCount={CATALOG.length} onAsk={() => setAskingAt(hash)} />
       {adding && <AddListing onClose={() => setAddingAt(null)} />}
       {browsing && <Catalogue onClose={() => setBrowsingAt(null)} />}
+      {asking && <AskGemini onClose={() => setAskingAt(null)} onBrowse={() => { setAskingAt(null); setBrowsingAt(hash); }} />}
+      {sharing && <SharedIn key={hash} hash={hash} />}
       <Workspace listing={listing} room={room} opt={opt} />
     </div>
   );

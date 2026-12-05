@@ -117,7 +117,7 @@ export function PlanSvg({ room, item, result, width = 420, selected, onSelect, o
               drag.current = { id: f.id, dx: px - f.x, dy: py - f.y };
               onSelect?.(f.id);
             }}>
-            <rect {...r} fill={sel ? 'rgba(0,113,227,0.16)' : '#e9e4da'} stroke={sel ? '#0071e3' : '#86868b'} strokeWidth={sel ? 2 : 1} />
+            <rect {...r} fill={sel ? 'rgba(160,112,31,0.16)' : '#e9e4da'} stroke={sel ? '#a0701f' : '#86868b'} strokeWidth={sel ? 2 : 1} />
             <text x={r.x + r.width / 2} y={r.y + r.height / 2} textAnchor="middle" dominantBaseline="middle" fontSize={12} fill="#515154" pointerEvents="none">{f.label}</text>
           </g>
         );
@@ -127,7 +127,7 @@ export function PlanSvg({ room, item, result, width = 420, selected, onSelect, o
         const bad = result.overlaps.length > 0;
         return (
           <g>
-            <rect {...r} fill={bad ? 'rgba(255,59,48,0.25)' : 'rgba(0,113,227,0.14)'} stroke={bad ? '#d70015' : '#1d1d1f'} strokeWidth={2} />
+            <rect {...r} fill={bad ? 'rgba(217,58,54,0.22)' : 'rgba(160,112,31,0.16)'} stroke={bad ? '#d70015' : '#1d1d1f'} strokeWidth={2} />
             <text x={r.x + r.width / 2} y={r.y + r.height / 2 - 7} textAnchor="middle" fontSize={12} fontWeight={700} fill="#1d1d1f">{item.label}</text>
             <text x={r.x + r.width / 2} y={r.y + r.height / 2 + 9} textAnchor="middle" fontSize={11} fill="#515154">{Math.round(item.l)} × {Math.round(item.w)} cm</text>
           </g>
@@ -153,7 +153,7 @@ export function PlanSvg({ room, item, result, width = 420, selected, onSelect, o
           </g>
         );
       })()}
-      {marker && <circle cx={X(marker[0])} cy={Y(marker[1])} r={7} fill="#0071e3" stroke="#fff" strokeWidth={2} pointerEvents="none" />}
+      {marker && <circle cx={X(marker[0])} cy={Y(marker[1])} r={7} fill="#a0701f" stroke="#fff" strokeWidth={2} pointerEvents="none" />}
       <text x={X(room.width / 2)} y={H - 8} textAnchor="middle" fontSize={11} fill="#6e6e73">{Math.round(room.width)} cm</text>
       <text x={12} y={Y(room.depth / 2)} fontSize={11} fill="#6e6e73" transform={`rotate(-90 12 ${Y(room.depth / 2)})`} textAnchor="middle">{Math.round(room.depth)} cm</text>
     </svg>

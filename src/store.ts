@@ -12,6 +12,8 @@ export interface Pos { x: number; y: number; rot: 0 | 90 | 180 | 270 }
 export type FixedMove = Pick<FixedItem, 'x' | 'y' | 'rot'>;
 
 interface AppState {
+  household: { youngChildren: boolean; mobility: boolean };
+  setHousehold: (option: 'youngChildren' | 'mobility', enabled: boolean) => void;
   listingId: string;
   view: View;
   positions: Record<string, Pos>;
@@ -40,6 +42,8 @@ interface AppState {
 export const useApp = create<AppState>()(
   persist(
     (set) => ({
+      household: { youngChildren: false, mobility: false },
+      setHousehold: (option, enabled) => set(s => ({ household: { ...s.household, [option]: enabled } })),
       listingId: LISTINGS[0].id,
       view: 'muat',
       positions: {},
@@ -65,7 +69,7 @@ export const useApp = create<AppState>()(
     }),
     {
       name: 'muat-tak-v2',
-      partialize: (s) => ({ listingId: s.listingId, positions: s.positions, room: s.room, exampleMoves: s.exampleMoves, tolerance: s.tolerance, ikeaZone: s.ikeaZone, includeAssembly: s.includeAssembly, extraListings: s.extraListings }),
+      partialize: (s) => ({ household: s.household, listingId: s.listingId, positions: s.positions, room: s.room, exampleMoves: s.exampleMoves, tolerance: s.tolerance, ikeaZone: s.ikeaZone, includeAssembly: s.includeAssembly, extraListings: s.extraListings }),
     },
   ),
 );
