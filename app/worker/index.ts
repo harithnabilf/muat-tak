@@ -65,6 +65,7 @@ export default {
         const text = await req.text();
         if (text.length > MAX_BODY) throw new HttpError(413, tooBig);
         const body = JSON.parse(text);
+        if (typeof body !== 'object' || body === null) throw new HttpError(400, 'Send a JSON object.');
         return send(200, plan ? await reader.readPlan(body.image) : await reader.read({ images: body.images, text: body.text, url: body.url }), h);
       }
       return send(404, { error: 'Not found' }, h);

@@ -74,7 +74,8 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
   const [checking, setChecking] = useState<{ plan: PlanRoom; prefix: string } | null>(null);
   const cancelBtn = useRef<HTMLButtonElement>(null);
   const job = useRef(0); // the latest image chosen: an answer for an earlier one is dropped
-  useSheet(cancelBtn, onClose);
+  // While the check screen is up it owns Escape (back to the dots); this sheet must not close under it.
+  useSheet(cancelBtn, checking ? () => {} : onClose);
 
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
@@ -109,7 +110,6 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
 
   const open = async (f: Blob, saved?: { raw: unknown; by: string }) => {
     setLoadErr('');
-    const mine = ++job.current;
     let photo: { url: string; w: number; h: number };
     try {
       photo = await loadPhoto(f as File);
@@ -117,7 +117,7 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
       setLoadErr("This image can't be opened. For a PDF, take a screenshot of the page with the plan.");
       return;
     }
-    if (mine !== job.current) { URL.revokeObjectURL(photo.url); return; }
+    const mine = ++job.current; // only an image that opened replaces the one on screen
     byHand(photo.w, photo.h);
     setSize({ w: photo.w, h: photo.h });
     setUrl(photo.url);
@@ -228,8 +228,8 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
     const asRead = (text: string, seed: string) => (ai.state === 'done' && seed !== '' && text.trim() === seed ? seed : undefined);
     return (
       <PlanConfirm start={start}
-        source={{ width: 'label', depth: sideCm === null ? 'drawing' : 'label', widthQuote: asRead(doorText, seedText.door), depthQuote: asRead(sideText, seedText.side) }}
-        notes={[...seedNotes.filter((n) => !n.startsWith('No door') && !n.includes('Type the')), ...(skipped.length ? [`Not placed (drawn outside the traced room, or not furniture-sized): ${skipped.join(', ')}.`] : [])]}
+        source={{ width: 'label', depth: sideCm === null ? 'drawing' : 'label', typed: ai.state !== 'done', widthQuote: asRead(doorText, seedText.door), depthQuote: asRead(sideText, seedText.side) }}
+        notes={[...seedNotes.filter((n) => !n.includes('Type the')).map((n) => (n.startsWith('No door') ? 'No door was found on the plan: the room door is where the orange dots were placed, not something the plan showed.' : n)), ...(skipped.length ? [`Not placed (drawn outside the traced room, or not furniture-sized): ${skipped.join(', ')}.`] : [])]}
         onBack={() => setChecking(null)} onConfirm={onImport} />
     );
   }
@@ -261,7 +261,7 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
             : live ? (
               <label className="plan-ai-opt small">
                 <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} />
-                <span><strong>Read the plan with AI.</strong> The image is sent through our reader to Google's Gemini AI service to be read. We don't store it; Google's terms apply to what it receives. Untick to place the dots yourself: then the image stays on this device.</span>
+                <span><strong>Read the plan with AI.</strong> The image is sent through our reader to an AI service to be read: Google's Gemini, or Mistral or an OpenRouter model if Gemini is busy. We don't store it; that service's terms apply to what it receives. Untick to place the dots yourself: then the image stays on this device.</span>
               </label>
             ) : <div className="small muted" style={{ maxWidth: 440, textAlign: 'center' }}>The AI plan reader isn't answering right now, so you place the dots yourself. The plan stays on this device.</div>}
         </div>
@@ -316,11 +316,12 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
                     {ai.reading.rooms.map((rm, i) => <button key={i} aria-pressed={ai.room === i} onClick={() => { showRoom(ai.reading, i); setAi({ ...ai, room: i }); }}>{rm.name}</button>)}
                   </div>
                 )}
-                {[...seedNotes, ...ai.reading.notes].map((t) => <div key={t} className="plan-note">{t}</div>)}
+                {[...new Set([...seedNotes, ...ai.reading.notes])].map((t) => <div key={t} className="plan-note">{t}</div>)}
                 <div className="muted">Read by {ai.by}.{ai.lined[ai.room] > 0 && ' Walls, openings and furniture were then lined up with the lines of the drawing itself (by code, not AI).'}</div>
               </div>
             )}
             {ai.state === 'failed' && <div className="plan-ai small"><div className="plan-note">{ai.why}</div></div>}
+            {loadErr && <div className="plan-ai small" role="alert"><div className="plan-note">{loadErr}</div></div>}
             <div className="small"><span className="dot blue" /> The room's four corners (inside faces of the walls). <span className="dot orange" /> The two sides of each door's opening.{furn.length > 0 && <> <span className="dot purple" /> Two opposite corners of each piece of furniture.</>}</div>
             <div className="plan-grid">
               <div className="plan-fields">

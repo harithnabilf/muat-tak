@@ -26,6 +26,19 @@ const SRC: Record<Src | 'you', [string, string, string]> = {
 };
 const WALLS = ['Door wall', 'Right wall', 'Far wall', 'Left wall'];
 
+/** A corrected wall length: pieces that stood against the far or right wall stay against it, and all stay inside. */
+function refit(r: Room, p: { width?: number; depth?: number }): Room {
+  const W = p.width ?? r.width, D = p.depth ?? r.depth;
+  return {
+    ...r, width: W, depth: D,
+    fixed: r.fixed.map((f) => {
+      const b = footprint(f), hx = (b.x1 - b.x0) / 2, hy = (b.y1 - b.y0) / 2;
+      const x = b.x1 > r.width - 0.5 ? W - hx : f.x, y = b.y1 > r.depth - 0.5 ? D - hy : f.y;
+      return { ...f, x: 2 * hx >= W ? W / 2 : Math.min(W - hx, Math.max(hx, x)), y: 2 * hy >= D ? D / 2 : Math.min(D - hy, Math.max(hy, y)) };
+    }),
+  };
+}
+
 function Num({ label, value, src, edited, onChange, min, max, note }: {
   label: string; value: number; src: Src; edited: boolean; onChange: (v: number) => void; min: number; max: number; note?: string;
 }) {
@@ -49,7 +62,7 @@ function Num({ label, value, src, edited, onChange, min, max, note }: {
           <input inputMode="decimal" value={shown} aria-label={`${label}, in cm`} aria-invalid={!!err}
             onFocus={() => setErr('')} onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && commit()} />
           <span className="unit">cm</span>
-          <span className={`src ${cls}`} title={tip}>{t}</span>
+          <span className={`src ${cls}`} title={tip}>{t}<span className="vh">: {tip}</span></span>
         </span>
       </label>
       {note && !edited && <div className="small muted">{note}</div>}
@@ -62,7 +75,7 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
   /** The room as built from the plan. */
   start: Room;
   /** Where the two wall lengths came from, and the plan's own words for them. */
-  source: { width: Src; depth: Src; widthQuote?: string; depthQuote?: string };
+  source: { width: Src; depth: Src; widthQuote?: string; depthQuote?: string; typed?: boolean };
   /** Things the reader flagged for checking. */
   notes: string[];
   onBack: () => void;
@@ -106,7 +119,7 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
     const out: string[] = [];
     for (const d of r.doors) if (d.offset + d.width > wallLen(d.wall) + 0.5) out.push(`${d.label} runs past the end of the ${WALLS[d.wall].toLowerCase()}.`);
     for (const [i, w] of r.windows.entries()) if (w.offset + w.width > wallLen(w.wall) + 0.5) out.push(`Window ${i + 1} runs past the end of the ${WALLS[w.wall].toLowerCase()}.`);
-    for (const f of r.fixed) { const b = footprint(f); if (b.x0 < -0.5 || b.y0 < -0.5 || b.x1 > r.width + 0.5 || b.y1 > r.depth + 0.5) out.push(`The ${f.label.toLowerCase()} is larger than the room allows. Check its size.`); }
+    for (const f of r.fixed) { const b = footprint(f); if (b.x0 < -0.5 || b.y0 < -0.5 || b.x1 > r.width + 0.5 || b.y1 > r.depth + 0.5) out.push(`The ${f.label.toLowerCase()} doesn't fit inside the walls. Check its size and the wall lengths.`); }
     return out;
   }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -163,7 +176,7 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
         </div>
 
         <div className="pc-list">
-          <div className="panel pc-sum" role="status">
+          <div className="panel pc-sum">
             <strong>{counts.total} measurements to check</strong>
             <div className="small">{parts}. Change any that is wrong; lengths scaled from the drawing are only as exact as the drawing.</div>
             {notes.map((t) => <div key={t} className="small pc-note">{t}</div>)}
@@ -173,11 +186,11 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
           <section className="panel">
             <h2>Walls</h2>
             <Num label="Door wall, corner to corner" value={r.width} src={source.width} edited={edited.has('width')} min={100} max={1500}
-              note={source.widthQuote ? `The plan says “${source.widthQuote}”.` : source.width === 'label' ? 'As typed from the plan.' : undefined}
-              onChange={(v) => { setR((x) => ({ ...x, width: v })); mark('width'); }} />
+              note={source.widthQuote ? `The AI read “${source.widthQuote}” on the plan.` : source.width === 'label' ? 'As you typed it from the plan.' : undefined}
+              onChange={(v) => { setR((x) => refit(x, { width: v })); mark('width'); }} />
             <Num label="Side wall, corner to corner" value={r.depth} src={source.depth} edited={edited.has('depth')} min={100} max={1500}
-              note={source.depthQuote ? `The plan says “${source.depthQuote}”.` : source.depth === 'label' ? 'As typed from the plan.' : "Worked out from the drawing's proportions."}
-              onChange={(v) => { setR((x) => ({ ...x, depth: v })); mark('depth'); }} />
+              note={source.depthQuote ? `The AI read “${source.depthQuote}” on the plan.` : source.depth === 'label' ? 'As you typed it from the plan.' : "Worked out from the drawing's proportions."}
+              onChange={(v) => { setR((x) => refit(x, { depth: v })); mark('depth'); }} />
             <div className="small muted">Plan sizes are often rounded or to the middle of the walls, so the real room can be a few cm smaller. The ceiling height isn't on a plan: add it afterwards.</div>
           </section>
 
