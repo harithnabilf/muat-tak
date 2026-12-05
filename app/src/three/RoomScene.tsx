@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import type { Room } from '../data/types';
 import { footprint, itemDoorSwings, roomDoorSwings, type MuatResult, type Placed, type Swing } from '../muat/roomChecks';
 import { Furniture } from './Furniture';
+import { planks, StudioLight } from './look';
 
 const V = (x: number, y: number, h = 0) => new THREE.Vector3(x, h, -y);
 const rotY = (rot: number) => (rot * Math.PI) / 180 + Math.PI;
@@ -74,6 +75,16 @@ function Walls({ room }: { room: Room }) {
             <meshStandardMaterial color={c} roughness={0.9} transparent={w === 0} opacity={w === 0 ? 0.5 : 1} />
           </mesh>,
         );
+        if (w !== 0) {
+          // skirting board on the room side
+          const kx = sx + tx * mid + nx * 0.6, ky = sy + ty * mid + ny * 0.6;
+          out.push(
+            <mesh key={`${w}-${at}-sk`} position={[kx, 4, -ky]} rotation-y={Math.atan2(ty, tx)} receiveShadow>
+              <boxGeometry args={[l, 8, 1.2]} />
+              <meshStandardMaterial color="#e9e3d9" roughness={0.6} />
+            </mesh>,
+          );
+        }
       }
       at = Math.max(at, g1);
     }
@@ -153,14 +164,13 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
   };
 
   return (
-    <Canvas shadows camera={{ position: [room.width * 0.5 + 60, 520, 300], fov: 40, near: 5, far: 5000 }} dpr={[1, 2]} onPointerMissed={() => setDragging(false)}>
+    <Canvas shadows="soft" camera={{ position: [room.width * 0.5 + 60, 520, 300], fov: 40, near: 5, far: 5000 }} dpr={[1, 2]} onPointerMissed={() => setDragging(false)}>
       <color attach="background" args={['#f3f3f5']} />
-      <hemisphereLight args={['#ffffff', '#d9d4cc', 1.7]} />
-      <directionalLight position={[200, 600, 300]} intensity={1.5} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-400} shadow-camera-right={400} shadow-camera-top={400} shadow-camera-bottom={-400} />
-      {/* floor */}
+      <StudioLight span={Math.max(room.width, room.depth) * 0.75} centre={[room.width / 2, 0, -room.depth / 2]} />
+      {/* floor: light oak planks, one texture tile per 120 cm */}
       <mesh rotation-x={-Math.PI / 2} position={[room.width / 2, 0, -room.depth / 2]} receiveShadow>
         <planeGeometry args={[room.width, room.depth]} />
-        <meshStandardMaterial color="#efe8dc" roughness={0.95} />
+        <meshStandardMaterial map={planks([room.width / 120, room.depth / 120])} roughness={0.55} />
       </mesh>
       {/* drag surface */}
       <mesh rotation-x={-Math.PI / 2} position={[room.width / 2, 0.2, -room.depth / 2]} onPointerMove={onDrag} onPointerUp={() => setDragging(false)}>

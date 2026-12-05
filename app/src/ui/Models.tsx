@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { HI3D_MODELS, HI3D_WORKFLOW } from '../data/models';
 import type { Listing } from '../data/types';
 import { Furniture } from '../three/Furniture';
+import { StudioLight } from '../three/look';
 
 function Viewer({ l, glb }: { l: Listing; glb?: string }) {
   const L = l.assembled.l.value ?? 100, W = l.assembled.w.value ?? 60, H = l.assembled.h.value ?? 80;
@@ -13,9 +14,8 @@ function Viewer({ l, glb }: { l: Listing; glb?: string }) {
   const off = prop && (Math.abs(prop.l - 1) > 0.12 || Math.abs(prop.w - 1) > 0.12 || Math.abs(prop.h - 1) > 0.12);
   return (
     <div style={{ position: 'relative', height: 300, borderRadius: 14, overflow: 'hidden', background: 'linear-gradient(#fbfbfd,#eceef1)' }}>
-      <Canvas shadows camera={{ position: [r * 1.3, r * 0.9, r * 1.5], fov: 35, near: 1, far: 5000 }} dpr={[1, 2]}>
-        <hemisphereLight args={['#ffffff', '#d9d4cc', 1.7]} />
-        <directionalLight position={[200, 400, 300]} intensity={1.4} castShadow />
+      <Canvas shadows="soft" camera={{ position: [r * 1.3, r * 0.9, r * 1.5], fov: 35, near: 1, far: 5000 }} dpr={[1, 2]}>
+        <StudioLight span={r} />
         <mesh rotation-x={-Math.PI / 2} receiveShadow><circleGeometry args={[r * 1.2, 48]} /><meshStandardMaterial color="#e9e6e0" /></mesh>
         <Furniture kind={l.kind} l={L} w={W} h={H} colour={l.colour} glb={glb} onProportions={setProp} />
         <Html position={[0, H + 14, 0]} center><div className="label3d">{Math.round(L)} × {Math.round(W)} × {l.assembled.h.value === null ? '?' : Math.round(H)} cm</div></Html>
