@@ -816,3 +816,19 @@ summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bor
   .editor-body > .editor-plan { padding: 10px 12px; }
   .editor-body > .editor-steps { padding: 14px 12px 80px; }
 }
+
+/* Review fixes (6 Dec 2026). Grey text at Apple's lightest grey was under 4.5:1 on white; this one passes (4.7:1). */
+:root { --ink-3: #737378; }
+/* Phones: the room and the verdict come sooner. Smaller rail chips without the price, a shorter stage, and the
+   layer names on one line. */
+@media (max-width: 575.98px) {
+  .rail-wrap .chip, .rail-wrap .chip[class*='cat-'] { flex-basis: 84px; width: 84px; padding: 6px 4px 8px; }
+  .rail-wrap .chip .thumb, .rail-wrap .chip[class*='cat-'] .thumb, .rail-wrap .chip[class] .thumb.pic { width: 48px; height: 38px; margin-bottom: 4px; }
+  .rail-wrap .chip.action .thumb { width: 38px; height: 38px; }
+  .rail-wrap .chip.ask-chip .thumb svg { width: 18px; height: 18px; }
+  .rail-wrap .chip .thumb.plus { font-size: 20px; }
+  .rail-wrap .chip[class] .t1 { font-size: 11px; }
+  .rail-wrap .chip .t2 { display: none; }
+  .main > .stage { height: 50vh; min-height: 340px; }
+  .layer-bar button { min-width: 0; padding: 5px 10px 4px; white-space: nowrap; }
+}

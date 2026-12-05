@@ -145,7 +145,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     return () => window.removeEventListener('keydown', on);
   }, []);
 
-  const costText = v.cost ? (v.cost.isSubtotal ? 'Subtotal' : 'Total') : undefined;
+  const costText = v.cost ? (v.cost.isSubtotal ? 'Some fees unknown' : 'Delivered') : undefined;
   const costSub = v.cost ? `${fmtRM(v.cost.known)}${v.cost.isSubtotal ? ' +' : ''}` : undefined;
   const mismatch = proportions && (Math.abs(proportions.l - 1) > 0.12 || Math.abs(proportions.w - 1) > 0.12 || Math.abs(proportions.h - 1) > 0.12);
 
