@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CostResult } from '../berbaloi/cost';
+import { CATALOG } from '../data/catalog';
 import { LISTINGS } from '../data/listings';
 import type { Listing } from '../data/types';
 import type { MuatResult } from '../muat/roomChecks';
@@ -9,7 +10,8 @@ import { Src, StateBadge, fmtCm, fmtRM } from './bits';
 
 const PLATFORM: Record<string, string> = { ikea: 'IKEA Malaysia', taobao: 'Taobao', shopee: 'Shopee', lazada: 'Lazada', other: 'Other' };
 
-const LISTING_IDS = new Set(LISTINGS.map((x) => x.id));
+// Listings that come with the app can't be removed; only ones you added can.
+const LISTING_IDS = new Set([...LISTINGS, ...CATALOG].map((x) => x.id));
 
 export function ListingCard({ l }: { l: Listing }) {
   const remove = useApp((s) => s.removeListing);
