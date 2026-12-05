@@ -1,9 +1,10 @@
 // What the switches above the 3D room draw on its floor, as plain data in room centimetres (x along the
 // door wall, y into the room), so it can be tested without a browser. three/Marks.tsx draws it.
 import type { Room } from '../data/types';
+import type { PrayerSpot } from './prayer';
 import { CELL, WALL_N, WALL_T, WHEELCHAIR_TURN, WHEELCHAIR_WALKWAY, wallStart, type MuatResult } from './roomChecks';
 
-export type Tone = 'good' | 'warn' | 'bad';
+export type Tone = 'good' | 'warn' | 'bad' | 'info';
 export type Pt = [number, number];
 export type Mark =
   /** A line on the floor, with an arrowhead at `to` when `arrow` is set. */
@@ -15,7 +16,9 @@ export type Mark =
   /** Floor tinted square by square (CELL cm, rows from y = 0): 0 none, 1 good, 2 warn. */
   | { kind: 'floor'; nx: number; ny: number; tones: Uint8Array }
   /** A label alone. */
-  | { kind: 'note'; at: Pt; tone: Tone; label: string };
+  | { kind: 'note'; at: Pt; tone: Tone; label: string }
+  /** A prayer mat on a spot facing the qibla. */
+  | { kind: 'mat'; spot: PrayerSpot; tight: boolean; label?: string };
 
 /** A door's clear width against what a wheelchair needs. */
 export interface DoorWidth { id: string; label: string; width: number; ok: boolean; a: Pt; b: Pt }

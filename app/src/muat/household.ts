@@ -12,6 +12,7 @@ export function mobilityTip(route: Walkway | null, hasDoor: boolean) {
   if (!route) return 'No route estimate is available. Measure the route to each piece of furniture.';
   if (route.width === null) return `No clear route to ${route.target} was found. Move furniture out of the approach and recheck.`;
   const width = Math.round(route.width);
+  if (route.byDoor && route.width < WHEELCHAIR_WALKWAY.green) return `The door is the narrowest point on the way in, about ${width} cm. Moving furniture won't widen it: measure the door's clear opening with the door fully open.`;
   if (route.width < WHEELCHAIR_WALKWAY.green) return `The way to ${route.target} is about ${width} cm at its narrowest. Move furniture away from the pinch point and measure the doorway too. Try for ${WHEELCHAIR_WALKWAY.green} cm or the space the person's chair or walking aid needs.`;
   return `The narrowest estimated route is about ${width} cm, towards ${route.target}. Check it with the person's own wheelchair or walking aid.`;
 }

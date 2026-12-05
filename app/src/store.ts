@@ -50,6 +50,8 @@ interface AppState {
   deleteRoom: (id: string) => void;
   /** Move or turn furniture already in the room. Keeps where the new item was placed. */
   moveFixed: (id: string, p: FixedMove) => void;
+  /** Keep a place to pray in the room being looked at (one of yours), leaving where things were placed. */
+  setRoomPrayer: (prayer: Room['prayer']) => void;
   setTolerance: (t: number) => void;
   setZone: (z: 'A' | 'B' | 'C' | null) => void;
   setAssembly: (b: boolean) => void;
@@ -133,6 +135,7 @@ export const useApp = create<AppState>()(
       moveFixed: (id, p) => set((s) => (activeRoom(s)
         ? { rooms: s.rooms.map((r) => (r.id === s.roomId ? { ...r, fixed: r.fixed.map((f) => (f.id === id ? { ...f, ...p } : f)) } : r)) }
         : { exampleMoves: { ...s.exampleMoves, [id]: p } })),
+      setRoomPrayer: (prayer) => set((s) => (activeRoom(s) ? { rooms: s.rooms.map((r) => (r.id === s.roomId ? { ...r, prayer } : r)) } : {})),
       setTolerance: (t) => set({ tolerance: t }),
       setZone: (z) => set({ ikeaZone: z }),
       setAssembly: (b) => set({ includeAssembly: b }),

@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import type { FixedItem, HeadingHow, MeasuredHow, Room, RoomDoor, RoomPrayer, RoomWindow } from '../data/types';
 import { mayHaveCompass, readCompass } from '../ar/compass';
 import { compassWords, newPrayer, norm360, PLACES, qiblaBearing, qiblaInRoom } from '../muat/prayer';
+import { fromDoorWall } from '../muat/direction';
 import { PlanImport } from '../plan/PlanImport';
 import type { ConfirmedPlan } from '../plan/PlanConfirm';
 import { evaluateRoom, faceIntoRoom, findBestSpot, footprint } from '../muat/roomChecks';
@@ -104,13 +105,6 @@ function Seg<T extends string | number | boolean>({ value, options, onChange }: 
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
 /** "40° to the right of straight ahead", as seen with your back to the door wall, facing the far wall. */
-function fromDoorWall(a: number): string {
-  const r = Math.round(a);
-  if (r === 0 || r === 360) return 'straight ahead';
-  if (r === 180) return 'straight behind you';
-  return r < 180 ? `${r}° to the right of straight ahead` : `${360 - r}° to the left of straight ahead`;
-}
-
 /** Where you stand to take the room's direction: wall 0, the bottom of the plan, wherever the door is. */
 const STAND = 'Stand with your back to the door wall (the bottom of the plan), facing straight across to the far wall';
 
@@ -430,13 +424,18 @@ export function RoomEditor() {
             <h2>6 · A place to pray <span className="muted small">(optional)</span></h2>
             {d.prayer ? (
               <PrayerPlace p={d.prayer} update={(f) => { setNote(''); setD((x) => (x.prayer ? { ...x, prayer: f(x.prayer) } : x)); }} how={how} mark={mark}
-                onRemove={() => { const { matW: _w, matL: _l, ...rest } = d.measured ?? {}; set({ prayer: undefined, measured: rest }); }} />
+                onRemove={() => { const { matW: _w, matL: _l, ...rest } = d.measured ?? {}; set({ prayer: undefined, measured: rest, heading: d.prayer?.heading ?? d.heading ?? null }); }} />
             ) : (
               <>
                 <div className="small muted" style={{ marginBottom: 8 }}>For Muslims who pray in this room: find which way the qibla is with the phone's compass, and keep a clear spot for the prayer mat facing it.</div>
-                <button className="btn" disabled={!room} onClick={() => set({ prayer: newPrayer() })}>+ Add a place to pray</button>
+                <button className="btn" disabled={!room} onClick={() => set({ prayer: { ...newPrayer(), heading: d.heading ?? null, headingHow: d.heading != null ? 'typed' : null } })}>+ Add a place to pray</button>
               </>
             )}
+          </section>
+
+          <section className="panel">
+            <h2>7 · Which way the room faces <span className="muted small">(optional)</span></h2>
+            <RoomDirection heading={d.prayer ? d.prayer.heading : d.heading ?? null} withPrayer={!!d.prayer} onChange={(h) => set({ heading: h })} />
           </section>
 
           <section className="panel">
@@ -480,3 +479,43 @@ export function SharedRoom({ code }: { code: string }) {
   );
 }
 
+
+/** The room's direction, for the sun and the qibla. A room with a place to pray takes it there (with the
+ *  qibla sign as a third way), so this only shows it. */
+function RoomDirection({ heading, withPrayer, onChange }: { heading: number | null; withPrayer: boolean; onChange: (h: number | null) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const said = heading === null ? null : `The far wall faces ${compassWords(heading)} (${Math.round(heading) % 360}°).`;
+  if (withPrayer) return <div className="small muted">{said ? `${said} Set with the place to pray above.` : 'Set it with the place to pray above.'}</div>;
+  const commit = (t: string) => {
+    setTyped(null);
+    const v = t.trim().replace(',', '.');
+    if (v === '') { setErr(''); onChange(null); return; }
+    const n = /^\d+(\.\d+)?$/.test(v) ? Number(v) : NaN;
+    if (!Number.isFinite(n) || n < 0 || n >= 360) { setErr('Enter the compass reading, 0–359°.'); return; }
+    setErr('');
+    onChange(Math.round(n * 10) / 10);
+  };
+  const read = async () => {
+    setErr(''); setBusy(true);
+    try { onChange(await readCompass()); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
+  };
+  return (
+    <>
+      <div className="small muted" style={{ marginBottom: 8 }}>For the sun (which windows get the hot afternoon sun) and the qibla. {STAND}, then read a compass held flat, away from metal.</div>
+      {mayHaveCompass() && <button type="button" className="btn cam" disabled={busy} onClick={read}>{busy ? 'Hold still…' : 'Read the phone compass'}</button>}
+      <div className="field len">
+        <label><span className="lbl">The compass reads</span>
+          <span className="inrow">
+            <input inputMode="decimal" aria-label="Compass reading facing the far wall, in degrees" value={typed ?? (heading === null ? '' : String(heading))}
+              onChange={(e) => setTyped(e.target.value)} onBlur={(e) => commit(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && commit((e.target as HTMLInputElement).value)} />
+            <span className="unit">°</span>
+          </span>
+        </label>
+      </div>
+      {err && <div className="small" style={{ color: 'var(--no)' }}>{err}</div>}
+      {said && <div className="small" style={{ fontWeight: 600 }}>{said}</div>}
+    </>
+  );
+}

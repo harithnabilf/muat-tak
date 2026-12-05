@@ -136,4 +136,7 @@ export interface Room {
   fixed: FixedItem[];
   /** Set when the person prays in this room: the checks then keep a clear spot facing the qibla. */
   prayer?: RoomPrayer;
+  /** Which way the room faces, for the sun and the qibla: the compass bearing of the far wall seen from the
+   *  door wall, as RoomPrayer.heading (which a room with a place to pray uses instead). null = not set. */
+  heading?: number | null;
 }

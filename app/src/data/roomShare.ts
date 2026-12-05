@@ -87,12 +87,13 @@ export function validRoom(raw: unknown): Room | null {
     if (!isObj(p.mat) || !num(p.mat.w, 40, 200) || !num(p.mat.l, 60, 300)) return null;
     prayer = { heading: (p.heading ?? null) as number | null, headingHow: (p.headingHow ?? null) as RoomPrayer['headingHow'], qibla: p.qibla, qiblaFrom: p.qiblaFrom, mat: { w: p.mat.w, l: p.mat.l } };
   }
+  if (!numOrNull(r.heading ?? null, 0, 360)) return null;
   const measured = currentMarks(r.measured);
   return {
     ...(r as unknown as Room),
     id: str(r.id) ? r.id : 'my-room', name: str(r.name) ? r.name : 'Your room', source: str(r.source, 400) ? r.source : '',
     ceiling: (r.ceiling ?? null) as number | null, floor: (r.floor ?? null) as number | null, hasLift: (r.hasLift ?? null) as boolean | null,
-    measured, placeholder: false, schema: r.schema === 2 ? 2 : undefined, prayer,
+    measured, placeholder: false, schema: r.schema === 2 ? 2 : undefined, prayer, heading: (r.heading ?? null) as number | null,
   };
 }
 
