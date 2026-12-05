@@ -1,0 +1,12 @@
+{
+ "task_id": "b6a96a184fea48448ee32644d28060be",
+ "item": "IKEA LAGKAPTEN / ADILS desk 120 x 60 (ikea-lagkapten)",
+ "version": "v3.0",
+ "model_type": "quality",
+ "points": 45,
+ "created_utc": "2026-12-05T13:59Z",
+ "source": "IKEA product photo (main image on ikea.com/my), trimmed, 512 px WEBP",
+ "model_page": "https://www.hi3d.ai/3d-model/b6a96a184fea48448ee32644d28060be",
+ "web_model": "app/public/models/ikea-lagkapten-hi3d.glb",
+ "repair": "Dark marks painted out of the colour texture (texture-cleaned.png, tools/hi3d-fix.mjs --texture); shrunk with --simplify-lock-border true."
+}

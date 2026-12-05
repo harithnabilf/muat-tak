@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "BLACK-75CM",
+ "assembled": {
+  "l": 190.0,
+  "w": 120.0,
+  "h": null,
+  "source": "gallery-09.png",
+  "quote": "120cm 190cm"
+ },
+ "all_variant_sizes": "120cm x 190cm",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "yes",
+ "assembly_quote": "FREE INSTALLATION",
+ "material": "Metal, sponge fabric, density board",
+ "delivery_note": "",
+ "hi3d_image": "gallery-01.png",
+ "hi3d_reason": "Whole metal folding bed in frame with clear view.",
+ "description_en": "This is a metal folding bed featuring a sturdy steel frame and a comfortable sponge fabric surface. It offers convenient foldability and space-saving storage without requiring installation.",
+ "_model": "gemini-flash-lite-latest"
+}

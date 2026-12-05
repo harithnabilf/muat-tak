@@ -38,16 +38,18 @@ export function CostBadge({ subtotal, text }: { subtotal: boolean; text: string 
 
 const SRC_WORDS: Record<SourceStatus, string> = {
   stated: 'from listing',
-  official: 'official, read 5 Dec 2026',
+  official: 'official',
   estimated: 'estimate',
   unknown: 'unknown, ask',
-  placeholder: 'placeholder, not measured',
+  placeholder: 'example',
   measured: 'measured',
 };
 
+/** A source as people see it: "Read by AI (model) from the listing's text: …" shows as "From the listing's text: …". */
+const plainSource = (s: string | undefined) => s?.replace(/^Read by .*?\) from /, 'From ');
+
 export function Src({ status, title, text, source }: { status: SourceStatus; title?: string; text?: string; source?: string }) {
-  const ai = status === 'stated' && source?.startsWith('Read by');
-  return <span className={`src ${status}${ai ? ' ai' : ''}`} title={title ?? source}>{text ?? (ai ? 'read by AI, check' : SRC_WORDS[status])}</span>;
+  return <span className={`src ${status}`} title={plainSource(title ?? source)}>{text ?? SRC_WORDS[status]}</span>;
 }
 
 export const fmtRM = (n: number) => `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;

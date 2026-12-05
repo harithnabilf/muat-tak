@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "3 Seater Grey",
+ "assembled": {
+  "l": 170.0,
+  "w": 60.0,
+  "h": 56.0,
+  "source": "gallery-09.png",
+  "quote": "170cm, 60cm, 56cm"
+ },
+ "all_variant_sizes": "1 Seater: 65*61*71cm; 2 Seater: 115*61*71cm; 3 Seater: 140*61*71cm (text) / 170*60*56cm (photo)",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "not stated",
+ "assembly_quote": "",
+ "material": "Fabric, Metal, Solid Pine Wood Frame",
+ "delivery_note": "",
+ "hi3d_image": "gallery-09.png",
+ "hi3d_reason": "Clear three-quarter view of the three seater grey sofa with minimal clutter.",
+ "description_en": "The NAIJIA Fabric Sofa features a sturdy solid wood frame and comfortable cotton-linen blend fabric. It is designed with ergonomic support and high-resilience foam for ultimate daily comfort.",
+ "_model": "gemini-flash-lite-latest"
+}

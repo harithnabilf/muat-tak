@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "7487 Oak / Super Single",
+ "assembled": {
+  "l": 1965.0,
+  "w": 1270.0,
+  "h": 810.0,
+  "source": "desc-04.png",
+  "quote": "Size: Super single (Inner Size : 1080 x 1930 mm)\n1965mm\n810mm\n1270mm"
+ },
+ "all_variant_sizes": "Single: L1965 x W1090 x H810 mm; Super Single: L1965 x W1270 x H810 mm",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "Self assembly required ( we will provide the assembly instruction)",
+ "material": "Not stated",
+ "delivery_note": "",
+ "hi3d_image": "desc-02.png",
+ "hi3d_reason": "Clear three-quarter view of the oak bed frame with a plain background.",
+ "description_en": "This IRIS bed frame features a convenient trolley drawer and built-in headboard shelving. It is made in Malaysia for export quality and is available in single or super single sizes.",
+ "_model": "gemini-flash-lite-latest"
+}

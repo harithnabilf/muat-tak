@@ -1,0 +1,35 @@
+{
+ "chosen_variant": "Graphite Black",
+ "assembled": {
+  "l": 71.0,
+  "w": 71.0,
+  "h": 117.0,
+  "source": "desc-08.jpg",
+  "quote": "109.5 - 117cm, Ø 71cm"
+ },
+ "all_variant_sizes": "",
+ "weight_kg": {
+  "value": 14.2,
+  "source": "desc-08.jpg",
+  "quote": "14.2kg"
+ },
+ "package": [
+  {
+   "l": 68.0,
+   "w": 32.0,
+   "h": 64.0,
+   "kg": null,
+   "source": "desc-08.jpg",
+   "quote": "68 x 32 x 64cm"
+  }
+ ],
+ "boxes_count": 1,
+ "ships_assembled": "no",
+ "assembly_quote": "Assembly Required : Yes",
+ "material": "Mesh, Cold Cure Foam, Nylon Base",
+ "delivery_note": "",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Office chair in graphite black, isolated view with minimal background.",
+ "description_en": "The TT AIRFLEX Ergochair is an ergonomic office chair featuring a continuous mesh backrest and a thick-padded seat base for optimal support. It includes flip-up armrests, a heavy-duty nylon wheelbase, and a 121-degree maximum tilt function.",
+ "_model": "gemini-flash-lite-latest"
+}

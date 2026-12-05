@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "4Layer-white（76cm）",
+ "assembled": {
+  "l": 76,
+  "w": 40,
+  "h": 83,
+  "source": "variant-chosen.jpg",
+  "quote": "76*40*83cm"
+ },
+ "all_variant_sizes": "L60*W41*H109 cm (5 layers), L76*W40*H83 cm (4 layers), L76*W40*H83 cm (3 layers)",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "not stated",
+ "assembly_quote": "Simple installation, strong and stable",
+ "material": "particle board",
+ "delivery_note": "",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Clear three-quarter view of the white 4-layer drawer cabinet on a simple background.",
+ "description_en": "This white 4-layer drawer cabinet is made of durable particle board with a water-resistant surface. It features multiple spacious drawers with smooth metal slides for organized storage.",
+ "_model": "gemini-flash-lite-latest"
+}
