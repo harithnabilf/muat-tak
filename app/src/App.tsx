@@ -9,8 +9,10 @@ import { LISTINGS } from './data/listings';
 import { Workspace } from './ui/Workspace';
 import { Demo } from './ui/Demo';
 import { ModelsPage } from './ui/Models';
-import { RoomEditor, SharedRoom, Welcome } from './ui/RoomEditor';
+import { RoomEditor, SharedRoom } from './ui/RoomEditor';
 import { AccountButton, SignIn } from './ui/SignIn';
+import { Logo } from './ui/brand';
+import { Landing } from './ui/Landing';
 
 function useHash(): string {
   const [h, setH] = useState(window.location.hash);
@@ -64,16 +66,17 @@ export default function App() {
   }, [hash]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (hash.startsWith('#/signin')) return <SignIn />;
+  if (hash.startsWith('#/home')) return <Landing hasRoom={hasRoom} />;
   if (hash.startsWith('#/models')) return <ModelsPage listings={listings} />;
   if (hash.startsWith('#/demo')) return <Demo listing={listing} room={room} opt={opt} />;
   if (hash.startsWith('#/room/')) return <SharedRoom code={hash.slice('#/room/'.length)} />;
   if (hash.startsWith('#/room')) return <RoomEditor />;
-  if (!hasRoom && !hash.startsWith('#/example') && !hash.match(/^#\/(muat|berbaloi)/)) return <><Welcome /><div className="signin-corner"><AccountButton /></div></>;
+  if (!hasRoom && !hash.startsWith('#/example') && !hash.match(/^#\/(muat|berbaloi)/)) return <Landing hasRoom={false} />;
 
   return (
     <div className="app">
       <header className="topbar">
-        <div className="wordmark">Muat Tak? <small>Will it fit?</small></div>
+        <a className="logo-link" href="#/home"><Logo height={24} /><small>Will it fit?</small></a>
         <nav className="center segmented" aria-label="Verdict">
           {VIEWS.map((x) => (
             <button key={x.v} aria-pressed={view === x.v} onClick={() => setView(x.v)}>{x.word} <small>{x.gloss}</small></button>

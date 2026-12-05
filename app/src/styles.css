@@ -1,31 +1,38 @@
-/* Muat Tak? — a calm, precise measuring instrument. Direction taken from apple.com and the HIG:
-   light neutral canvas, white rounded panels, large tight headlines, blue only for things you can
-   press, status always as words + icon (never colour alone), translucent bars over the 3D scene. */
-@import '@fontsource-variable/inter';
+/* Muat Tak? — brand v3, "Bright room": grey canvas, white cards, black pills, one golden-brown
+   accent that always means "look here". Inter for words, JetBrains Mono for numbers with units.
+   Status is always words + icon, never colour alone. */
+@import '@fontsource-variable/inter/opsz.css';
 
 :root {
-  --bg: #f5f5f7;
+  --bg: #f7f7f7;
   --panel: #ffffff;
-  --ink: #1d1d1f;
-  --ink-2: #6e6e73;
-  --ink-3: #86868b;
-  --line: #d2d2d7;
-  --line-2: #e8e8ed;
-  --accent: #0071e3;
-  --accent-ink: #0066cc;
-  --yes: #1d7d3a;
-  --yes-bg: #e3f4e8;
-  --hand: #0b7285;
-  --hand-bg: #e0f3f6;
-  --close: #9a5b00;
-  --close-bg: #fff2d9;
-  --no: #c9182b;
-  --no-bg: #fde8ea;
-  --unk: #515154;
-  --unk-bg: #ececf0;
-  --glass: rgba(255, 255, 255, 0.72);
-  --radius: 18px;
+  --ink: #0a0a0a;
+  --ink-2: #6b6b6b;
+  --ink-3: #8a8a8a;
+  --line: #e2e2e2;
+  --line-2: #ececec;
+  --gold: #a0701f;
+  --honey: #e2c089;
+  --sand: #f5ecdd;
+  --accent: #a0701f;
+  --accent-ink: #85601c;
+  --cg: linear-gradient(135deg, #a0701f, #e2c089);
+  --yes: #1f7a4a;
+  --yes-bg: rgba(47, 168, 102, 0.13);
+  --hand: #85601c;
+  --hand-bg: #f5ecdd;
+  --close: #8f5a00;
+  --close-bg: rgba(242, 169, 59, 0.18);
+  --no: #b8302c;
+  --no-bg: rgba(217, 58, 54, 0.11);
+  --unk: #4a4a4a;
+  --unk-bg: #ededed;
+  --glass: rgba(247, 247, 247, 0.8);
+  --radius: 22px;
+  --shadow: 0 8px 24px rgba(10, 10, 10, 0.06);
   --font: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
   color-scheme: light;
 }
 
@@ -37,6 +44,7 @@ body {
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'cv11', 'ss01';
+  font-optical-sizing: auto;
   letter-spacing: -0.011em;
 }
 button { font: inherit; color: inherit; }
@@ -395,3 +403,92 @@ label.btn:focus-within { outline: 3px solid rgba(0, 113, 227, 0.5); outline-offs
 .plan-field select { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.1); color: #fff; min-height: 44px; }
 .plan-field select option { color: #1d1d1f; }
 @media (max-width: 520px) { .plan-lengths .plan-unit { flex: 0 0 auto; } }
+
+/* =====================================================================================
+   Brand v3 layer: restyles the app screens above to the "Bright room" system.
+   ===================================================================================== */
+h1, h2, h3 { font-optical-sizing: auto; }
+a { color: var(--accent-ink); }
+::selection { background: var(--sand); color: var(--ink); }
+
+/* Bars and the logo */
+.topbar { background: var(--glass); border-bottom: 1px solid var(--line-2); height: 60px; }
+.topbar .logo-link { display: inline-flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.topbar .logo-link:hover { text-decoration: none; }
+.topbar .logo-link small { font-size: 12px; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
+.logo { display: block; flex: none; }
+.segmented { background: #ececec; border-radius: 980px; padding: 3px; }
+.segmented button { border-radius: 980px; padding: 6px 16px; transition: background 0.2s var(--ease), color 0.2s var(--ease); }
+.segmented button[aria-pressed='true'] { background: var(--ink); color: #fff; box-shadow: 0 2px 8px rgba(10, 10, 10, 0.18); }
+.segmented button[aria-pressed='true'] small { color: rgba(255, 255, 255, 0.7); }
+
+/* Pills: black = primary, white = secondary */
+.btn { background: #fff; color: var(--ink); border: 1px solid var(--line); transition: transform 0.2s var(--ease), background 0.2s var(--ease), box-shadow 0.2s var(--ease); }
+.btn:hover { background: #fff; border-color: #cfcfcf; text-decoration: none; box-shadow: 0 4px 14px rgba(10, 10, 10, 0.06); }
+.btn:active { transform: scale(0.98); }
+.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn.primary:hover { background: #262626; border-color: #262626; }
+.btn.gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+.btn.large { padding: 13px 24px; font-size: 16px; }
+.btn.cam { background: var(--sand); color: var(--accent-ink); border-color: transparent; }
+.btn.plain { border-color: transparent; background: none; }
+.btn:focus-visible, .segmented button:focus-visible, .chip:focus-visible, .pill:focus-visible, .cat-row:focus-visible, label.btn:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* Listing rail */
+.rail { background: var(--bg); border-bottom: 1px solid var(--line-2); padding: 14px 20px; scrollbar-width: thin; }
+.chip { border-radius: 18px; border-color: var(--line); transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.2s; }
+.chip:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.chip[aria-pressed='true'] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink), var(--shadow); }
+.chip .thumb { border-radius: 12px; background: var(--bg); }
+.chip.add .thumb { color: var(--gold); }
+.chip.browse { border-color: var(--gold); background: linear-gradient(#fff, #fff) padding-box, var(--cg) border-box; border: 1.5px solid transparent; }
+
+/* Stage and side panel */
+.stage { background: radial-gradient(120% 90% at 50% 0%, #e6eef6 0%, #f3f3f1 55%, #ecebe7 100%); }
+.side { background: var(--bg); border-left: 1px solid var(--line-2); }
+.panel { border: 1px solid var(--line-2); box-shadow: var(--shadow); padding: 18px 20px; animation: rise 0.35s var(--ease) both; }
+.panel h2 { text-transform: none; letter-spacing: -0.01em; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.panel h3 { font-weight: 600; letter-spacing: -0.03em; }
+.tile { border: 1px solid var(--line-2); border-radius: 18px; box-shadow: var(--shadow); transition: border-color 0.2s, transform 0.25s var(--ease); }
+.tile:hover { transform: translateY(-2px); }
+.tile[aria-pressed='true'] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink), var(--shadow); }
+.tile .word { font-weight: 600; letter-spacing: -0.03em; }
+.bignum { font-weight: 600; letter-spacing: -0.04em; }
+.cost td.v, .tile .tile-sub, .meas input, .field.len input, .plan-field input, .ar-reading, .pm-reading { font-family: var(--mono); letter-spacing: -0.02em; }
+.cost tr.total td { border-top-color: var(--ink); }
+.cost tr.total td.v { color: var(--ink); }
+.question { background: var(--sand); }
+.seg.active { background: var(--bg); }
+.stage-bar, .stage-result { background: rgba(255, 255, 255, 0.82); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 10px 30px rgba(30, 50, 80, 0.1); }
+.label3d { font-family: var(--mono); font-weight: 500; border-radius: 99px; padding: 3px 9px; letter-spacing: -0.02em; }
+.label3d.sel { background: var(--gold); }
+.label3d.amber { background: #f2a93b; }
+.src.ai { color: var(--accent-ink); background: var(--sand); border-color: #ead9bb; }
+.badge { border-radius: 99px; }
+
+/* Sheets and fields */
+.sheet { border-radius: 26px; box-shadow: 0 30px 80px rgba(10, 10, 10, 0.22); animation: sheet-in 0.32s var(--ease) both; }
+.sheet-backdrop { background: rgba(10, 10, 10, 0.3); animation: fade 0.25s ease both; }
+.sheet input:focus, .sheet select:focus, .sheet textarea:focus, .drop:focus, .field.len input:focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--gold); }
+.pill[aria-selected='true'] { background: var(--ink); border-color: var(--ink); }
+.sub-card.selected { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.editor .how { background: var(--sand); }
+.editor-plan { background: radial-gradient(120% 90% at 50% 0%, #e6eef6 0%, #f3f3f1 60%); }
+.avatar.letter { background: var(--gold); }
+button.link { color: var(--accent-ink); }
+
+/* Welcome + sign-in pages share these */
+.welcome { background: linear-gradient(180deg, #cfe0ef 0%, #e6eef6 40%, var(--bg) 100%); }
+.welcome .eyebrow { color: var(--gold); font-weight: 600; }
+.welcome h1 { font-weight: 600; letter-spacing: -0.045em; }
+.welcome .steps li::before { background: var(--ink); }
+
+/* Demo captions */
+.demo .caption .text { font-weight: 600; letter-spacing: -0.035em; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
