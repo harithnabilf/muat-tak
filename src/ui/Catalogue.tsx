@@ -59,7 +59,7 @@ export function Catalogue({ onClose }: { onClose: () => void }) {
         <div className="row between">
           <div>
             <h2 id="cat-title" style={{ margin: 0 }}>Lazada catalogue</h2>
-            <div className="small muted">{CATALOG.length} well-selling listings, read 5 Dec 2026. Sizes were read by AI from each listing: check them before you buy.</div>
+            <div className="small muted">{CATALOG.length} popular listings</div>
           </div>
           <button className="btn" onClick={onClose}>Close</button>
         </div>
@@ -69,7 +69,7 @@ export function Catalogue({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <div className="small muted" style={{ margin: '2px 0 8px' }}>
-          {hasRoom ? 'Checked against your room: the best spot against a wall, at its stated size.' : <>Checked against the example room. <a href="#/room" onClick={onClose}>Create your room</a> for a real check.</>}
+          {hasRoom ? 'Checked against your room.' : <>Checked against the example room. <a href="#/room" onClick={onClose}>Create your room</a> for a real check.</>}
         </div>
         <ul className="cat-list">
           {shown.map((l) => {

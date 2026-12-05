@@ -50,14 +50,7 @@ function toRoom(d: Draft): Room | null {
   return { ...d, measured, width: d.width, depth: d.depth, placeholder: false, source: `Measured by you, ${date}${how ? `; ${how}` : ''}${ex ? `; ${ex} example size${ex > 1 ? 's' : ''} not measured` : ''}` };
 }
 
-const HOW_LABEL: Record<MeasuredHow, [string, string, string]> = {
-  camera: ['camera', 'measured', 'Measured with the phone camera'],
-  'measure-app': ['Measure app', 'app', "Measured with Apple's Measure app and typed in"],
-  photo: ['photo', 'stated', 'Measured from a photo with an A4 sheet: approximate, check tight spots with a tape'],
-  plan: ['plan', 'stated', 'From a floor plan: plan sizes are nominal (often to the middle of the walls), check tight spots with a tape'],
-  typed: ['typed', 'stated', 'Typed in by you'],
-};
-const EXAMPLE_LABEL: [string, string, string] = ['example', 'placeholder', 'Our typical size, not measured. Replace it with what you measure.'];
+const EXAMPLE_TIP = 'A typical size, not measured. Replace it with yours.';
 
 // ---------- a length field with optional camera and photo buttons ----------
 function Len({ label, value, onChange, how, ar, prompt, hint, photo, typedAs = 'typed', example, required, min = 1, max = 2000 }: {
@@ -111,10 +104,7 @@ function Len({ label, value, onChange, how, ar, prompt, hint, photo, typedAs = '
         <span className="inrow">
           <input inputMode="decimal" value={shown} aria-label={`${label}, in cm`} onFocus={() => setErr('')} onChange={(e) => setText(e.target.value)} onBlur={(e) => commit(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && commit((e.target as HTMLInputElement).value)} />
           <span className="unit">cm</span>
-          {value !== null && (() => {
-            const [t, cls, tip] = how ? HOW_LABEL[how] : example ? EXAMPLE_LABEL : HOW_LABEL.typed;
-            return <span className={`src ${cls}`} title={tip}>{t}</span>;
-          })()}
+          {value !== null && !how && example && <span className="src placeholder" title={EXAMPLE_TIP}>example</span>}
         </span>
       </label>
       {(ar || photo) && (
@@ -234,7 +224,7 @@ export function RoomEditor() {
     closePlan();
     setFocusWall(null);
     const n = (k: number, one: string) => `${k} ${one}${k > 1 ? 's' : ''}`;
-    setNote(`Room filled in from the plan: ${Math.round(made.width)} × ${Math.round(made.depth)} cm, ${n(made.doors.length, 'door')}${made.windows.length ? `, ${n(made.windows.length, 'window')}` : ''}${brings ? `, ${made.fixed.length} piece${made.fixed.length > 1 ? 's' : ''} of furniture` : ''}.${moved ? ` ${moved} piece${moved > 1 ? 's' : ''} of furniture didn't fit where ${moved > 1 ? 'they were' : 'it was'} and moved: check ${moved > 1 ? 'them' : 'it'} on the plan.` : ''} A plan shows no heights: add the ceiling${made.windows.length ? ', the window sills' : ''}${brings ? ' and each piece\'s height' : ''} when you can measure them.`);
+    setNote(`Room added from the plan: ${Math.round(made.width)} × ${Math.round(made.depth)} cm.${moved ? ` ${n(moved, 'piece')} of furniture moved to fit: check ${moved > 1 ? 'them' : 'it'} on the plan.` : ''} Add the ceiling height when you can.`);
   };
 
   const save = () => { if (room) { setRoom(room); window.location.hash = '#/muat'; } };
@@ -274,37 +264,37 @@ export function RoomEditor() {
         </div>
 
         <div className="editor-steps col-12 col-md-7 col-lg-5 col-xl-4">
-          <button className="btn plan-btn" onClick={() => setPlanOpen(true)}>Start from a floor plan <span className="muted small">AI reads it, you check it</span></button>
+          <button className="btn plan-btn" onClick={() => setPlanOpen(true)}>Start from a floor plan</button>
           {note && <div className="panel small" role="status" style={{ background: 'var(--yes-bg)' }}>{note}</div>}
           {planOpen && <PlanImport onImport={importPlan} onClose={closePlan} />}
-          <div className="panel how">
-            {ar === null ? <div className="small muted">Checking whether this phone can measure with its camera…</div>
-              : ar ? <div className="small"><strong>This phone can measure with its camera.</strong> Tap "Measure with camera", point at the floor, then tap where the length starts and where it ends. Phone measurements can be off by a few centimetres, so check a tight spot with a tape. Heights can be measured from a photo.</div>
+          {ar !== null && <div className="panel how">
+            {ar ? <div className="small">Tap <strong>Measure with camera</strong>, point at the floor, then tap both ends of the length.</div>
               : ios ? (
                 <div className="small">
-                  <strong>On iPhone, measure with Apple's Measure app.</strong> It's built into iPhone and uses the camera the same way. Safari doesn't let a web page do this itself, so you read the length there and type it here.
-                  <ol className="how-steps">
-                    <li>Open <strong>Measure</strong> (swipe down on the Home Screen and search "Measure").</li>
-                    <li>Move the iPhone slowly until it finds the floor or wall.</li>
-                    <li>Aim the dot at where the length starts and tap <strong>+</strong>. Aim at where it ends and tap <strong>+</strong> again.</li>
-                    <li>Type the length it shows into the field here.</li>
-                  </ol>
-                  <div className="row wrap" style={{ gap: 8, marginTop: 6 }}>
-                    <span className="muted">I'm typing lengths from:</span>
-                    <Seg value={typedFrom} options={[['measure-app', 'Measure app'], ['typed', 'A tape']]} onChange={setTypedFrom} />
-                  </div>
-                  <div style={{ marginTop: 6 }}>No Measure app, or a wall too long for it? Use <strong>Measure from a photo</strong>: tape an A4 sheet on the wall and take one photo.</div>
+                  Measure with Apple's <strong>Measure</strong> app, then type the lengths here.
+                  <details style={{ marginTop: 6 }}><summary>How</summary>
+                    <ol className="how-steps">
+                      <li>Open <strong>Measure</strong> (swipe down on the Home Screen and search "Measure").</li>
+                      <li>Move the iPhone slowly until it finds the floor or wall.</li>
+                      <li>Aim the dot at where the length starts and tap <strong>+</strong>. Aim at where it ends and tap <strong>+</strong> again.</li>
+                      <li>Type the length it shows into the field here.</li>
+                    </ol>
+                    <div className="row wrap" style={{ gap: 8, marginTop: 6 }}>
+                      <span className="muted">I'm typing lengths from:</span>
+                      <Seg value={typedFrom} options={[['measure-app', 'Measure app'], ['typed', 'A tape']]} onChange={setTypedFrom} />
+                    </div>
+                  </details>
                 </div>
               )
-              : <div className="small"><strong>Type the measurements in, or measure from a photo.</strong> This browser cannot measure with the camera (that works in Chrome on Android phones with ARCore). Use a tape, or tap "Measure from a photo" and use a sheet of A4 paper on the wall as the ruler.</div>}
-          </div>
+              : <div className="small">Type each length in cm, or measure it from a photo.</div>}
+          </div>}
 
           <section className="panel">
             <h2>1 · The walls</h2>
-            <div className="small muted" style={{ marginBottom: 8 }}>Stand in the doorway, facing into the room. Measure along the floor, corner to corner.</div>
+            <div className="small muted" style={{ marginBottom: 8 }}>Stand in the doorway, facing in.</div>
             <Len label="Door wall, corner to corner" value={d.width} how={how('width')} ar={ar} typedAs={typedAs} photo="the door wall, low down, about halfway along" prompt="Door wall: tap the floor in one corner, then in the other corner." onChange={(v, h) => { set({ width: v }); mark('width', h); }} min={100} max={1500} />
             <Len label="Side wall, corner to corner" value={d.depth} how={how('depth')} ar={ar} typedAs={typedAs} photo="the side wall, low down, about halfway along" prompt="Side wall: tap the floor at the corner by the door wall, then at the far corner." onChange={(v, h) => { set({ depth: v }); mark('depth', h); }} min={100} max={1500} />
-            <Len label="Ceiling height" value={d.ceiling} how={how('ceiling')} ar={false} typedAs={typedAs} photo="any wall, about halfway up, so the photo shows the floor and the ceiling" hint={ar ? 'The camera only measures along the floor. Use a photo or a tape, or leave it empty.' : 'Optional. Leave it empty if you can’t measure it.'} onChange={(v, h) => { set({ ceiling: v }); mark('ceiling', h); }} min={180} max={600} />
+            <Len label="Ceiling height" value={d.ceiling} how={how('ceiling')} ar={false} typedAs={typedAs} photo="any wall, about halfway up, so the photo shows the floor and the ceiling" hint="Optional" onChange={(v, h) => { set({ ceiling: v }); mark('ceiling', h); }} min={180} max={600} />
           </section>
 
           <section className="panel">
@@ -341,7 +331,7 @@ export function RoomEditor() {
 
           <section className="panel">
             <h2>4 · Furniture already there</h2>
-            <div className="small muted" style={{ marginBottom: 8 }}>Add each piece, enter its size, then drag it on the plan to where it stands.</div>
+            <div className="small muted" style={{ marginBottom: 8 }}>Add each piece, then drag it into place on the plan.</div>
             {d.fixed.map((f) => (
               <div key={f.id} className={`sub-card${sel === f.id ? ' selected' : ''}`} onPointerDown={() => { setSel(f.id); setFocusWall(null); }}>
                 <div className="row between">
@@ -360,12 +350,11 @@ export function RoomEditor() {
               </div>
             ))}
             <div className="row wrap" style={{ gap: 8 }}>{KINDS.map((k) => <button key={k.kind} className="btn" disabled={!room} onClick={() => addFixed(k)}>+ {k.label}</button>)}</div>
-            {d.fixed.length > 0 && <div className="small muted" style={{ marginTop: 6 }}>New pieces start at our typical size. Replace it with what you measure.</div>}
           </section>
 
           <section className="panel">
             <h2>5 · Floor and lift</h2>
-            <div className="small muted" style={{ marginBottom: 8 }}>Used for the delivery cost: carrying a big item upstairs often costs extra.</div>
+            <div className="small muted" style={{ marginBottom: 8 }}>For the delivery cost.</div>
             <div className="field len">
               <label><span className="lbl">Floor (0 = ground)</span>
                 <span className="inrow"><input inputMode="numeric" value={d.floor ?? ''} onChange={(e) => { const n = parseInt(e.target.value, 10); set({ floor: Number.isFinite(n) && n >= 0 && n < 100 ? n : null }); }} /></span>
@@ -382,7 +371,7 @@ export function RoomEditor() {
               {saved && <button className="btn" onClick={() => { if (confirm('Delete your room from this device?')) { setRoom(null); setD(blank()); } }}>Delete room</button>}
             </div>
             {shared && <div className="small" style={{ marginTop: 8, wordBreak: 'break-all' }}>{shared}</div>}
-            <div className="small muted" style={{ marginTop: 8 }}>Your room stays on this device. The link carries the measurements, nothing else.</div>
+            <div className="small muted" style={{ marginTop: 8 }}>Saved on this device only.</div>
           </section>
         </div>
       </div>
@@ -414,7 +403,7 @@ export function Welcome() {
         <h1>Will it fit your room?</h1>
         <p className="lead">Measure your room once. Then see any furniture listing in it at its true size, with the delivery cost to your floor, before you pay.</p>
         <ol className="steps">
-          <li><strong>Measure your room.</strong> With the phone camera on Android, the Measure app on iPhone, a photo with an A4 sheet as the ruler, or a tape. Or upload a floor plan: AI reads it, you check every measurement.</li>
+          <li><strong>Measure your room.</strong> With the phone camera on Android, the Measure app on iPhone, a photo with an A4 sheet as the ruler, or a tape. Or upload a floor plan.</li>
           <li><strong>Pick a listing.</strong> Real IKEA and Lazada items, or add your own from a screenshot.</li>
           <li><strong>See it in your room.</strong> Walkways, door swings and the ceiling are checked in centimetres.</li>
         </ol>

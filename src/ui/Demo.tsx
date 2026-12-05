@@ -67,7 +67,7 @@ function DemoStep({ step, n, total, listing, room, opt, onPrev, onNext }: { step
         const c = v.cost!;
         return { text: `Berbaloi: ${c.isSubtotal ? 'subtotal' : 'total'} ${fmtRM(c.known)}${c.isSubtotal ? '+' : ''}`, sub: c.isSubtotal ? `Not yet known: ${c.unknownLabels.join(', ').toLowerCase()}. So it's a subtotal, not a total.` : 'Every line has a source: listing, official rate or our estimate.' };
       }
-      case 'pass': return { text: 'Your Muat Pass', sub: 'The layout, both answers and a delivery-day checklist on one page. The verdicts are worked out by fixed rules, not guessed by AI. Sizes an AI read from a listing are marked so you can check them.' };
+      case 'pass': return { text: 'Your Muat Pass', sub: 'The layout, both answers and a delivery-day checklist on one page.' };
     }
   }, [step, listing, v.muat, v.cost, room, a, facts]);
 
