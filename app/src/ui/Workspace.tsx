@@ -44,8 +44,7 @@ export function useVerdicts(listing: Listing | undefined, room: Room, opt: Optio
 function Tile({ word, gloss, state, text, badge, sub, active, onClick }: { word: string; gloss: string; state: VerdictState | null; text?: string; badge?: ReactNode; sub?: string; active: boolean; onClick: () => void }) {
   return (
     <button className="tile" aria-pressed={active} onClick={onClick}>
-      <div className="word">{word}</div>
-      <div className="gloss">{gloss}</div>
+      <div className="word">{word} <span className="gloss">{gloss}</span></div>
       {badge ?? (state ? <StateBadge state={state} text={text} /> : <span className="small muted">Working…</span>)}
       {sub && <div className="tile-sub">{sub}</div>}
     </button>
@@ -172,29 +171,29 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
         )}
       </div>
       <aside className="side col-12 col-lg-5 col-xl-4">
-        <div className="tiles two">
+        <ListingCard l={listing} />
+        <div className="tiles two" role="group" aria-label="Verdicts">
           <Tile word="Muat" gloss="fits" state={v.muatState} active={view === 'muat'} onClick={() => setView('muat')} />
           <Tile word="Berbaloi" gloss="worth it" state={null} badge={v.cost && costText ? <CostBadge subtotal={v.cost.isSubtotal} text={costText} /> : undefined} sub={costSub} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
         </div>
-        <ListingCard l={listing} />
         {view === 'muat' && (
           <>
-            <div className="panel">
-              <h2>Muat · {v.muat.headline}</h2>
-              {v.muat.reasons.length > 0 && <div style={{ marginBottom: 8 }}>{v.muat.reasons.map((r) => <div key={r} className="small">{r}</div>)}</div>}
+            <section className="panel verdict">
+              <h2 className="sec-h"><strong>Muat.</strong> {v.muat.headline}</h2>
+              {v.muat.reasons.length > 0 && <div className="reasons">{v.muat.reasons.map((r) => <p key={r}>{r}</p>)}</div>}
               <MuatList r={v.muat} thresholds={v.thresholds} />
-              {mismatch && proportions && <div className="small" style={{ marginTop: 8, color: 'var(--close)' }}>The 3D model's shape doesn't match the listed size. Check you picked the right variant.</div>}
-              <div className="small muted" style={{ marginTop: 8 }}>Drag any piece to move it.</div>
-            </div>
+              {mismatch && proportions && <p className="small warn">The 3D model's shape doesn't match the listed size. Check you picked the right variant.</p>}
+            </section>
             {mobility && <WheelchairCard room={room} result={v.muat} />}
             {fengShui && <FengShuiCard findings={findings} />}
             {sunOnLayer && <SunCard room={room} sun={sun} hot={hot} day={today} onCool={cool} />}
             {qibla && <QiblaCard room={room} result={v.muat} placed={v.placed} />}
             <details className="panel more">
-              <summary>More checks</summary>
+              <summary>More checks<span className="more-sub">Colour match · young children</span></summary>
               {v.placed && <PaletteCheck key={room.id} room={room} listing={listing} />}
               <ChildCheck listing={listing} placed={Boolean(v.placed)} />
             </details>
+            <p className="footnote">Drag any piece in the room to move it.</p>
           </>
         )}
         {view === 'berbaloi' && v.cost && <CostCard c={v.cost} listing={listing} />}

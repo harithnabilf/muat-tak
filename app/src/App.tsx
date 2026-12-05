@@ -25,14 +25,9 @@ function useHash(): string {
   return h;
 }
 
-const VIEWS: { v: View; word: string; gloss: string }[] = [
-  { v: 'muat', word: 'Muat', gloss: 'fits' },
-  { v: 'berbaloi', word: 'Berbaloi', gloss: 'worth it' },
-];
-
 export default function App() {
   const hash = useHash();
-  const { listingId, setListing, view, setView, extraListings } = useApp();
+  const { listingId, setListing, setView, extraListings } = useApp();
   const hasRooms = useApp((s) => s.rooms.length > 0);
   const listings = allListings(extraListings);
   const listing = listings.find((l) => l.id === listingId) ?? listings[0];
@@ -63,14 +58,9 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <a className="logo-link" href="#/"><Logo height={24} /><small>Will it fit?</small></a>
-        <nav className="center segmented" aria-label="Verdict">
-          {VIEWS.map((x) => (
-            <button key={x.v} aria-pressed={view === x.v} onClick={() => setView(x.v)}>{x.word} <small>{x.gloss}</small></button>
-          ))}
-        </nav>
         <div className="right">
+          <a className="nav-link" href="#/models">3D models</a>
           {hasRooms ? <RoomMenu /> : <a className="btn primary" href="#/room">Create your room</a>}
-          <a className="btn" href="#/models">3D models</a>
           <AccountButton />
         </div>
       </header>

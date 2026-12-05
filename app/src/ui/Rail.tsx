@@ -1,19 +1,17 @@
-// The listing rail under the top bar, sorted into categories: tabs to filter by Sofas, Storage,
-// Desks, Beds or Other, and in "All" the chips grouped under a small label per category. Each
-// category has its own colour (never the verdict green, amber or red), shown on hover and on the
-// chosen listing. Each chip shows the item itself: a picture of its Hi3D model.
-import { useRef, useState } from 'react';
+// The listing rail under the top bar: each chip shows the item itself (a picture of its Hi3D model), its name and
+// its price, sorted by category. The catalogue sheet has the filters; eleven listings don't need them here.
+import { useEffect, useRef, useState } from 'react';
 import type { Listing } from '../data/types';
 import { SparkIcon } from '../chat/AskGemini';
-import { KindIcon, fmtRM } from './bits';
+import { fmtRM } from './bits';
 
 type Cat = 'sofa' | 'storage' | 'desk' | 'bed' | 'other';
-const CATS: { id: Cat; label: string; icon: string; kinds: Listing['kind'][] }[] = [
-  { id: 'sofa', label: 'Sofas', icon: 'sofa', kinds: ['sofa'] },
-  { id: 'storage', label: 'Storage', icon: 'bookcase', kinds: ['wardrobe', 'bookcase', 'drawers', 'tv'] },
-  { id: 'desk', label: 'Desks', icon: 'desk', kinds: ['desk'] },
-  { id: 'bed', label: 'Beds', icon: 'bed', kinds: ['bed'] },
-  { id: 'other', label: 'Other', icon: 'chair', kinds: ['chair', 'other'] },
+const CATS: { id: Cat; kinds: Listing['kind'][] }[] = [
+  { id: 'sofa', kinds: ['sofa'] },
+  { id: 'storage', kinds: ['wardrobe', 'bookcase', 'drawers', 'tv'] },
+  { id: 'desk', kinds: ['desk'] },
+  { id: 'bed', kinds: ['bed'] },
+  { id: 'other', kinds: ['chair', 'other'] },
 ];
 const catOf = (k: Listing['kind']): Cat => CATS.find((c) => c.kinds.includes(k))?.id ?? 'other';
 
@@ -29,19 +27,20 @@ function Thumb({ l }: { l: Listing }) {
 function Chip({ l, active, onClick }: { l: Listing; active: boolean; onClick: () => void }) {
   const a = l.assembled;
   const size = [a.l.value, a.w.value, a.h.value].map((x) => (x === null ? '?' : Math.round(x))).join(' × ');
-  const price = l.price.value === null ? 'price unknown' : l.currency === 'CNY' ? `¥${l.price.value}` : fmtRM(l.price.value);
+  const price = l.price.value === null ? 'Price unknown' : l.currency === 'CNY' ? `¥${l.price.value}` : fmtRM(l.price.value);
+  const shop = l.platform === 'ikea' ? 'IKEA' : l.platform[0].toUpperCase() + l.platform.slice(1);
   return (
-    <button className={`chip cat-${catOf(l.kind)}`} aria-pressed={active} onClick={onClick} role="listitem">
+    <button className={`chip cat-${catOf(l.kind)}`} aria-pressed={active} onClick={onClick} title={`${l.titleEn} · ${shop} · ${size} cm`}>
       <div className="thumb pic"><Thumb l={l} /></div>
-      <div>
-        <div className="t1">{l.titleEn}</div>
-        <div className="t2">{l.platform === 'ikea' ? 'IKEA' : l.platform[0].toUpperCase() + l.platform.slice(1)} · {price}</div>
-        <div className="t2">{size} cm</div>
-      </div>
+      <div className="t1">{l.titleEn}</div>
+      <div className="t2">{price}</div>
     </button>
   );
 }
 
+/** The listings in a row, like the product strip at the top of apple.com's iPhone page: each item's picture over
+ *  its name and price, sofas first, then storage, desks, beds and the rest. Ask Gemini and the catalogue lead; adding
+ *  a listing of your own comes last. */
 export function Rail({ items, activeId, onPick, onBrowse, onAdd, catalogCount, onAsk }: {
   items: Listing[];
   activeId: string;
@@ -52,46 +51,40 @@ export function Rail({ items, activeId, onPick, onBrowse, onAdd, catalogCount, o
   /** Opens Ask Gemini. */
   onAsk?: () => void;
 }) {
-  const [cat, setCat] = useState<Cat | 'all'>('all');
+  const order = (l: Listing) => CATS.findIndex((c) => c.id === catOf(l.kind));
+  const sorted = [...items].sort((a, b) => order(a) - order(b));
+  // The chosen listing stays in view, also when it was picked in the catalogue or by Ask Gemini.
   const row = useRef<HTMLDivElement>(null);
-  const counts = new Map(CATS.map((c) => [c.id, items.filter((l) => catOf(l.kind) === c.id).length]));
-  const present = CATS.filter((c) => counts.get(c.id));
-  const groups = (cat === 'all' ? present : present.filter((c) => c.id === cat))
-    .map((c) => ({ c, list: items.filter((l) => catOf(l.kind) === c.id) }));
-  const pick = (c: Cat | 'all') => { setCat(c); row.current?.scrollTo({ left: 0, behavior: 'smooth' }); };
-
+  useEffect(() => {
+    // Scrolls the rail only (scrollIntoView would also scroll the page on a phone). The rail is position: relative.
+    const r = row.current, el = r?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (r && el && (el.offsetLeft < r.scrollLeft || el.offsetLeft + el.offsetWidth > r.scrollLeft + r.clientWidth)) {
+      r.scrollTo({ left: el.offsetLeft - (r.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
+    }
+  }, [activeId]);
   return (
-    <div className="rail-wrap">
-      <div className="rail-tabs" role="group" aria-label="Filter listings by type">
-        <button className="rail-tab" aria-pressed={cat === 'all'} onClick={() => pick('all')}>All <span className="n">{items.length}</span></button>
-        {present.map((c) => (
-          <button key={c.id} className={`rail-tab cat-${c.id}`} aria-pressed={cat === c.id} onClick={() => pick(c.id)}>
-            <KindIcon kind={c.icon} size={18} />{c.label} <span className="n">{counts.get(c.id)}</span>
-          </button>
-        ))}
-      </div>
-      <div className="rail" role="list" ref={row}>
+    <nav className="rail-wrap" aria-label="Listings">
+      <div className="rail" ref={row}>
         {onAsk && (
-          <button className="chip add browse ask-chip" onClick={onAsk} role="listitem">
-            <div className="thumb" aria-hidden="true"><SparkIcon size={22} /></div>
-            <div><div className="t1">Ask Gemini</div><div className="t2">Say what you need, get a pick</div></div>
+          <button className="chip action ask-chip" onClick={onAsk}>
+            <div className="thumb" aria-hidden="true"><SparkIcon size={24} /></div>
+            <div className="t1">Ask Gemini</div>
+            <div className="t2">Say what you need</div>
           </button>
         )}
-        <button className="chip add browse" onClick={() => { setCat('all'); onBrowse(); }} role="listitem">
+        <button className="chip action" onClick={onBrowse}>
           <div className="thumb pic pair" aria-hidden="true"><img src="thumbs/kind-wardrobe.webp" alt="" /><img src="thumbs/kind-sofa.webp" alt="" /></div>
-          <div><div className="t1">Browse {catalogCount} more</div><div className="t2">See which fit your room</div></div>
+          <div className="t1">Browse {catalogCount} more</div>
+          <div className="t2">Lazada catalogue</div>
         </button>
-        {groups.map(({ c, list }) => (
-          <div key={c.id} className={`rail-group cat-${c.id}`} role="presentation">
-            {cat === 'all' && <div className="rail-label" aria-hidden="true">{c.label}</div>}
-            {list.map((l) => <Chip key={l.id} l={l} active={l.id === activeId} onClick={() => onPick(l.id)} />)}
-          </div>
-        ))}
-        <button className="chip add" onClick={onAdd} aria-label="Add a listing" role="listitem">
-          <div className="thumb" aria-hidden="true">+</div>
-          <div><div className="t1">Add a listing</div><div className="t2">Screenshot or type it in</div></div>
+        <div className="rail-sep" aria-hidden="true" />
+        {sorted.map((l) => <Chip key={l.id} l={l} active={l.id === activeId} onClick={() => onPick(l.id)} />)}
+        <button className="chip action" onClick={onAdd}>
+          <div className="thumb plus" aria-hidden="true">+</div>
+          <div className="t1">Add a listing</div>
+          <div className="t2">From a screenshot</div>
         </button>
       </div>
-    </div>
+    </nav>
   );
 }
