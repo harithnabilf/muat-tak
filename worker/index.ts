@@ -23,8 +23,8 @@ interface WorkerEnv {
 // Only the public site and a local dev server may call it from a browser.
 const ORIGINS = [/^https:\/\/harithnabilf\.github\.io$/, /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const MAX_BODY = 8 * 1024 * 1024;
-const PER_HOUR = 40; // reads per visitor per hour, counted in this Worker instance (best effort)
-const CHAT_PER_HOUR = 60; // Ask Gemini turns per visitor per hour, counted apart from reads
+const PER_HOUR = 60; // reads per visitor per hour, counted in this Worker instance (best effort)
+const CHAT_PER_HOUR = 150; // Ask Gemini turns per visitor per hour, counted apart from reads
 const MAX_CHAT_BODY = 256 * 1024;
 
 // Kept per Worker instance; instances are short-lived, so this only saves repeat reads of the same listing.
