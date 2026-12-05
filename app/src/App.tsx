@@ -4,6 +4,7 @@ import { useLepas } from './solver/client';
 import { worstState } from './solver/types';
 import { allListings, useApp, useOptions, useRoom, useRoute, type View } from './store';
 import { KindIcon, StateBadge } from './ui/bits';
+import { AddListing } from './ui/AddListing';
 import { Workspace } from './ui/Workspace';
 import { Demo } from './ui/Demo';
 import { ModelsPage } from './ui/Models';
@@ -46,6 +47,7 @@ export default function App() {
   const listings = allListings(extraListings);
   const listing = listings.find((l) => l.id === listingId) ?? listings[0];
   const route = useRoute(), room = useRoom(), opt = useOptions();
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     const m = hash.match(/^#\/(lepas|muat|berbaloi)(?:\/([\w-]+))?/);
@@ -71,7 +73,12 @@ export default function App() {
       </header>
       <div className="rail" role="list">
         {listings.map((l) => <Chip key={l.id} l={l} active={l.id === listing.id} onClick={() => setListing(l.id)} />)}
+        <button className="chip add" onClick={() => setAdding(true)} aria-label="Add a listing">
+          <div className="thumb" aria-hidden="true">+</div>
+          <div><div className="t1">Add a listing</div><div className="t2">Screenshot or type it in</div></div>
+        </button>
       </div>
+      {adding && <AddListing onClose={() => setAdding(false)} />}
       <Workspace listing={listing} route={route} room={room} opt={opt} />
     </div>
   );

@@ -83,7 +83,7 @@ export function Workspace({ listing, route, room, opt }: { listing: Listing; rou
               <div className="stage-result" aria-live="polite">
                 <StateBadge state={d.state} big text={lepasText} />
                 <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', marginTop: 8 }}>
-                  {anim.phase === 'attempt' ? (anim.done ? 'Carried flat, it jams.' : 'Carrying it up flat…') : anim.done || d.state === 'yes' ? d.headline : 'Carrying it up…'}
+                  {anim.phase === 'attempt' ? (anim.done ? 'Carried flat, it jams.' : 'Carrying it up flat…') : anim.done || d.state === 'yes' || !d.dims || d.state === 'unknown' ? d.headline : 'Carrying it up…'}
                 </div>
                 {anim.phase === 'attempt' && anim.done && <div className="small" style={{ marginTop: 4 }}>Now trying it {landingRes?.handling?.toLowerCase().replace(' to turn', '') ?? 'another way'}…</div>}
                 {landingRes && <div className="small muted" style={{ marginTop: 4 }}>{landingRes.headline}</div>}

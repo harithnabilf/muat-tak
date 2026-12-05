@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CostResult } from '../berbaloi/cost';
+import { LISTINGS } from '../data/listings';
 import type { Listing } from '../data/types';
 import type { MuatResult } from '../muat/roomChecks';
 import { WALKWAY_DEFAULTS } from '../muat/roomChecks';
@@ -9,20 +10,26 @@ import { Src, StateBadge, fmtCm, fmtRM } from './bits';
 
 const PLATFORM: Record<string, string> = { ikea: 'IKEA Malaysia', taobao: 'Taobao', shopee: 'Shopee', lazada: 'Lazada', other: 'Other' };
 
+const LISTING_IDS = new Set(LISTINGS.map((x) => x.id));
+
 export function ListingCard({ l }: { l: Listing }) {
+  const remove = useApp((s) => s.removeListing);
   const dims = l.assembled;
   return (
     <div className="panel">
       <div className="row between">
         <h2 style={{ margin: 0 }}>{PLATFORM[l.platform]} listing</h2>
-        <a className="small" href={l.url} target="_blank" rel="noreferrer">Open listing ↗</a>
+        <span className="row" style={{ gap: 12 }}>
+          {!LISTING_IDS.has(l.id) && <button className="link small" onClick={() => remove(l.id)}>Remove</button>}
+          {l.url && <a className="small" href={l.url} target="_blank" rel="noreferrer">Open listing ↗</a>}
+        </span>
       </div>
       <h3 style={{ marginTop: 8 }}>{l.titleEn}</h3>
       {l.titleOriginal !== l.titleEn && <div className="muted small" lang={l.platform === 'taobao' ? 'zh' : undefined}>{l.titleOriginal}</div>}
       <div className="row wrap" style={{ marginTop: 10, gap: 14 }}>
         <div>
           <div className="small muted">Price</div>
-          <div style={{ fontWeight: 600 }}>{l.price.value === null ? '—' : l.currency === 'CNY' ? `¥${l.price.value}` : fmtRM(l.price.value)} <Src status={l.price.status} /></div>
+          <div style={{ fontWeight: 600 }}>{l.price.value === null ? '—' : l.currency === 'CNY' ? `¥${l.price.value}` : fmtRM(l.price.value)} <Src status={l.price.status} source={l.price.source} /></div>
         </div>
         <div>
           <div className="small muted">Assembled (w × d × h)</div>
@@ -36,7 +43,7 @@ export function ListingCard({ l }: { l: Listing }) {
         <div key={i} className="row between small" style={{ padding: '4px 0', borderTop: i ? '1px solid var(--line-2)' : undefined }}>
           <span>{b.count > 1 ? `${b.count} × ` : ''}{b.label}</span>
           <span style={{ fontVariantNumeric: 'tabular-nums' }}>
-            {[b.l.value, b.w.value, b.h.value].map((v) => (v === null ? '?' : Math.round(v))).join(' × ')} cm · {b.kg.value ?? '?'} kg <Src status={b.l.status} />
+            {[b.l.value, b.w.value, b.h.value].map((v) => (v === null ? '?' : Math.round(v))).join(' × ')} cm · {b.kg.value ?? '?'} kg <Src status={b.l.status} source={b.l.source} />
           </span>
         </div>
       ))}

@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# API keys and cached AI answers never go in git
+.env
+.env.*
+server/.cache/
