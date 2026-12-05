@@ -19,7 +19,7 @@ export function ListingCard({ l }: { l: Listing }) {
   const cm = (v: number | null) => (v === null ? '—' : Math.round(v));
   const boxes = l.boxes.reduce((n, b) => n + b.count, 0);
   return (
-    <header className="product">
+    <div className="product">
       <div className="eyebrow">{PLATFORM[l.platform]}{l.placeholder ? ' · example listing' : ''}</div>
       <h2 className="product-title">{l.titleEn}</h2>
       {l.titleOriginal !== l.titleEn && <div className="product-sub" lang={l.platform === 'taobao' ? 'zh' : undefined}>{l.titleOriginal}</div>}
@@ -55,7 +55,7 @@ export function ListingCard({ l }: { l: Listing }) {
           ))}
         </details>
       )}
-    </header>
+    </div>
   );
 }
 
