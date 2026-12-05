@@ -595,3 +595,23 @@ button.link { color: var(--accent-ink); }
 
 /* The example-room note: its link reads as a link. */
 .placeholder-banner a { text-decoration: underline; }
+
+/* Room picker in the top bar: a pull-down of your rooms, like a pop-up button on Apple platforms. */
+.room-menu { position: relative; }
+.room-btn { gap: 6px; max-width: 46vw; }
+.room-btn-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; min-width: 270px; max-width: 86vw; padding: 6px;
+  background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 12px 40px rgba(10, 10, 10, 0.16); animation: fade 0.12s var(--ease); }
+.room-pop [role^='menuitem'] { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 10px;
+  border: 0; border-radius: 9px; background: none; font: inherit; font-size: 15px; color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; }
+.room-pop [role^='menuitem']:hover, .room-pop [role^='menuitem']:focus-visible { background: rgba(0, 0, 0, 0.06); outline: none; }
+.room-pop .tick { color: var(--accent); font-weight: 700; text-align: center; }
+.room-pop .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-pop .sz { font-size: 12px; color: var(--ink-3); font-family: var(--mono); }
+.room-pop .sep { height: 1px; background: var(--line-2); margin: 6px 4px; }
+@media (max-width: 575.98px) { .room-pop { right: auto; left: 0; } }
+/* Room editor: the room's name, above the steps. */
+.field.room-name { margin-bottom: 10px; }
+.field.room-name .lbl { font-size: 13px; color: var(--ink-2); }
+.field.room-name input { font: inherit; font-size: 17px; font-weight: 600; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }

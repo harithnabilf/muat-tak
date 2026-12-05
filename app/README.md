@@ -30,7 +30,7 @@ npm run serve      # build, then serve the app and the /api reader on http://loc
 The app works fully offline on saved listings, and anyone can add a listing by typing its numbers in. Anyone can also read a listing from screenshots or pasted text with the AI reader. It runs behind a small proxy that holds the API keys: locally inside `npm run dev` and `npm run serve` (`server/`), and for the public site as a free Cloudflare Worker (`worker/`, deployed with `tools/deploy-reader.sh`, keys kept as Worker secrets, a few reads a minute per visitor). The app tries the local proxy first, then the public one. Locally, keys are read from `GEMINI_API_KEY`, `MISTRAL_API_KEY` and `OPENROUTER_API_KEY` in the environment, a file named by `MUAT_ENV`, or the first `.env.local` or `.env` in this folder or its parents. They never reach the browser.
 
 - Opening the app goes straight in: you look around an example room (typical numbers, not measured) until you save your own, and **Create your room** is the main button.
-- `#/room` creates or edits your room. `#/room/<code>` opens a room sent from another device.
+- `#/room` edits the room you are looking at, `#/room?new` adds another (the room menu in the top bar switches between them and the example room). `#/room/<code>` adds a room sent from another device.
 - `#/models` shows the 3D models at true scale, and says which are Hi3D and which are stand-ins.
 - `#/app` puts Muat Tak? in the phone's Share menu (below). `#/shared…` is where a shared screenshot opens.
 - **Ask Gemini** (first chip in the listing rail) asks what you need in your own words and recommends listings: see [Ask Gemini](#ask-gemini).

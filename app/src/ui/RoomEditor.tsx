@@ -8,7 +8,7 @@ import { compassWords, newPrayer, norm360, PLACES, qiblaBearing, qiblaInRoom } f
 import { PlanImport } from '../plan/PlanImport';
 import type { ConfirmedPlan } from '../plan/PlanConfirm';
 import { evaluateRoom, faceIntoRoom, findBestSpot, footprint } from '../muat/roomChecks';
-import { useApp } from '../store';
+import { activeRoom, newRoomId, nextRoomName, useApp } from '../store';
 import { CenteredPage } from './bits';
 import { PlanSvg, wallStart } from './PlanSvg';
 import { currentMarks, decodeRoom, encodeRoom, exampleKeys, measuredSummary, roomFacts } from '../data/roomShare';
@@ -225,8 +225,12 @@ const KINDS: { kind: FixedItem['kind']; label: string; l: number; w: number; h: 
 ];
 
 export function RoomEditor() {
-  const saved = useApp((s) => s.room), setRoom = useApp((s) => s.setRoom);
-  const [d, setD] = useState<Draft>(() => (saved ? upgrade(saved) : blank()));
+  // "#/room?new" adds a room; "#/room" edits the room being looked at (or starts the first one).
+  const isNew = window.location.hash.includes('?new');
+  const rooms = useApp((s) => s.rooms), active = useApp(activeRoom);
+  const saved = isNew ? null : active;
+  const saveRoom = useApp((s) => s.saveRoom), deleteRoom = useApp((s) => s.deleteRoom);
+  const [d, setD] = useState<Draft>(() => (saved ? upgrade(saved) : { ...blank(), id: newRoomId(rooms), name: nextRoomName(rooms) }));
   const [sel, setSel] = useState<string | null>(null);
   const [focusWall, setFocusWall] = useState<number | null>(null);
   const [shared, setShared] = useState('');
@@ -301,7 +305,7 @@ export function RoomEditor() {
     setNote(`Room added from the plan: ${Math.round(made.width)} × ${Math.round(made.depth)} cm.${moved ? ` ${n(moved, 'piece')} of furniture moved to fit: check ${moved > 1 ? 'them' : 'it'} on the plan.` : ''} Add the ceiling height when you can.`);
   };
 
-  const save = () => { if (room) { setRoom(room); window.location.hash = '#/muat'; } };
+  const save = () => { if (room) { saveRoom({ ...room, name: room.name.trim() || nextRoomName(rooms.filter((r) => r.id !== room.id)) }); window.location.hash = '#/muat'; } };
   const share = async () => {
     if (!room) return;
     const url = `${window.location.origin}${window.location.pathname}#/room/${encodeRoom(room)}`;
@@ -318,7 +322,7 @@ export function RoomEditor() {
     <div className="editor">
       <header className="topbar">
         <a className="btn" href="#/">← Back</a>
-        <div className="center" style={{ fontWeight: 600 }}>Your room</div>
+        <div className="center" style={{ fontWeight: 600 }}>{saved ? 'Edit room' : 'New room'}</div>
         <div className="right"><button className="btn primary" disabled={!room} onClick={save}>Save room</button></div>
       </header>
       {/* 12-column grid: plan above the steps on phones, 5 + 7 on tablets, 7 + 5 on laptops, 8 + 4 from 1200 px */}
@@ -342,6 +346,11 @@ export function RoomEditor() {
           {note && <div className="panel small" role="status" style={{ background: 'var(--yes-bg)' }}>{note}</div>}
           {planOpen && <PlanImport onImport={importPlan} onClose={closePlan} />}
           <div className="panel how small"><strong>Measure with a tape</strong> and type each length in cm.</div>
+
+          <label className="field room-name">
+            <span className="lbl">Room name</span>
+            <input value={d.name} maxLength={40} placeholder="Bedroom" onChange={(e) => set({ name: e.target.value })} />
+          </label>
 
           <section className="panel">
             <h2>1 · The walls</h2>
@@ -435,7 +444,7 @@ export function RoomEditor() {
             <div className="row wrap" style={{ gap: 8 }}>
               <button className="btn primary" disabled={!room} onClick={save}>Save room</button>
               <button className="btn" disabled={!room} onClick={share}>Send to another device</button>
-              {saved && <button className="btn" onClick={() => { if (confirm('Delete your room from this device?')) { setRoom(null); setD(blank()); } }}>Delete room</button>}
+              {saved && <button className="btn" onClick={() => { if (confirm(`Delete ${saved.name} from this device?`)) { deleteRoom(saved.id); window.location.hash = '#/'; } }}>Delete room</button>}
             </div>
             {shared && <div className="small" style={{ marginTop: 8, wordBreak: 'break-all' }}>{shared}</div>}
             <div className="small muted" style={{ marginTop: 8 }}>Saved on this device only.</div>
@@ -447,8 +456,16 @@ export function RoomEditor() {
 }
 
 export function SharedRoom({ code }: { code: string }) {
-  const setRoom = useApp((s) => s.setRoom), saved = useApp((s) => s.room);
+  const saveRoom = useApp((s) => s.saveRoom), rooms = useApp((s) => s.rooms);
   const room = useMemo(() => decodeRoom(code), [code]);
+  // A room sent from another device is added beside yours. The same room sent again replaces its copy.
+  const add = () => {
+    if (!room) return;
+    const copy = rooms.find((r) => r.id === room.id);
+    const id = !copy || copy.name === room.name ? room.id : newRoomId(rooms);
+    saveRoom({ ...room, id, name: room.name === 'Your room' ? nextRoomName(rooms.filter((r) => r.id !== id)) : room.name });
+    window.location.hash = '#/muat';
+  };
   if (!room) return <CenteredPage><h1>This room link is broken</h1><p className="muted">Send it again from the device the room was made on.</p><a className="btn" href="#/">Back</a></CenteredPage>;
   return (
     <CenteredPage>
@@ -456,7 +473,7 @@ export function SharedRoom({ code }: { code: string }) {
         <div style={{ maxWidth: 420, margin: '12px auto' }}><PlanSvg room={room} item={null} result={null} width={420} /></div>
         {roomFacts(room).map((f) => <div key={f} className="small">{f}</div>)}
         <div className="row" style={{ gap: 8, justifyContent: 'center', marginTop: 16 }}>
-          <button className="btn primary large" onClick={() => { if (saved && !confirm('Replace the room saved on this device with this one?')) return; setRoom(room); window.location.hash = '#/muat'; }}>Use this room</button>
+          <button className="btn primary large" onClick={add}>Add this room</button>
           <a className="btn large" href="#/">Not now</a>
         </div>
     </CenteredPage>
