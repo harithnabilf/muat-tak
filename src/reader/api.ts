@@ -4,8 +4,8 @@
 // If neither answers, the app offers typing the numbers in instead.
 import { useEffect, useState } from 'react';
 
-/** The public reader's address (set after tools/deploy-reader.sh). VITE_READER_URL overrides it at build time; empty means off. */
-export const PUBLIC_READER: string = (import.meta.env.VITE_READER_URL ?? '').trim().replace(/\/+$/, '');
+/** The public reader (deployed by tools/deploy-reader.sh). VITE_READER_URL overrides it at build time; empty turns it off. */
+export const PUBLIC_READER: string = (import.meta.env.VITE_READER_URL ?? 'https://muat-tak-reader.harithnabilf.workers.dev').trim().replace(/\/+$/, '');
 
 export interface Health { ok: boolean; providers: string[]; base: string; public: boolean }
 
