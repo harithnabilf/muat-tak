@@ -36,12 +36,13 @@ export function useVerdicts(listing: Listing | undefined, route: Route, room: Ro
   return { results, deciding, lepasState, placed, base, muat, muatState, cost };
 }
 
-function Tile({ word, gloss, state, text, active, onClick }: { word: string; gloss: string; state: VerdictState | null; text?: string; active: boolean; onClick: () => void }) {
+function Tile({ word, gloss, state, text, sub, active, onClick }: { word: string; gloss: string; state: VerdictState | null; text?: string; sub?: string; active: boolean; onClick: () => void }) {
   return (
     <button className="tile" aria-pressed={active} onClick={onClick}>
       <div className="word">{word}</div>
       <div className="gloss">{gloss}</div>
       {state ? <StateBadge state={state} text={text} /> : <span className="small muted">Working…</span>}
+      {sub && <div className="tile-sub">{sub}</div>}
     </button>
   );
 }
@@ -62,7 +63,8 @@ export function Workspace({ listing, route, room, opt }: { listing: Listing; rou
   useEffect(() => { if (view === 'lepas') sendItUp(); }, [view, listing.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const costState: VerdictState | null = v.cost ? (v.cost.isSubtotal ? 'unknown' : 'yes') : null;
-  const costText = v.cost ? `${v.cost.isSubtotal ? 'Subtotal ' : ''}${fmtRM(v.cost.known)}${v.cost.isSubtotal ? '+' : ''}` : undefined;
+  const costText = v.cost ? (v.cost.isSubtotal ? 'Subtotal' : 'Total') : undefined;
+  const costSub = v.cost ? `${fmtRM(v.cost.known)}${v.cost.isSubtotal ? ' +' : ''}` : undefined;
   const lepasText = v.lepasState === 'no' && d?.segments.find((s) => s.state === 'no')?.searched ? 'No path found' : undefined;
 
   const contactText = (p: { contact?: { against: string } }) => (p.contact ? `Jams against the ${p.contact.against}` : 'Jams here');
@@ -116,7 +118,7 @@ export function Workspace({ listing, route, room, opt }: { listing: Listing; rou
         <div className="tiles">
           <Tile word="Lepas" gloss="gets in" state={v.lepasState} text={lepasText} active={view === 'lepas'} onClick={() => setView('lepas')} />
           <Tile word="Muat" gloss="fits" state={v.muatState} active={view === 'muat'} onClick={() => setView('muat')} />
-          <Tile word="Berbaloi" gloss="worth it" state={costState} text={costText} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
+          <Tile word="Berbaloi" gloss="worth it" state={costState} text={costText} sub={costSub} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
         </div>
         <ListingCard l={listing} />
         {view === 'lepas' && (
