@@ -396,6 +396,33 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
       ))}
       {marks && marks.length > 0 && <Marks marks={marks} />}
       <OrbitControls ref={orbit as never} makeDefault enabled={!drag} target={[room.width / 2, 0, -room.depth / 2]} maxPolarAngle={Math.PI / 2.2} minDistance={200} maxDistance={1400} />
+      <FitCamera width={room.width} depth={room.depth} />
     </Canvas>
   );
+}
+
+/** Narrower than this (width over height), the default view no longer shows the whole room across. */
+const FIT_ASPECT = 1.15;
+
+/** The view each room opens with: from the door corner, looking down at the room's centre. On a narrow,
+ *  portrait view (a phone) the camera steps back along the same line of sight until the room fits across
+ *  as it does on a wide one. Set when the room changes or the view turns between narrow and wide (a phone
+ *  rotated), not on every resize, so a browser bar sliding away never undoes the user's own orbiting. */
+function FitCamera({ width, depth }: { width: number; depth: number }) {
+  const get = useThree((s) => s.get);
+  const narrow = useThree((s) => s.size.width < FIT_ASPECT * s.size.height);
+  useEffect(() => {
+    const { camera, size, controls } = get();
+    const aspect = size.width / Math.max(1, size.height);
+    const target = new THREE.Vector3(width / 2, 0, -depth / 2);
+    camera.position.set(width * 0.5 + 60, 520, 300).sub(target).multiplyScalar(Math.max(1, FIT_ASPECT / aspect)).add(target);
+    camera.lookAt(target);
+    // On a phone the switches and the Turn / Find best spot bar float over the bottom of the view, where
+    // the door is: draw the picture 8% of the view's height higher. In units of the whole view (1 × 1),
+    // so it stays right when the view is resized; taps and labels go through the same projection.
+    if (narrow) camera.setViewOffset(1, 1, 0, 0.08, 1, 1);
+    else camera.clearViewOffset();
+    (controls as { update?: () => void } | null)?.update?.();
+  }, [get, width, depth, narrow]);
+  return null;
 }
