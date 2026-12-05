@@ -33,6 +33,20 @@ export function placeOnFloor(room: Floor, it: Sized, x: number, y: number): [num
   return [onAxis(x, ex, room.width), onAxis(y, ey, room.depth)];
 }
 
+/** Against a wall where it would land against one; otherwise exactly where it was pulled to. */
+function followAxis(v: number, half: number, len: number): number {
+  const land = onAxis(v, half, len);
+  return land === half || land === len - half ? land : inside(v, half, len);
+}
+
+/** Where a piece is drawn while a finger or the mouse drags it: inside the walls and off the grid, so it
+ *  follows smoothly, and against a wall whenever it would land there. When it is let go it lands on
+ *  placeOnFloor's spot, at most half a grid step (2.5 cm) away. */
+export function followOnFloor(room: Floor, it: Sized, x: number, y: number): [number, number] {
+  const [ex, ey] = halfExtent(it);
+  return [followAxis(x, ex, room.width), followAxis(y, ey, room.depth)];
+}
+
 /** The piece turned 90°, moved only as far as needed to stay inside the walls. */
 export function turnOnFloor(room: Floor, it: Sized & { x: number; y: number }): { x: number; y: number; rot: Rot } {
   const rot = ((it.rot + 90) % 360) as Rot;

@@ -603,3 +603,21 @@ button.link { color: var(--accent-ink); }
 @media (max-width: 575.98px) { .topbar { height: auto; } }
 /* One column as wide as the screen: a window made narrower (or a phone turned upright) no longer keeps the old width and scrolls sideways. */
 .app { grid-template-columns: minmax(0, 1fr); }
+/* Listing pictures in the rail: the item's own 3D model on a clear background, like the product
+   cut-outs in Apple's store, so no tile or category tint sits behind it. */
+.chip .thumb.pic, .chip[class*='cat-'] .thumb.pic, .chip[class*='cat-']:hover .thumb.pic, .chip[class*='cat-'][aria-pressed='true'] .thumb.pic {
+  width: 48px; height: 48px; border-radius: 0; background: transparent; overflow: visible;
+}
+.chip .thumb.pic img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform 0.25s var(--ease); }
+.chip:hover .thumb.pic img { transform: scale(1.06); }
+/* Browse: two of the catalogue's items, a wardrobe behind a sofa. */
+.chip .thumb.pic.pair { position: relative; }
+.chip .thumb.pic.pair img { position: absolute; width: 70%; height: 70%; }
+.chip .thumb.pic.pair img:first-child { left: 0; top: 0; }
+.chip .thumb.pic.pair img:last-child { right: -2px; bottom: 2px; }
+
+/* The middle of a top bar stays centred (this rule used to come in with the landing page's styles). */
+.topbar .center { text-align: center; }
+
+/* The example-room note: its link reads as a link. */
+.placeholder-banner a { text-decoration: underline; }
