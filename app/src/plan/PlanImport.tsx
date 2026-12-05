@@ -17,6 +17,7 @@ import { parseLength, planToRoom, previewRoom, type LengthUnit, type PlanDoor, t
 import { normalisePlan, seedFromReading, type PlanReading } from './planRead';
 import { snapToDrawing, type Gray } from './planSnap';
 import { SAMPLE_PLAN } from './samplePlan';
+import { takePlan } from '../share/inbox';
 
 type Extra = PlanDoor & { id: string; kind: 'door' | 'window' };
 /** A piece of furniture on the plan: two opposite corners of its outline. */
@@ -159,6 +160,12 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
     }
   };
   const skipAi = () => { job.current++; setAi({ state: 'idle' }); };
+  // A plan shared from the phone (share/SharedIn.tsx) opens once we know whether the reader is up.
+  useEffect(() => {
+    if (health === 'checking') return;
+    const shared = takePlan();
+    if (shared) void open(shared.image);
+  }, [health]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onMove = (id: string, p: P) => {
     const [kind, rest] = [id[0], id.slice(1)];

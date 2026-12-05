@@ -50,7 +50,7 @@ function DemoStep({ step, n, total, listing, room, opt, onPrev, onNext }: { step
 
   const caption = useMemo((): { text: string; sub: string } => {
     switch (step) {
-      case 'title': return { text: 'Muat Tak? Will it fit?', sub: 'Measure your room with your phone, then see any listing in it at true size: will it fit, and what will it really cost delivered to your floor.' };
+      case 'title': return { text: 'Muat Tak? Will it fit?', sub: 'Measure your room with a tape or a floor plan, then see any listing in it at true size: will it fit, and what will it really cost delivered to your floor.' };
       case 'room': return {
         text: room.placeholder ? 'An example room (not measured)' : `Your room: ${Math.round(room.width)} × ${Math.round(room.depth)} cm`,
         sub: room.placeholder ? 'Typical numbers chosen by us. Create your own room to check a real fit.' : facts.join(' '),

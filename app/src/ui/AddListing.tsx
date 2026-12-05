@@ -6,6 +6,7 @@ import type { Listing, ListingBox, Platform, Sourced } from '../data/types';
 import { fileToDataUrl, readListing, useReaderHealth } from '../reader/api';
 import { normalise } from '../reader/normalise';
 import { useApp } from '../store';
+import type { Shared } from '../share/inbox';
 
 const TODAY = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const unknownN = (): Sourced<number> => ({ value: null, status: 'unknown', source: 'Not stated' });
@@ -39,18 +40,20 @@ function Num({ label, s, onChange, unit = 'cm' }: { label: string; s: Sourced<nu
   );
 }
 
-export function AddListing({ onClose }: { onClose: () => void }) {
+/** `shared`: screenshots sent from the phone's share sheet, read at once. `onPlan`: it was a floor plan after all. */
+export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; shared?: Shared; onPlan?: () => void }) {
   const health = useReaderHealth();
   const addListing = useApp((s) => s.addListing);
-  const [images, setImages] = useState<string[]>([]);
-  const [text, setText] = useState('');
-  const [url, setUrl] = useState('');
+  const [images, setImages] = useState<string[]>(() => shared?.images.slice(0, 4) ?? []);
+  const [text, setText] = useState(() => shared?.text ?? '');
+  const [url, setUrl] = useState(() => shared?.url ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [d, setD] = useState<Listing>(blank);
   const [problems, setProblems] = useState<string[]>([]);
   const file = useRef<HTMLInputElement>(null);
   const live = health !== 'checking' && health !== null;
+  const autoRead = useRef(false);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -78,6 +81,13 @@ export function AddListing({ onClose }: { onClose: () => void }) {
     }
   };
 
+  // Shared from the phone: the person already chose to send it here, so read it without another tap.
+  useEffect(() => {
+    if (!shared || !live || autoRead.current || !(images.length || text.trim())) return;
+    autoRead.current = true;
+    read();
+  }, [live]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const set = (patch: Partial<Listing>) => setD((x) => ({ ...x, ...patch }));
   const setBox = (i: number, patch: Partial<ListingBox>) => setD((x) => ({ ...x, boxes: x.boxes.map((b, j) => (j === i ? { ...b, ...patch } : b)) }));
   const title = d.titleEn.trim() || d.titleOriginal.trim();
@@ -102,9 +112,19 @@ export function AddListing({ onClose }: { onClose: () => void }) {
           <button className="btn" onClick={onClose}>Close</button>
         </div>
 
+        {shared && (
+          <p className="small share-note">
+            {shared.images.length ? `Shared from your ${shared.via === 'iphone' ? 'iPhone' : 'phone'}.` : 'Shared from your phone, with no screenshot: add one below.'}
+            {shared.skipped > 0 && ` ${shared.skipped} of the images couldn't be opened here.`}
+            {onPlan && shared.images.length > 0 && <> <button className="link" onClick={onPlan}>It's a floor plan? Start your room from it</button></>}
+          </p>
+        )}
         <section className="sheet-sec">
           <h3>1. Read it from the listing</h3>
           {health === null && <p className="small muted">Reading screenshots isn't available right now. Type the details below.</p>}
+          {health === null && images.length > 0 && (
+            <div className="thumbs">{images.map((src, i) => <div key={i} className="thumbimg"><img src={src} alt={`Shared screenshot ${i + 1}`} /></div>)}</div>
+          )}
           {live && (
             <>
               <div className={`drop ${busy ? 'busy' : ''}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}
@@ -126,8 +146,9 @@ export function AddListing({ onClose }: { onClose: () => void }) {
               <div className="row" style={{ gap: 10, marginTop: 8 }}>
                 <button className="btn primary" disabled={busy || (!images.length && !text.trim())} onClick={read}>{busy ? 'Reading…' : 'Read listing'}</button>
               </div>
-              <p className="small muted" style={{ margin: '6px 0 0' }}>Screenshots and text are sent online to be read. Crop out your address and phone number first.</p>
+              <p className="small muted" style={{ margin: '6px 0 0' }}>Screenshots and text are sent online to be read.{shared ? ' A shared screenshot is read as soon as it opens, so share only the listing, not your address or phone number.' : ' Crop out your address and phone number first.'}{shared?.via === 'iphone' && ' Shared from iPhone, the screenshots also passed through our server on the way here; they are deleted when you close this, or after 15 minutes.'}</p>
               {err && <p className="small" style={{ color: 'var(--no)' }}>{err}</p>}
+              {!shared && <p className="small muted" style={{ margin: '6px 0 0' }}>On your phone, you can send a screenshot here straight from the Share button. <a href="#/app">Get the app</a></p>}
             </>
           )}
         </section>
