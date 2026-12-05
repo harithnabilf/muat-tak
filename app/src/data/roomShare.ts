@@ -1,7 +1,8 @@
 // Moving a room between devices (a share link) and describing it in plain sentences.
 import type { MeasuredHow, Room } from './types';
 
-const HOW: [MeasuredHow, string][] = [['camera', 'with the phone camera'], ['measure-app', "with Apple's Measure app"], ['photo', 'from a photo with an A4 sheet']];
+const HOW: [MeasuredHow, string][] = [['camera', 'with the phone camera'], ['measure-app', "with Apple's Measure app"], ['photo', 'from a photo with an A4 sheet'], ['plan', 'from a floor plan']];
+export const MEASURED_HOW: readonly MeasuredHow[] = ['camera', 'measure-app', 'photo', 'plan', 'typed'];
 
 /** "2 lengths with the phone camera, 1 from a photo with an A4 sheet", or '' when everything was typed. */
 export function measuredSummary(measured: Room['measured']): string {
@@ -21,16 +22,75 @@ export function encodeRoom(r: Room): string {
 export function decodeRoom(code: string): Room | null {
   try {
     const bin = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
-    const r = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))) as Room;
-    const ok = r && typeof r.width === 'number' && typeof r.depth === 'number' && r.width > 0 && r.depth > 0 && Array.isArray(r.doors) && Array.isArray(r.windows) && Array.isArray(r.fixed);
-    if (!ok) return null;
-    // Keep only known measuring methods, so a hand-edited link can't break the labels.
-    const known = new Set<string>(['camera', 'measure-app', 'photo', 'typed']);
-    const measured = Object.fromEntries(Object.entries(r.measured ?? {}).filter(([, v]) => known.has(v as string)));
-    return { ...r, measured, placeholder: false };
+    return validRoom(JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))));
   } catch {
     return null;
   }
+}
+
+// ---------- checking a room from outside (a share link, or storage) ----------
+// Every number must be finite and inside the ranges the room editor accepts, so a broken or
+// hand-edited link can't crash the checks (or be saved and crash every later visit).
+type U = Record<string, unknown>;
+const isObj = (v: unknown): v is U => typeof v === 'object' && v !== null && !Array.isArray(v);
+const num = (v: unknown, lo: number, hi: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+const numOrNull = (v: unknown, lo: number, hi: number) => v === null || num(v, lo, hi);
+const str = (v: unknown, max = 200): v is string => typeof v === 'string' && v.length <= max;
+const wall = (v: unknown) => v === 0 || v === 1 || v === 2 || v === 3;
+const list = (v: unknown, max = 40): v is unknown[] => Array.isArray(v) && v.length <= max;
+
+/** The room if every part of it is sound, else null. */
+export function validRoom(raw: unknown): Room | null {
+  if (!isObj(raw)) return null;
+  const r = raw;
+  if (!num(r.width, 100, 1500) || !num(r.depth, 100, 1500)) return null;
+  if (!numOrNull(r.ceiling ?? null, 180, 600) || !(r.floor === null || r.floor === undefined || (Number.isInteger(r.floor) && num(r.floor, 0, 99)))) return null;
+  if (!(r.hasLift === null || r.hasLift === undefined || typeof r.hasLift === 'boolean')) return null;
+  if (!list(r.doors) || !list(r.windows) || !list(r.fixed)) return null;
+  for (const d of r.doors) {
+    if (!isObj(d) || !str(d.id) || !str(d.label) || !wall(d.wall) || !num(d.offset, 0, 1500) || !num(d.width, 40, 300)) return null;
+    if ((d.hinge !== 'start' && d.hinge !== 'end') || typeof d.swingsIn !== 'boolean') return null;
+  }
+  for (const w of r.windows) {
+    if (!isObj(w) || !str(w.id) || !wall(w.wall) || !num(w.offset, 0, 1500) || !num(w.width, 20, 800)) return null;
+    if (!numOrNull(w.sill ?? null, 0, 300) || !numOrNull(w.bearing ?? null, -360, 360)) return null;
+  }
+  for (const f of r.fixed) {
+    if (!isObj(f) || !str(f.id) || !str(f.label) || !num(f.x, -200, 1700) || !num(f.y, -200, 1700)) return null;
+    if (!num(f.l, 10, 400) || !num(f.w, 10, 400) || !num(f.h, 5, 400) || ![0, 90, 180, 270].includes(f.rot as number)) return null;
+    if (!num(f.accessDepth, 0, 300) || !['bed', 'wardrobe', 'desk', 'other'].includes(f.kind as string)) return null;
+    if (f.colour !== undefined && !str(f.colour, 40)) return null;
+    if (f.frontDoors !== undefined && !(isObj(f.frontDoors) && num(f.frontDoors.width, 1, 400) && Number.isInteger(f.frontDoors.count) && num(f.frontDoors.count, 1, 6))) return null;
+  }
+  // Keep only known measuring methods, so a hand-edited link can't break the labels.
+  const measured = Object.fromEntries(Object.entries(isObj(r.measured) ? r.measured : {}).filter(([k, v]) => str(k) && (MEASURED_HOW as readonly unknown[]).includes(v))) as Record<string, MeasuredHow>;
+  return {
+    ...(r as unknown as Room),
+    id: str(r.id) ? r.id : 'my-room', name: str(r.name) ? r.name : 'Your room', source: str(r.source, 400) ? r.source : '',
+    ceiling: (r.ceiling ?? null) as number | null, floor: (r.floor ?? null) as number | null, hasLift: (r.hasLift ?? null) as boolean | null,
+    measured, placeholder: false, schema: r.schema === 2 ? 2 : undefined,
+  };
+}
+
+/** Keys of the lengths in a room that start at one of our example sizes until the user measures them. */
+export function exampleKeys(r: Pick<Room, 'doors' | 'windows' | 'fixed'>): string[] {
+  return [
+    ...r.doors.flatMap((d) => [`door:${d.id}:offset`, `door:${d.id}:width`]),
+    ...r.windows.flatMap((w) => [`win:${w.id}:offset`, `win:${w.id}:width`]),
+    ...r.fixed.flatMap((f) => [`fixed:${f.id}:l`, `fixed:${f.id}:w`, `fixed:${f.id}:h`]),
+  ];
+}
+
+/** How many of those are still our example sizes (never entered or measured). */
+export function exampleCount(r: Room): number {
+  if (r.schema !== 2) return 0; // older rooms: every length was typed by the user
+  return exampleKeys(r).filter((k) => !r.measured?.[k]).length;
+}
+
+function lengthsLine(r: Room, how: string): string {
+  const ex = exampleCount(r);
+  const exText = ex ? ` ${ex} size${ex > 1 ? 's are' : ' is'} still our example, not measured.` : '';
+  return `${how ? `Measured: ${how}; the rest typed in.` : 'Lengths typed in by you.'}${exText}`;
 }
 
 /** Plain sentences about a room, for the demo and the summary. */
@@ -42,7 +102,7 @@ export function roomFacts(r: Room): string[] {
     `${r.doors.length} door${r.doors.length === 1 ? '' : 's'}, ${r.windows.length} window${r.windows.length === 1 ? '' : 's'}.`,
     fixed.length ? `Already in it: ${fixed.join(', ')}.` : 'Nothing else in it yet.',
     r.floor === null || r.hasLift === null ? 'Floor and lift not entered.' : `${r.floor === 0 ? 'Ground floor' : `Floor ${r.floor}`}, ${r.hasLift ? 'with a lift' : 'no lift'}.`,
-    ...(r.placeholder ? [] : [how ? `Measured: ${how}; the rest typed in.` : 'All lengths typed in by you.']),
+    ...(r.placeholder ? [] : [lengthsLine(r, how)]),
   ];
 }
 
