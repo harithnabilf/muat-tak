@@ -4,7 +4,6 @@ import { LISTINGS } from '../data/listings';
 import type { Listing } from '../data/types';
 import type { MuatResult } from '../muat/roomChecks';
 import { WALKWAY_DEFAULTS } from '../muat/roomChecks';
-import type { BoxResult, Meas, Route, Segment, SegmentResult } from '../solver/types';
 import { useApp } from '../store';
 import { Src, StateBadge, fmtCm, fmtRM } from './bits';
 
@@ -54,51 +53,6 @@ export function ListingCard({ l }: { l: Listing }) {
       ))}
       <div className="small muted" style={{ marginTop: 8 }}>{l.provenance}{l.placeholder ? ' · PLACEHOLDER' : ''}</div>
     </div>
-  );
-}
-
-const FIELD_LABELS: Record<string, string> = {
-  width: 'width', height: 'height', ceiling: 'ceiling', widthIn: 'width in', widthOut: 'width out', riser: 'riser', tread: 'tread',
-  headroom: 'headroom', depth: 'depth', totalWidth: 'total width', gap: 'gap', railHeight: 'rail', doorWidth: 'door w', doorHeight: 'door h',
-  carWidth: 'car w', carDepth: 'car d', carHeight: 'car h',
-};
-
-function MeasField({ seg, field, m }: { seg: Segment; field: string; m: Meas }) {
-  const edit = useApp((s) => s.editRoute);
-  const [v, setV] = useState<string>(m.value === null ? '' : String(m.value));
-  const commit = () => {
-    const n = parseFloat(v);
-    if (v.trim() === '') edit(seg.id, field, null);
-    else if (Number.isFinite(n) && n > 0 && n < 2000) edit(seg.id, field, n);
-  };
-  return (
-    <label className="meas" title={m.status === 'placeholder' ? 'Placeholder, not measured' : m.note ?? m.status}>
-      {FIELD_LABELS[field] ?? field}
-      <input inputMode="decimal" value={v} onChange={(e) => setV(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && commit()} aria-label={`${seg.label} ${FIELD_LABELS[field] ?? field} in cm`} />
-      <span className={`src ${m.status}`} style={{ padding: '0 3px' }}>{m.status === 'placeholder' ? 'P' : m.status === 'measured' ? 'M' : m.status === 'unknown' ? '?' : 'E'}</span>
-    </label>
-  );
-}
-
-export function RouteList({ route, result, activeId, editable }: { route: Route; result: BoxResult | null; activeId?: string; editable: boolean }) {
-  return (
-    <ul className="seglist">
-      {route.segments.map((seg) => {
-        const r: SegmentResult | undefined = result?.segments.find((s) => s.segmentId === seg.id);
-        const fields = Object.entries(seg).filter(([, v]) => v && typeof v === 'object' && 'status' in (v as object)) as [string, Meas][];
-        return (
-          <li key={seg.id} className={`seg${activeId === seg.id ? ' active' : ''}`}>
-            <div className="row between">
-              <span className="name">{seg.label}{seg.kind === 'landing' && seg.repeat ? ` ×${seg.repeat}` : ''}</span>
-              {r ? <StateBadge state={r.state} text={r.state === 'no' && r.searched ? 'No path found' : undefined} /> : <span className="small muted">…</span>}
-            </div>
-            {r && <div className="head">{r.headline}</div>}
-            {r && activeId === seg.id && <div className="detail">{r.detail}</div>}
-            {editable && <div>{fields.map(([k, m]) => <MeasField key={`${k}-${m.value}`} seg={seg} field={k} m={m} />)}</div>}
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 

@@ -65,7 +65,7 @@ export interface RoomWindow {
   wall: 0 | 1 | 2 | 3;
   offset: number;
   width: number;
-  sill: number;
+  sill: number | null; // height of the sill above the floor; null = not measured
   bearing: number | null; // compass direction the window faces, degrees
 }
 
@@ -94,7 +94,13 @@ export interface Room {
   /** Rectangular room, x along wall 0, y along wall 1. */
   width: number;
   depth: number;
-  ceiling: number;
+  /** Ceiling height; null = not measured. */
+  ceiling: number | null;
+  /** Floor the room is on (0 = ground) and whether a lift reaches it; null = not entered. */
+  floor: number | null;
+  hasLift: boolean | null;
+  /** How each value was measured, by field key (e.g. "width", "door:door:offset"). Missing = typed. */
+  measured?: Record<string, 'camera' | 'typed'>;
   doors: RoomDoor[];
   windows: RoomWindow[];
   fixed: FixedItem[];

@@ -1,5 +1,5 @@
 import type { SourceStatus } from '../data/types';
-import type { MStatus, VerdictState } from '../solver/types';
+import type { VerdictState } from '../verdict';
 
 const ICONS: Record<VerdictState, React.ReactNode> = {
   yes: <path d="M4 10.5l3.5 3.5L16 5.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />,
@@ -31,7 +31,7 @@ export function StateBadge({ state, text, big }: { state: VerdictState; text?: s
   );
 }
 
-const SRC_WORDS: Record<SourceStatus | MStatus, string> = {
+const SRC_WORDS: Record<SourceStatus, string> = {
   stated: 'from listing',
   official: 'official, read 5 Dec 2026',
   estimated: 'estimate',
@@ -40,7 +40,7 @@ const SRC_WORDS: Record<SourceStatus | MStatus, string> = {
   measured: 'measured',
 };
 
-export function Src({ status, title, text, source }: { status: SourceStatus | MStatus; title?: string; text?: string; source?: string }) {
+export function Src({ status, title, text, source }: { status: SourceStatus; title?: string; text?: string; source?: string }) {
   const ai = status === 'stated' && source?.startsWith('Read by');
   return <span className={`src ${status}${ai ? ' ai' : ''}`} title={title ?? source}>{text ?? (ai ? 'read by AI, check' : SRC_WORDS[status])}</span>;
 }
@@ -54,6 +54,7 @@ export function KindIcon({ kind, size = 28 }: { kind: string; size?: number }) {
   if (kind === 'sofa') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M6 14v-3a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v3M4 15a2 2 0 0 1 4 0v3h16v-3a2 2 0 0 1 4 0v8H4zM7 23v2M25 23v2" /></svg>;
   if (kind === 'wardrobe') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M8 4h16v22H8zM16 4v22M14 14v3M18 14v3M9 26v2M23 26v2" /></svg>;
   if (kind === 'bookcase') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M9 3h14v26H9zM9 10h14M9 16h14M9 22h14" /></svg>;
+  if (kind === 'bed') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M4 22V9M4 17h24v5M28 22v-5M8 17v-3h7v3" /></svg>;
   if (kind === 'desk') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M3 11h26M5 11v14M27 11v14M19 11v8h8" /></svg>;
   return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M6 8h20v16H6z" /></svg>;
 }

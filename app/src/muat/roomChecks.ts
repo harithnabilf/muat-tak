@@ -2,10 +2,16 @@
 // Deterministic geometry, no AI. Lengths in cm. Furniture turns in 90 degree steps, so every
 // footprint is an axis-aligned rectangle.
 import type { FixedItem, Room, RoomDoor } from '../data/types';
-import type { VerdictState } from '../solver/types';
+import type { VerdictState } from '../verdict';
 
 export interface Rect { x0: number; y0: number; x1: number; y1: number }
-export interface Placed { id: string; label: string; x: number; y: number; l: number; w: number; h: number; rot: 0 | 90 | 180 | 270; accessDepth: number }
+export interface Placed {
+  id: string; label: string; x: number; y: number; l: number; w: number; h: number; rot: 0 | 90 | 180 | 270; accessDepth: number;
+  /** Built lying on the floor and then stood up (flat-pack wardrobes and bookcases): needs ceiling for its diagonal. */
+  tiltUp?: boolean;
+  /** The height is not stated by the seller (h is then only a drawing height). */
+  heightUnknown?: boolean;
+}
 
 export const WALKWAY_DEFAULTS = { green: 60, amber: 45 }; // our defaults, adjustable; not a standard
 export const CELL = 5;
@@ -221,12 +227,12 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
 
   // Walkways from the room door to each thing you need to reach.
   const g = clearanceGrid(room, items.map((i) => i.rect));
-  const doorZones = roomDoorSwings(room).length ? room.doors.map((d) => {
+  const doorZones = room.doors.map((d) => {
     const [sx, sy] = wallStart(room, d.wall), [tx, ty] = WALL_T[d.wall], [nx, ny] = WALL_N[d.wall];
     // Start from the area just inside the door (its swing zone): the doorway itself is not a walkway.
     const a = [sx + tx * d.offset, sy + ty * d.offset], b = [a[0] + tx * d.width + nx * d.width * 0.6, a[1] + ty * d.width + ny * d.width * 0.6];
     return { x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]) };
-  }) : [];
+  });
   const starts = doorZones.flatMap((z) => cellsIn(g, z, room));
   const isStart = new Uint8Array(g.nx * g.ny);
   for (const c of starts) isStart[c] = 1;
@@ -264,14 +270,27 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
     if (s.intrusion < tolerance) { bump('close'); reasons.push(`${s.swing.label} only just clears (${Math.round(s.intrusion)} cm into its swing)`); }
     else { bump('no'); reasons.push(`${s.swing.label} opens only ${s.maxAngle}°: the ${s.blockedBy?.toLowerCase()} is ${Math.round(s.intrusion)} cm into its swing`); }
   }
+  if (!room.doors.length) { bump('unknown'); reasons.push('The room has no door yet, so walkways cannot be checked. Add the door in Your room.'); }
+  // Height: against the ceiling, and the diagonal needed to stand a flat-pack item up after building it on the floor.
+  if (placed && !placed.heightUnknown) {
+    const need = placed.tiltUp ? Math.hypot(placed.h, Math.min(placed.l, placed.w)) : placed.h;
+    const what = placed.tiltUp ? `Standing it up after building it on the floor needs ${Math.round(need)} cm (its height and depth on the diagonal)` : `It is ${Math.round(need)} cm tall`;
+    if (room.ceiling === null) {
+      if (need > 200) { bump('unknown'); reasons.push(`${what}, and the ceiling is not measured yet`); }
+    } else if (need > room.ceiling) { bump('no'); reasons.push(`${what}; the ceiling is ${Math.round(room.ceiling)} cm`); }
+    else if (room.ceiling - need < tolerance) { bump('close'); reasons.push(`${what}; the ceiling is ${Math.round(room.ceiling)} cm, less than ${tolerance} cm to spare`); }
+  }
   for (const w of walkways) {
+    if (!room.doors.length) break;
     if (w.state === 'blocked') { bump('no'); reasons.push(`No way through to ${w.target}`); }
     else if (w.state === 'red') { bump('no'); reasons.push(`Only ${w.width} cm of walkway to ${w.target}`); }
     else if (w.state === 'amber') { bump('close'); reasons.push(`Tight: ${w.width} cm of walkway to ${w.target}`); }
   }
   const headline = state === 'yes' ? 'Fits, with room to walk'
     : state === 'close' ? 'Fits, but tight'
+    : state === 'unknown' ? "Can't tell yet: a measurement is missing"
     : overlaps.length ? `Doesn't fit here: it overlaps ${overlaps.join(' and ')}`
+    : reasons.some((r) => r.includes('ceiling')) ? "Doesn't fit under the ceiling"
     : 'Fits, but blocks the way';
   return { state, headline, reasons, overlaps, swings, walkways, narrowest };
 }

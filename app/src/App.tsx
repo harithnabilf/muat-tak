@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { Listing } from './data/types';
-import { useLepas } from './solver/client';
-import { worstState } from './solver/types';
-import { allListings, useApp, useOptions, useRoom, useRoute, type View } from './store';
-import { KindIcon, StateBadge } from './ui/bits';
+import { allListings, useApp, useOptions, useRoom, type View } from './store';
+import { KindIcon, fmtRM } from './ui/bits';
 import { AddListing } from './ui/AddListing';
 import { Workspace } from './ui/Workspace';
 import { Demo } from './ui/Demo';
 import { ModelsPage } from './ui/Models';
+import { RoomEditor, SharedRoom, Welcome } from './ui/RoomEditor';
+import { AccountButton, SignIn } from './ui/SignIn';
 
 function useHash(): string {
   const [h, setH] = useState(window.location.hash);
@@ -20,23 +20,22 @@ function useHash(): string {
 }
 
 function Chip({ l, active, onClick }: { l: Listing; active: boolean; onClick: () => void }) {
-  const route = useRoute(), opt = useOptions();
-  const { results } = useLepas(l, route, opt);
-  const st = results ? worstState(results.map((r) => r.state)) : null;
+  const a = l.assembled;
+  const size = [a.l.value, a.w.value, a.h.value].map((x) => (x === null ? '?' : Math.round(x))).join(' × ');
+  const price = l.price.value === null ? 'price unknown' : l.currency === 'CNY' ? `¥${l.price.value}` : fmtRM(l.price.value);
   return (
     <button className="chip" aria-pressed={active} onClick={onClick}>
       <div className="thumb"><KindIcon kind={l.kind} /></div>
       <div>
         <div className="t1">{l.titleEn}</div>
-        <div className="t2">{l.platform === 'ikea' ? 'IKEA' : l.platform[0].toUpperCase() + l.platform.slice(1)} · {l.boxes.reduce((s, b) => s + b.count, 0)} box{l.boxes.reduce((s, b) => s + b.count, 0) > 1 ? 'es' : ''}</div>
-        <div className="dots">{st ? <StateBadge state={st} text={`Lepas: ${st === 'no' ? 'no path' : st === 'handling' ? 'with handling' : st === 'close' ? 'too close' : st}`} /> : <span className="t2">checking…</span>}</div>
+        <div className="t2">{l.platform === 'ikea' ? 'IKEA' : l.platform[0].toUpperCase() + l.platform.slice(1)} · {price}</div>
+        <div className="t2">{size} cm</div>
       </div>
     </button>
   );
 }
 
 const VIEWS: { v: View; word: string; gloss: string }[] = [
-  { v: 'lepas', word: 'Lepas', gloss: 'gets in' },
   { v: 'muat', word: 'Muat', gloss: 'fits' },
   { v: 'berbaloi', word: 'Berbaloi', gloss: 'worth it' },
 ];
@@ -44,18 +43,23 @@ const VIEWS: { v: View; word: string; gloss: string }[] = [
 export default function App() {
   const hash = useHash();
   const { listingId, setListing, view, setView, extraListings } = useApp();
+  const hasRoom = useApp((s) => s.room !== null);
   const listings = allListings(extraListings);
   const listing = listings.find((l) => l.id === listingId) ?? listings[0];
-  const route = useRoute(), room = useRoom(), opt = useOptions();
+  const room = useRoom(), opt = useOptions();
   const [adding, setAdding] = useState(false);
 
   useEffect(() => {
-    const m = hash.match(/^#\/(lepas|muat|berbaloi)(?:\/([\w-]+))?/);
+    const m = hash.match(/^#\/(muat|berbaloi)(?:\/([\w-]+))?/);
     if (m) { setView(m[1] as View); if (m[2] && listings.some((l) => l.id === m[2])) setListing(m[2]); }
   }, [hash]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (hash.startsWith('#/signin')) return <SignIn />;
   if (hash.startsWith('#/models')) return <ModelsPage listings={listings} />;
-  if (hash.startsWith('#/demo')) return <Demo listings={listings} route={route} room={room} opt={opt} />;
+  if (hash.startsWith('#/demo')) return <Demo listing={listing} room={room} opt={opt} />;
+  if (hash.startsWith('#/room/')) return <SharedRoom code={hash.slice('#/room/'.length)} />;
+  if (hash.startsWith('#/room')) return <RoomEditor />;
+  if (!hasRoom && !hash.startsWith('#/example') && !hash.match(/^#\/(muat|berbaloi)/)) return <><Welcome /><div className="signin-corner"><AccountButton /></div></>;
 
   return (
     <div className="app">
@@ -67,8 +71,10 @@ export default function App() {
           ))}
         </nav>
         <div className="right">
+          <a className="btn" href="#/room">{hasRoom ? 'Your room' : 'Create your room'}</a>
           <a className="btn" href="#/models">Hi3D models</a>
           <a className="btn primary" href="#/demo">Demo</a>
+          <AccountButton />
         </div>
       </header>
       <div className="rail" role="list">
@@ -79,7 +85,7 @@ export default function App() {
         </button>
       </div>
       {adding && <AddListing onClose={() => setAdding(false)} />}
-      <Workspace listing={listing} route={route} room={room} opt={opt} />
+      <Workspace listing={listing} room={room} opt={opt} />
     </div>
   );
 }

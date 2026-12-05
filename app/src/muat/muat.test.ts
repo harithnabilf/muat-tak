@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { computeCost } from '../berbaloi/cost';
-import { PLACEHOLDER_ROOM, PLACEHOLDER_ROUTE } from '../data/fixtures';
+import { EXAMPLE_ROOM as PLACEHOLDER_ROOM } from '../data/fixtures';
+import { decodeRoom, encodeRoom } from '../data/roomShare';
+import { horizontalCm } from '../ar/measure';
+import { worstState } from '../verdict';
 import { listingById } from '../data/listings';
 import type { Room } from '../data/types';
 import { evaluateRoom, findBestSpot, footprint, type Placed } from './roomChecks';
@@ -41,19 +44,61 @@ describe('Muat room checks', () => {
 describe('Berbaloi landed cost', () => {
   const klippan = listingById('ikea-klippan')!;
   it('an unknown delivery zone makes it a subtotal, never a total', () => {
-    const c = computeCost(klippan, PLACEHOLDER_ROUTE, { includeAssembly: false, ikeaZone: null, lepas: 'yes' });
+    const c = computeCost(klippan, { floor: 4, hasLift: false }, { includeAssembly: false, ikeaZone: null });
     expect(c.isSubtotal).toBe(true);
     expect(c.known).toBe(1995 + 98); // price + official no-lift fee for floor 4
     expect(c.unknownLabels).toEqual(['Truck delivery']);
   });
   it('with the zone known it adds delivery, 6% SST and the RM98 no-lift fee', () => {
-    const c = computeCost(klippan, PLACEHOLDER_ROUTE, { includeAssembly: false, ikeaZone: 'A', lepas: 'yes' });
+    const c = computeCost(klippan, { floor: 4, hasLift: false }, { includeAssembly: false, ikeaZone: 'A' });
     expect(c.isSubtotal).toBe(false);
     expect(c.known).toBeCloseTo(1995 + 69 + 4.14 + 98, 2);
   });
   it('IKEA will not stair-carry above the 5th storey', () => {
-    const c = computeCost(klippan, { ...PLACEHOLDER_ROUTE, floor: 7 }, { includeAssembly: false, ikeaZone: 'A', lepas: 'yes' });
+    const c = computeCost(klippan, { floor: 7, hasLift: false }, { includeAssembly: false, ikeaZone: 'A' });
     expect(c.isSubtotal).toBe(true);
     expect(c.warnings.join(' ')).toMatch(/5th storey/);
+  });
+});
+
+describe("the user's own room", () => {
+  const room: Room = { ...PLACEHOLDER_ROOM, placeholder: false, floor: 2, hasLift: false };
+  it('nothing to judge is unknown, never a pass', () => {
+    expect(worstState([])).toBe('unknown');
+  });
+  it('a door that opens out still lets you walk in', () => {
+    const r = evaluateRoom({ ...room, fixed: [], doors: room.doors.map((d) => ({ ...d, swingsIn: false })) }, null);
+    expect(r.walkways.every((w) => w.width !== null)).toBe(true);
+    expect(r.state).toBe('yes');
+  });
+  it('a room without a door cannot be judged', () => {
+    expect(evaluateRoom({ ...room, doors: [] }, null).state).toBe('unknown');
+  });
+  it('checks the ceiling, and the diagonal needed to stand a flat-pack wardrobe up', () => {
+    const wardrobe: Placed = { id: 'new', label: 'Wardrobe', x: 150, y: 312.5, l: 60, w: 42, h: 230, rot: 180, accessDepth: 55 };
+    expect(evaluateRoom({ ...room, fixed: [], ceiling: 220 }, wardrobe).state).toBe('no');
+    const tilt: Placed = { ...wardrobe, h: 178, tiltUp: true }; // needs hypot(178, 42) = 183 cm
+    const low = evaluateRoom({ ...room, fixed: [], ceiling: 181 }, tilt);
+    expect(low.state).toBe('no');
+    expect(low.reasons.join(' ')).toMatch(/183 cm/);
+    expect(evaluateRoom({ ...room, fixed: [], ceiling: 240 }, tilt).state).toBe('yes');
+    expect(evaluateRoom({ ...room, fixed: [], ceiling: null }, { ...wardrobe, h: 230 }).state).toBe('unknown');
+  });
+  it('the upstairs cost is unknown until the floor and lift are entered', () => {
+    const lz = { ...listingById('ikea-klippan')!, platform: 'lazada' as const };
+    expect(computeCost(lz, { floor: null, hasLift: null }, { includeAssembly: false, ikeaZone: null }).unknownLabels).toContain('Carrying it to your floor');
+    const ground = computeCost(lz, { floor: 0, hasLift: false }, { includeAssembly: false, ikeaZone: null });
+    expect(ground.lines.find((l) => l.id === 'up')?.value).toBe(0);
+    expect(computeCost(listingById('ikea-klippan')!, { floor: 5, hasLift: true }, { includeAssembly: false, ikeaZone: 'A' }).lines.find((l) => l.id === 'up')?.value).toBe(0);
+  });
+  it('a room survives the share link', () => {
+    const back = decodeRoom(encodeRoom({ ...room, name: 'Bilik saya' }));
+    expect(back?.width).toBe(room.width);
+    expect(back?.name).toBe('Bilik saya');
+    expect(decodeRoom('not-a-room')).toBeNull();
+  });
+  it('the camera reading is the distance along the floor', () => {
+    expect(horizontalCm({ x: 0, z: 0 }, { x: 3, z: 4 })).toBe(500);
+    expect(horizontalCm({ x: 0.1, z: 0 }, { x: 0.1, z: 3.124 })).toBe(312.4);
   });
 });

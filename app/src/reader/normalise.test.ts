@@ -47,7 +47,7 @@ describe('listing reader normaliser', () => {
     expect(problems.join(' ')).toMatch(/no unit/);
   });
 
-  it('keeps an unknown box when no package size is given, so Lepas asks for it', () => {
+  it('keeps an unknown box when no package size is given, so the seller is asked', () => {
     const { listing } = normalise({ titleEn: 'Wardrobe', kind: 'wardrobe', boxes: [] }, meta);
     expect(listing.boxes).toHaveLength(1);
     expect(listing.boxes[0].l.status).toBe('unknown');

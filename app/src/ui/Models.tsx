@@ -42,7 +42,7 @@ export function ModelsPage({ listings }: { listings: Listing[] }) {
       <main style={{ maxWidth: 1180, margin: '0 auto', padding: '40px 24px 80px' }}>
         <h1 style={{ fontSize: 48, letterSpacing: '-0.035em', margin: 0, lineHeight: 1.05 }}>Real listings, turned into true-scale 3D.</h1>
         <p style={{ fontSize: 21, color: 'var(--ink-2)', maxWidth: 760, lineHeight: 1.4 }}>
-          Each furniture model was generated with Hi3D from the listing's own product photo, then scaled by our code to the size the listing states. The black box around each model is the true size; the model is only the picture inside it. Fit and stairs checks always use the box, never the mesh.
+          Each furniture model was generated with Hi3D from the listing's own product photo, then scaled by our code to the size the listing states. The black box around each model is the true size; the model is only the picture inside it. The room checks always use the box, never the mesh.
         </p>
         <div className="panel" style={{ maxWidth: 760 }}>
           <h2>Workflow</h2>
