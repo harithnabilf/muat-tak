@@ -1,17 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_ROOM } from './fixtures';
-import { decodeRoom, encodeRoom, exampleCount, measuredSummary, roomFacts, validRoom } from './roomShare';
+import { currentMarks, decodeRoom, encodeRoom, exampleCount, exampleKeys, measuredSummary, roomFacts, validRoom } from './roomShare';
 import type { Room } from './types';
 
 const room: Room = { ...EXAMPLE_ROOM, placeholder: false };
 const code = (x: unknown) => btoa(JSON.stringify(x)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 describe('Room share links', () => {
-  it('keeps every measuring method, the floor plan included, through a link', () => {
-    const measured = { width: 'plan', depth: 'photo', ceiling: 'measure-app', [`door:${room.doors[0].id}:width`]: 'camera' } as const;
+  it('keeps how each length was measured (floor plan or typed) through a link', () => {
+    const measured = { width: 'plan', depth: 'plan', ceiling: 'typed', [`door:${room.doors[0].id}:width`]: 'typed' } as const;
     const back = decodeRoom(encodeRoom({ ...room, measured }));
     expect(back?.measured).toEqual(measured);
-    expect(measuredSummary(back!.measured)).toBe("1 length with the phone camera, 1 with Apple's Measure app, 1 from a photo with an A4 sheet, 1 from a floor plan");
+    expect(measuredSummary(back!.measured)).toBe('2 lengths from a floor plan');
+  });
+
+  it('reads lengths saved with the removed camera, Measure app and photo methods as typed', () => {
+    const door = `door:${room.doors[0].id}:width`;
+    const back = decodeRoom(code({ ...room, schema: 2, measured: { width: 'camera', depth: 'photo', ceiling: 'measure-app', [door]: 'camera', 'win:x:width': 'plan' } }));
+    expect(back?.measured).toEqual({ width: 'typed', depth: 'typed', ceiling: 'typed', [door]: 'typed', 'win:x:width': 'plan' });
+    expect(measuredSummary(back!.measured)).toBe('1 length from a floor plan');
+    // A door measured with the camera is still the user's own size, not our example.
+    expect(exampleKeys(back!).filter((k) => !back!.measured?.[k])).not.toContain(door);
+    expect(currentMarks(null)).toEqual({});
   });
 
   it('drops an unknown measuring method instead of breaking the labels', () => {

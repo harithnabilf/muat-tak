@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "Natural Oak + White",
+ "assembled": {
+  "l": 180,
+  "w": 40,
+  "h": 42,
+  "source": "text",
+  "quote": "Product Dimension : L180 x W40x H42 cm"
+ },
+ "all_variant_sizes": "",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "Assembly Required",
+ "material": "Particle Board with 3D PU paper",
+ "delivery_note": "",
+ "hi3d_image": "desc-02.jpg",
+ "hi3d_reason": "Clear perspective view of the TV cabinet against plain background.",
+ "description_en": "This modern TV cabinet features a sleek modernist design with three convenient drawers and a sturdy wooden leg frame. Crafted from particle board with a 3D PU paper finish, it offers both durability and extraordinary woodgrain aesthetics.",
+ "_model": "gemini-flash-lite-latest"
+}

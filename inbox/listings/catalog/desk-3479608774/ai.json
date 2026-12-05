@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "Yellow-120x45x73cm",
+ "assembled": {
+  "l": 120,
+  "w": 45,
+  "h": 73,
+  "source": "variant-chosen.jpg",
+  "quote": "120*45*73cm"
+ },
+ "all_variant_sizes": "Yellow-80x40x72cm, Yellow-120x45x73cm, Yellow-100x45x73cm, Brown-100x45x73cm, Brown-80x40x72cm, White-80x40x72cm, Brown-120x45x73cm, White-120x45x73cm, White-100x45x73cm, White-60x28x68cm",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "DIY easy assembly",
+ "material": "MDF + steel frame",
+ "delivery_note": "",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Clear three-quarter view of the desk against a simple background.",
+ "description_en": "This simple and modern computer desk features a sturdy steel frame and a durable wooden MDF surface. It includes a convenient double-layer bookshelf underneath to help save space in your home office or study.",
+ "_model": "gemini-flash-lite-latest"
+}

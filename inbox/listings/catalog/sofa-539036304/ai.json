@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "Grey - 3 seater",
+ "assembled": {
+  "l": 165,
+  "w": 80,
+  "h": 63,
+  "source": "gallery-08.jpg",
+  "quote": "165cm / 80cm / 63cm"
+ },
+ "all_variant_sizes": "2 Seater: 125cm L x 80cm W x 63cm H; 3 Seater: 165cm L x 80cm W x 63cm H",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "Assembly Required: Yes",
+ "material": "Nyatoh Wood, Canvas Fabric, Sponge, Wooden Sofa Leg, Medium Density Fibreboard, Hard Wood",
+ "delivery_note": "",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Clear three-quarter view of grey 3-seater sofa with plain background.",
+ "description_en": "The OSKAR 3 Seater Fabric Sofa features a durable wooden frame and high-density sponge seating upholstered in comfortable canvas fabric. It is designed to provide a cozy and relaxing seating experience for your living room.",
+ "_model": "gemini-flash-lite-latest"
+}

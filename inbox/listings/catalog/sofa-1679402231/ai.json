@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "",
+ "assembled": {
+  "l": 202,
+  "w": 84,
+  "h": 75,
+  "source": "desc-05.jpg",
+  "quote": "202 cm, 84 cm, 75 cm"
+ },
+ "all_variant_sizes": "",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "not stated",
+ "assembly_quote": "",
+ "material": "Polyester fabric, solid wood frame, high density foam",
+ "delivery_note": "Free delivery *T&C* apply WP Kuala Lumpur, Putrajaya, Selangor, Negeri Sembilan, Melaka & Johor (except for area Mersing, Desaru & Endau)",
+ "hi3d_image": "desc-02.jpg",
+ "hi3d_reason": "Clear three-quarter view of the sofa against a plain background.",
+ "description_en": "The Unico Alisa is a 3-seater fabric sofa set that includes a matching stool for versatile seating arrangements. It features a sturdy solid wood frame upholstered in durable polyester fabric with high-density foam cushioning and zig-zag springs for enhanced comfort.",
+ "_model": "gemini-flash-lite-latest"
+}

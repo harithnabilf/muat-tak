@@ -31,7 +31,7 @@ export function loadEnv(start = process.cwd()): Env {
   return out;
 }
 
-function fileCache(dir: string): AnswerCache {
+export function fileCache(dir: string): AnswerCache {
   return {
     async get(key) { const f = join(dir, `${key}.json`); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null; },
     async set(key, value) { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, `${key}.json`), JSON.stringify(value)); },

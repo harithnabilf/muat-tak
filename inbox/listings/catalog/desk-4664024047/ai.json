@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "White-120cm",
+ "assembled": {
+  "l": 120,
+  "w": 43,
+  "h": 120,
+  "source": "text",
+  "quote": "120*43*120cm with door"
+ },
+ "all_variant_sizes": "80*43*120cm without door, 80*43*120cm with door, 100*43*120cm without door, 100*43*120cm with door, 120*43*120cm without door, 120*43*120cm with door",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "not stated",
+ "assembly_quote": "Easy to assemble, save time and effort, affordable!",
+ "material": "Medium Density Fiberboard (MDF)",
+ "delivery_note": "",
+ "hi3d_image": "PHOTO variant-chosen.jpg",
+ "hi3d_reason": "Clean front view of the white 120cm study table variant.",
+ "description_en": "This is a computer study table featuring an integrated bookshelf, upper and lower shelves, and a large storage capacity. Made from durable medium density fiberboard (MDF), it combines a stable structure with a stylish design suitable for home offices.",
+ "_model": "gemini-flash-lite-latest"
+}

@@ -1,0 +1,35 @@
+{
+ "chosen_variant": "Flower Design / Queen",
+ "assembled": {
+  "l": 190.0,
+  "w": 152.0,
+  "h": 96.0,
+  "source": "text",
+  "quote": "Product Dimension : 1520mm(W) x 1900mm(L) x 960mm(H)"
+ },
+ "all_variant_sizes": "Flower Design: 152 x 190 x 96 cm; Plain Design: 152 x 190 x 95 cm",
+ "weight_kg": {
+  "value": 21.2,
+  "source": "text",
+  "quote": "Net Weight : 21.2kgs"
+ },
+ "package": [
+  {
+   "l": 153.4,
+   "w": 11.5,
+   "h": 95.0,
+   "kg": 23.6,
+   "source": "text",
+   "quote": "Product Dimension : 1520mm(W) x 1900mm(L) x 960mm(H) ... Packing : 115mm(W) x 1534mm(L) x 950mm(H) ... Gross Weight : 23.6kgs"
+  }
+ ],
+ "boxes_count": 1,
+ "ships_assembled": "no",
+ "assembly_quote": "MUDAH DIPASANG",
+ "material": "Cold-Rolled Steel & Wood",
+ "delivery_note": "",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Clear front three-quarter view of the assembled queen bed frame with plain background.",
+ "description_en": "This queen-size bed frame features a combination of cold-rolled steel and wood with a decorative flower design. It provides a sturdy and stylish foundation for your bedroom furniture setup.",
+ "_model": "gemini-flash-lite-latest"
+}
