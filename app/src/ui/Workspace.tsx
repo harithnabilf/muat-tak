@@ -1,11 +1,12 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type * as THREE from 'three';
 import { QuickLookButton } from '../ar/QuickLookButton';
 import { computeCost } from '../berbaloi/cost';
 import type { Listing, Room } from '../data/types';
 import { itemOf } from '../muat/item';
+import { turnOnFloor } from '../muat/place';
 import { evaluateRoom, findBestSpot, type Placed } from '../muat/roomChecks';
-import { RoomScene } from '../three/RoomScene';
+import { NEW_ITEM, RoomScene } from '../three/RoomScene';
 import { useApp, type Pos } from '../store';
 import type { Options, VerdictState } from '../verdict';
 import { CostBadge, StateBadge, fmtRM } from './bits';
@@ -47,10 +48,45 @@ export function RoomBanner({ room }: { room: Room }) {
 
 export function Workspace({ listing, room, opt }: { listing: Listing; room: Room; opt: Options }) {
   const view = useApp((s) => s.view), setView = useApp((s) => s.setView);
-  const setPos = useApp((s) => s.setPos);
+  const setPos = useApp((s) => s.setPos), moveFixed = useApp((s) => s.moveFixed);
   const v = useVerdicts(listing, room, opt);
   const [proportions, setProportions] = useState<{ l: number; w: number; h: number } | null>(null);
   const itemRef = useRef<THREE.Group>(null);
+  // The piece selected in 3D: the new item or furniture already in the room.
+  const [picked, setPicked] = useState<string | null>(null);
+  const fixedSel = room.fixed.find((f) => f.id === picked) ?? null;
+  const selected = picked === NEW_ITEM && v.placed ? NEW_ITEM : fixedSel ? fixedSel.id : null;
+  useEffect(() => setPicked(null), [listing.id]);
+
+  // Moving the room's furniture must not move the new item: if it sits on the automatic best spot,
+  // pin it there first (that spot is worked out from the room and would change as the room does).
+  const pin = () => {
+    if (v.placed && !useApp.getState().positions[listing.id]) setPos(listing.id, { x: v.placed.x, y: v.placed.y, rot: v.placed.rot });
+  };
+  const onMoveFixed = (id: string, x: number, y: number) => {
+    const f = room.fixed.find((g) => g.id === id);
+    if (!f) return;
+    pin();
+    moveFixed(id, { x, y, rot: f.rot });
+  };
+  /** Turn the selected piece (the new item when nothing is selected) 90°, kept inside the walls. */
+  const turn = () => {
+    if (fixedSel) { pin(); moveFixed(fixedSel.id, turnOnFloor(room, fixedSel)); }
+    else if (v.placed) setPos(listing.id, turnOnFloor(room, v.placed));
+  };
+  const turnRef = useRef(turn);
+  turnRef.current = turn;
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[aria-modal="true"]')) return; // a sheet is open over the room
+      if (e.key === 'Escape') setPicked(null);
+      else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); turnRef.current(); }
+    };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, []);
 
   const costText = v.cost ? (v.cost.isSubtotal ? 'Subtotal' : 'Total') : undefined;
   const costSub = v.cost ? `${fmtRM(v.cost.known)}${v.cost.isSubtotal ? ' +' : ''}` : undefined;
@@ -63,9 +99,10 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
           <>
             <RoomBanner room={room} />
             <RoomScene room={room} item={v.placed} itemKind={listing.kind} itemColour={listing.colour} itemGlb={listing.model?.glb} result={v.muat}
-              onMove={(x, y) => setPos(listing.id, { x, y, rot: v.placed!.rot })} onProportions={setProportions} itemRef={itemRef} />
+              onMove={(x, y) => setPos(listing.id, { x, y, rot: v.placed!.rot })} onMoveFixed={onMoveFixed} selected={selected} onSelect={setPicked}
+              onProportions={setProportions} itemRef={itemRef} />
             <div className="stage-bar">
-              <button className="btn" onClick={() => v.placed && setPos(listing.id, { x: v.placed.x, y: v.placed.y, rot: (((v.placed.rot + 90) % 360) as Pos['rot']) })}>Turn 90°</button>
+              <button className="btn" onClick={turn} aria-label={`Turn the ${(fixedSel?.label ?? v.placed?.label ?? 'item').toLowerCase()} 90 degrees`} title="Turn 90° (R)">{fixedSel ? `Turn ${fixedSel.label.toLowerCase()}` : 'Turn 90°'}</button>
               <button className="btn primary" onClick={() => { const b = v.base && findBestSpot(room, v.base); if (b) setPos(listing.id, { x: b.placed.x, y: b.placed.y, rot: b.placed.rot }); }}>Find best spot</button>
               {v.placed && <QuickLookButton target={itemRef} version={`${listing.id}:${v.placed.l}x${v.placed.w}x${v.placed.h}:${listing.colour ?? ''}:${listing.model?.glb ?? ''}`} />}
             </div>
@@ -86,7 +123,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
             {v.muat.reasons.length > 0 && <div style={{ marginBottom: 8 }}>{v.muat.reasons.map((r) => <div key={r} className="small">{r}</div>)}</div>}
             <MuatList r={v.muat} />
             {mismatch && proportions && <div className="small" style={{ marginTop: 8, color: 'var(--close)' }}>The 3D model's proportions disagree with the size chart (width {Math.round(proportions.l * 100)}%, depth {Math.round(proportions.w * 100)}%, height {Math.round(proportions.h * 100)}% of stated). Check the variant.</div>}
-            <div className="small muted" style={{ marginTop: 8 }}>Drag the item. Room fit uses the assembled size the listing states and the room you measured.</div>
+            <div className="small muted" style={{ marginTop: 8 }}>Drag any piece in the room to move it; Turn turns the selected one (R on a keyboard). Room fit uses the assembled size the listing states and the room you measured.</div>
           </div>
         )}
         {view === 'berbaloi' && v.cost && <CostCard c={v.cost} listing={listing} />}

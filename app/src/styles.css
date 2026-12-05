@@ -166,6 +166,7 @@ a:hover { text-decoration: underline; }
 .label3d.amber { background: #ffcc66; }
 .label3d.green { background: #ffffff; color: var(--yes); }
 .label3d.big { font-size: 15px; padding: 5px 10px; }
+.label3d.sel { background: var(--accent); color: #fff; }
 
 .stage-bar {
   position: absolute; right: 18px; bottom: 18px; z-index: 5;
