@@ -1,0 +1,19 @@
+/* Sign in page and the account button. Builds on the .welcome styles in styles.css. */
+.signin-card { max-width: 440px; display: flex; flex-direction: column; align-items: center; }
+.signin-card h1 { margin-top: 14px; }
+.signin-card .eyebrow + h1 { margin-top: 6px; }
+.signin-card .lead { font-size: 17px; }
+.gsi { margin: 28px 0 10px; min-height: 44px; display: grid; place-items: center; }
+.gsi-slot { min-height: 44px; }
+.gsi-wait { font-size: 14px; color: var(--ink-3); line-height: 44px; }
+.gsi-note { font-size: 14px; color: var(--ink-2); background: var(--panel); border-radius: 12px; padding: 10px 14px; margin: 0; max-width: 340px; line-height: 1.4; }
+.gsi-note.error { color: #b3261e; }
+.btn.plain { background: none; color: var(--accent-ink); }
+.btn.plain:hover { text-decoration: underline; }
+.signin-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 24px; }
+.signin-fine { margin-top: 18px; max-width: 360px; line-height: 1.45; }
+.signin-fine .link { font-size: inherit; }
+.avatar { border-radius: 50%; object-fit: cover; flex: none; display: block; }
+.avatar.letter { display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 600; }
+.btn.account { padding-left: 5px; }
+.signin-corner { position: fixed; top: 14px; right: 16px; z-index: 5; }
