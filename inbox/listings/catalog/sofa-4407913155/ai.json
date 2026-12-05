@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "3 Seater Royal Grey",
+ "assembled": {
+  "l": 168,
+  "w": 80,
+  "h": 63,
+  "source": "gallery-08.jpg",
+  "quote": "168cm"
+ },
+ "all_variant_sizes": "2 Seater: L125cm x W80cm x H63cm; 3 Seater: L168cm x W80cm x H63cm",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "not stated",
+ "assembly_quote": "",
+ "material": "wooden, sponge, canvas cloth",
+ "delivery_note": "",
+ "hi3d_image": "gallery-03.jpg",
+ "hi3d_reason": "Grey sofa shown in clear three-quarter view with plain background.",
+ "description_en": "The Ottawa Luxury Sofa features a comfortable velvet fabric upholstery supported by a sturdy wooden frame. It is built with high-density sponge filling to provide excellent back and hip support for extended sitting.",
+ "_model": "gemini-flash-lite-latest"
+}

@@ -1,0 +1,35 @@
+{
+ "chosen_variant": "4 Laci (XL) - White",
+ "assembled": {
+  "l": 79,
+  "w": 40,
+  "h": 105,
+  "source": "desc-02.png",
+  "quote": "(L)79 x (W) 40 x (H) 105"
+ },
+ "all_variant_sizes": "4 Drawer Chest XL: (L)79 x (W) 40 x (H) 105 cm; 3 Drawer Chest XL: (L)79 x (W) 40 x (H) 80.5 cm; 4 Drawer Chest Medium: (L)60 x (W) 35 x (H) 105 cm; 3 Drawer Chest Medium: (L)60 x (W) 35 x (H) 80.5 cm; 6 Drawer Chest: (L)118 x (W) 35 x (H) 80.5 cm; 2 Drawer Side Table: (L) 40 x (W) 40 x (H) 50 cm",
+ "weight_kg": {
+  "value": 34,
+  "source": "desc-02.png",
+  "quote": "34.0"
+ },
+ "package": [
+  {
+   "l": 109,
+   "w": 44.3,
+   "h": 15,
+   "kg": 35,
+   "source": "desc-12.png",
+   "quote": "Carton Dim. : 1090 x 443 x 150 mm\nGross Weight : 35.0 kg"
+  }
+ ],
+ "boxes_count": 1,
+ "ships_assembled": "no",
+ "assembly_quote": "ADULT ASSEMBLY REQUIRED",
+ "material": "Solid Particle Board",
+ "delivery_note": "Delivery ke Ground Floor sahaja, naik tingkat ada cas tambahan.",
+ "hi3d_image": "variant-chosen.png",
+ "hi3d_reason": "Clean white background, clear front three-quarter view of the 4-drawer chest.",
+ "description_en": "The EsseHome 4 Layer Chest Drawer offers spacious storage with its taller and larger design. Constructed from solid particle board with a two-side laminate finish, it features smooth metal roller drawers and a zero-gap structure.",
+ "_model": "gemini-flash-lite-latest"
+}

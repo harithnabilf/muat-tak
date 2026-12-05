@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "White-120*24*60cm",
+ "assembled": {
+  "l": 120,
+  "w": 24,
+  "h": 60,
+  "source": "text",
+  "quote": "8 Grids ：120*24*60cm"
+ },
+ "all_variant_sizes": "60*24*60cm, 90*24*60cm, 120*24*60cm",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "Provide self-assembly assembly instructions",
+ "material": "MDF",
+ "delivery_note": "",
+ "hi3d_image": "gallery-01.png",
+ "hi3d_reason": "Simple background, clear view of the bookshelf with decor.",
+ "description_en": "This multipurpose wooden bookshelf is made of durable MDF with multiple grid compartments for storage. It features a versatile design that can be placed horizontally or vertically to suit your living space.",
+ "_model": "gemini-flash-lite-latest"
+}

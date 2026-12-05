@@ -1,0 +1,12 @@
+{
+ "task_id": "529dab03123e47b298fad929d57045e8",
+ "item": "KEKEE 120 cm study desk (lazada-kekee-desk)",
+ "version": "v3.0",
+ "model_type": "quality",
+ "points": 45,
+ "created_utc": "2026-12-05T14:05Z",
+ "source": "seller's photo; chair, laptop, lamp and desk items removed by a Hi3D Nano-Banana 2 image edit (task 555450a47ff04beb82b3e83a0adb899b, 4 pts), saved as hi3d-input.png",
+ "model_page": "https://www.hi3d.ai/3d-model/529dab03123e47b298fad929d57045e8",
+ "web_model": "app/public/models/lazada-kekee-desk-hi3d.glb",
+ "repair": "Dark marks left by the edited-out laptop and phone painted out of the colour texture (texture-cleaned.png, tools/hi3d-fix.mjs --texture)."
+}

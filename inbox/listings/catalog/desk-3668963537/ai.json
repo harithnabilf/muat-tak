@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "White120*55*110cm",
+ "assembled": {
+  "l": 120,
+  "w": 55,
+  "h": 110,
+  "source": "variant-chosen.jpg",
+  "quote": "120*55*110cm"
+ },
+ "all_variant_sizes": "90*40*100cm, 120*55*110cm, 85*40*105cm, 60x28x68 cm",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "Self-Assembly\nAssembly Instruction provided",
+ "material": "Density Fibreboard (MDF)",
+ "delivery_note": "",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Clear view of the whole computer desk with bookshelf.",
+ "description_en": "This modern computer desk features an integrated multi-tier bookshelf for efficient storage. Made from Density Fibreboard (MDF), it provides a spacious study and work surface.",
+ "_model": "gemini-flash-lite-latest"
+}

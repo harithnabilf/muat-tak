@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "White120*200-Box",
+ "assembled": {
+  "l": 200,
+  "w": 120,
+  "h": 20,
+  "source": "variant-chosen.jpg",
+  "quote": "120 x 200 x 20 cm"
+ },
+ "all_variant_sizes": "Single: 90 x 190 x 20 cm, 100 x 200 x 20 cm; Super Single: 120 x 200 x 20 cm; Single Large: 120 x 200 x 20 cm; Queen: 150 x 200 x 20 cm; King: 180 x 200 x 20 cm",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "yes",
+ "assembly_quote": "",
+ "material": "Fabric, Pocket Spring, Memory Foam",
+ "delivery_note": "",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Clear view of the mattress on a blue background with dimensions.",
+ "description_en": "This is a vacuum compressed pocket spring mattress featuring a multi-layer design with cooling fabric and memory foam. It provides ergonomic support, pressure relief, and motion isolation for a comfortable sleep.",
+ "_model": "gemini-flash-lite-latest"
+}

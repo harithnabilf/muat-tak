@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "RUSTIC GREY- Hanger",
+ "assembled": {
+  "l": 60,
+  "w": 42,
+  "h": 180,
+  "source": "text",
+  "quote": "Product Size : L600 x W420 x H1800 mm"
+ },
+ "all_variant_sizes": "",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "yes",
+ "assembly_quote": "This Wardrobe is already done assembly.",
+ "material": "Chipboard",
+ "delivery_note": "An additional labour charge will be required for apartment/flat units that are non-lift-accessible (Kindly online chat with our customer service).",
+ "hi3d_image": "PHOTO variant-chosen.jpg",
+ "hi3d_reason": "Rustic grey two-door wardrobe, three-quarter view, plain background, clear dimensions.",
+ "description_en": "This is a pre-assembled two-door wardrobe made of durable chipboard material. It features an internal fixed aluminum cloth hanger and a fixed shelf panel for versatile storage.",
+ "_model": "gemini-flash-lite-latest"
+}

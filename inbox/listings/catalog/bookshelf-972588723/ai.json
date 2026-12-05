@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "60 x 148cm White",
+ "assembled": {
+  "l": 35.5,
+  "w": 60.0,
+  "h": 147.0,
+  "source": "gallery-03.jpg",
+  "quote": "Width: 60 cm Depth: 35 cm Height: 148 cm / 60cm 35.5cm 147cm"
+ },
+ "all_variant_sizes": "",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "This product requires assembly",
+ "material": "Carbon Steel",
+ "delivery_note": "",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "White carbon steel storage shelf in full frame against plain background.",
+ "description_en": "This is a 4-tier storage shelf unit made from durable carbon steel with open shelves. It provides an easy overview and fits nicely in bedrooms, hallways, living rooms, and study rooms.",
+ "_model": "gemini-flash-lite-latest"
+}
