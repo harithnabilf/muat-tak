@@ -1,5 +1,5 @@
 // Moving a room between devices (a share link) and describing it in plain sentences.
-import type { MeasuredHow, Room } from './types';
+import { FIXED_KINDS, type MeasuredHow, type Room } from './types';
 
 const HOW: [MeasuredHow, string][] = [['camera', 'with the phone camera'], ['measure-app', "with Apple's Measure app"], ['photo', 'from a photo with an A4 sheet'], ['plan', 'from a floor plan']];
 export const MEASURED_HOW: readonly MeasuredHow[] = ['camera', 'measure-app', 'photo', 'plan', 'typed'];
@@ -58,7 +58,7 @@ export function validRoom(raw: unknown): Room | null {
   for (const f of r.fixed) {
     if (!isObj(f) || !str(f.id) || !str(f.label) || !num(f.x, -200, 1700) || !num(f.y, -200, 1700)) return null;
     if (!num(f.l, 10, 400) || !num(f.w, 10, 400) || !num(f.h, 5, 400) || ![0, 90, 180, 270].includes(f.rot as number)) return null;
-    if (!num(f.accessDepth, 0, 300) || !['bed', 'wardrobe', 'desk', 'other'].includes(f.kind as string)) return null;
+    if (!num(f.accessDepth, 0, 300) || !(FIXED_KINDS as readonly unknown[]).includes(f.kind)) return null;
     if (f.colour !== undefined && !str(f.colour, 40)) return null;
     if (f.frontDoors !== undefined && !(isObj(f.frontDoors) && num(f.frontDoors.width, 1, 400) && Number.isInteger(f.frontDoors.count) && num(f.frontDoors.count, 1, 6))) return null;
   }

@@ -26,4 +26,4 @@ dist-ssr
 # API keys and cached AI answers never go in git
 .env
 .env.*
-server/.cache/
+server/.cache*/
