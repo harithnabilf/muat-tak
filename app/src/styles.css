@@ -601,3 +601,6 @@ button.link { color: var(--accent-ink); }
 
 /* The middle of a top bar stays centred (this rule used to come in with the landing page's styles). */
 .topbar .center { text-align: center; }
+
+/* The example-room note: its link reads as a link. */
+.placeholder-banner a { text-decoration: underline; }

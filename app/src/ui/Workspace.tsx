@@ -45,7 +45,7 @@ export function RoomBanner({ room }: { room: Room }) {
   if (!room.placeholder) return null;
   return (
     <div className="placeholder-banner">
-      EXAMPLE room: typical numbers, not measured. <a href="#/room">Create your own room</a> to check a real fit.
+      Example room, not measured. Pick a listing to see if it fits, or <a href="#/room">create your own room</a>.
     </div>
   );
 }
