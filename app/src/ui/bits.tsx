@@ -45,8 +45,11 @@ const SRC_WORDS: Record<SourceStatus, string> = {
   measured: 'measured',
 };
 
+/** A source as people see it: "Read by AI (model) from the listing's text: …" shows as "From the listing's text: …". */
+const plainSource = (s: string | undefined) => s?.replace(/^Read by .*?\) from /, 'From ');
+
 export function Src({ status, title, text, source }: { status: SourceStatus; title?: string; text?: string; source?: string }) {
-  return <span className={`src ${status}`} title={title ?? source}>{text ?? SRC_WORDS[status]}</span>;
+  return <span className={`src ${status}`} title={plainSource(title ?? source)}>{text ?? SRC_WORDS[status]}</span>;
 }
 
 export const fmtRM = (n: number) => `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
