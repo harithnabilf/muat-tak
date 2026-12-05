@@ -21,8 +21,11 @@ export function useVerdicts(listing: Listing | undefined, room: Room, opt: Optio
   const positions = useApp((s) => s.positions);
   const zone = useApp((s) => s.ikeaZone), asm = useApp((s) => s.includeAssembly);
   const base = useMemo(() => (listing ? itemOf(listing) : null), [listing]);
-  const auto = useMemo(() => (base ? findBestSpot(room, base) : null), [room, base]);
   const saved: Pos | undefined = listing ? positions[listing.id] : undefined;
+  // The best-spot search tries ~100 spots (a third of a second, more on a phone): only run it when the
+  // item has no spot of its own, or every step of dragging the room's furniture would wait for it.
+  const needAuto = !saved;
+  const auto = useMemo(() => (base && needAuto ? findBestSpot(room, base) : null), [room, base, needAuto]);
   const placed: Placed | null = useMemo(() => (base ? (saved ? { ...base, ...saved } : auto ? auto.placed : { ...base, x: room.width / 2, y: room.depth / 2, rot: 0 }) : null), [base, saved, auto, room.width, room.depth]);
   const muat = useMemo(() => evaluateRoom(room, placed, opt.tolerance), [room, placed, opt.tolerance]);
   const muatState: VerdictState = base ? muat.state : 'unknown';
