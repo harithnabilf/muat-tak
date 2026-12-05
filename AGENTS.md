@@ -7,8 +7,9 @@ Three of us push here, each with our own AI agent. Follow these rules for every 
 | Who | GitHub | Area |
 |---|---|---|
 | Anis | `nasuhv` | UI and UX: styles, brand, landing page, layout (`app/src/*.css`, `app/src/ui/Landing.tsx`, `app/src/ui/brand.tsx`, `app/src/three/HeroMark.tsx`, `app/src/three/StoryRoom.tsx`) |
-| Harith | `harithnabilf` | Features: floor plan reading, room editor, 3D room, AR and measuring, the listing reader (`app/src/plan/`, `app/src/three/`, `app/src/ar/`, `app/server/`, `app/worker/`), deploys |
-| Sye Hng | `tansyehng` | Features: Feng Shui checks (`app/src/muat/fengShui.ts`, `app/src/data/fengShuiGuide.ts`) |
+| Harith and Sye Hng | `harithnabilf`, `tansyehng` | Features, any of them (floor plan reading, room editor, 3D room, AR, the listing reader, Feng Shui, and whatever comes next). We swap freely, so neither of us owns a part of the code. |
+
+Because Harith and Sye Hng both work on features, say in the group chat what you are starting before you start, and check `gh pr list` so two people don't build the same thing.
 
 Some files are shared and get edited by more than one of us: `app/src/styles.css`, `app/src/data/types.ts`, `app/src/ui/Workspace.tsx`, `app/src/ui/RoomEditor.tsx`, `app/src/three/RoomScene.tsx`. Keep changes there small. Add new code at the end instead of moving existing code around. Say in the pull request which shared files you changed.
 
@@ -64,7 +65,7 @@ gh pr create --base main --fill
 gh pr merge --merge --delete-branch
 ```
 
-Tell the group chat that you merged. If your change touches someone else's area, ask them to look first.
+Tell the group chat that you merged. If your change touches code someone else is working on right now, ask them to look first.
 
 **6. After it is merged, go back to step 1** for the next piece of work. Don't keep working on a branch that has already been merged.
 
@@ -72,7 +73,7 @@ Tell the group chat that you merged. If your change touches someone else's area,
 
 - Read both sides. Keep what both people meant to do. Never take one side of a whole file without reading the other.
 - If two people added code at the same place (common at the end of `styles.css`), keep both blocks.
-- If the conflict is in someone else's area and the right answer isn't obvious, stop and ask them. Don't guess.
+- If the conflict is in code someone else is working on and the right answer isn't obvious, stop and ask them. Don't guess.
 - After resolving, run the step 3 checks again before you commit.
 
 ## Never
