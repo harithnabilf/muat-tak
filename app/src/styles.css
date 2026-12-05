@@ -599,6 +599,10 @@ button.link { color: var(--accent-ink); }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
+/* Phones: the top bar grows to fit its wrapped buttons instead of covering what is under it (the 60 px above is for wider screens). */
+@media (max-width: 575.98px) { .topbar { height: auto; } }
+/* One column as wide as the screen: a window made narrower (or a phone turned upright) no longer keeps the old width and scrolls sideways. */
+.app { grid-template-columns: minmax(0, 1fr); }
 /* Listing pictures in the rail: the item's own 3D model on a clear background, like the product
    cut-outs in Apple's store, so no tile or category tint sits behind it. */
 .chip .thumb.pic, .chip[class*='cat-'] .thumb.pic, .chip[class*='cat-']:hover .thumb.pic, .chip[class*='cat-'][aria-pressed='true'] .thumb.pic {

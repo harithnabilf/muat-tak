@@ -6,7 +6,7 @@ import { worstState } from '../verdict';
 import { CATALOG } from '../data/catalog';
 import { LISTINGS, listingById } from '../data/listings';
 import type { Room } from '../data/types';
-import { evaluateRoom, findBestSpot, footprint, type Placed } from './roomChecks';
+import { evaluateRoom, faceIntoRoom, findBestSpot, footprint, type Placed } from './roomChecks';
 
 const empty: Room = { ...PLACEHOLDER_ROOM, fixed: [] };
 const sofa = (x: number, y: number, rot: Placed['rot'] = 0): Placed => ({ id: 'new', label: 'Sofa', x, y, l: 177, w: 88, h: 66, rot, accessDepth: 60 });
@@ -159,5 +159,62 @@ describe('the Lazada catalogue', () => {
     const l = { ...CATALOG[0], price: { value: 100, status: 'estimated' as const, source: 'search card' }, shipping: { value: 10, status: 'stated' as const } };
     const c = computeCost(l, { floor: 0, hasLift: true }, { includeAssembly: false, ikeaZone: null });
     expect(c.isSubtotal).toBe(true);
+  });
+});
+
+describe('judged against the room as it was', () => {
+  // A desk under the window, as in most bedrooms: nothing can reach the window, with or without a new item.
+  const desk = { id: 'desk', label: 'Desk', kind: 'desk' as const, x: 130, y: 310, l: 120, w: 60, h: 75, rot: 180 as const, accessDepth: 70 };
+  const room: Room = { ...PLACEHOLDER_ROOM, fixed: [...PLACEHOLDER_ROOM.fixed, desk] };
+  const stool: Placed = { id: 'new', label: 'Stool', x: 30, y: 30, l: 40, w: 40, h: 45, rot: 0, accessDepth: 40 };
+  it('a problem the room already had is said, but does not fail the new item', () => {
+    expect(evaluateRoom(room, null).walkways.find((w) => w.target === 'the window')?.state).toBe('blocked');
+    const r = evaluateRoom(room, stool);
+    expect(r.state).toBe('yes');
+    expect(r.walkways.find((w) => w.target === 'the window')?.existing).toBe(true);
+    expect(r.existing.join(' ')).toMatch(/window/);
+    expect(r.reasons.join(' ')).not.toMatch(/window/);
+    expect(r.narrowest?.target).not.toBe('the window');
+  });
+  it('the new item still fails when it is what blocks the way', () => {
+    const r = evaluateRoom(PLACEHOLDER_ROOM, { ...desk, id: 'new' });
+    expect(r.state).toBe('no');
+    expect(r.reasons.join(' ')).toMatch(/window/);
+    expect(r.existing).toEqual([]);
+  });
+  it('find best spot still finds a place in a room that already has a problem', () => {
+    const best = findBestSpot(room, { id: 'new', label: 'Chair', l: 45, w: 45, h: 80, accessDepth: 70 }, 20);
+    expect(best?.result.state).not.toBe('no');
+  });
+  it('a bed against the far wall is reached from its other long side', () => {
+    const bed = { ...PLACEHOLDER_ROOM.fixed[0], x: 95, y: 295, rot: 0 as const };
+    const r = evaluateRoom({ ...PLACEHOLDER_ROOM, fixed: [bed] }, null);
+    expect(r.walkways.find((w) => w.target === 'the bed')?.state).toBe('green');
+  });
+  it('a piece dragged front-first against a wall turns to face the room; a bed does not', () => {
+    const wardrobe = { x: 150, y: 312.5, l: 90, w: 55, rot: 0 as const, kind: 'wardrobe' };
+    expect(faceIntoRoom(PLACEHOLDER_ROOM, wardrobe)).toBe(180);
+    expect(faceIntoRoom(PLACEHOLDER_ROOM, { ...wardrobe, y: 300 })).toBe(180); // 12.5 cm off the wall: still too close to open it
+    expect(faceIntoRoom(PLACEHOLDER_ROOM, { ...wardrobe, y: 27.5 })).toBe(0);
+    expect(faceIntoRoom(PLACEHOLDER_ROOM, { ...wardrobe, kind: 'bed' })).toBe(0);
+    expect(faceIntoRoom(PLACEHOLDER_ROOM, { ...wardrobe, x: 272.5, y: 150, rot: 270 })).toBe(90);
+  });
+});
+
+describe('IKEA parcel delivery', () => {
+  const desk = listingById('ikea-lagkapten')!;
+  it('adds no no-lift fee and no assembly, which IKEA offers only with truck delivery', () => {
+    const c = computeCost(desk, { floor: 4, hasLift: false }, { includeAssembly: true, ikeaZone: null });
+    expect(c.ikeaParcel).toBe(true);
+    expect(c.lines.find((l) => l.id === 'asm')).toBeUndefined();
+    expect(c.lines.find((l) => l.id === 'up')?.value).toBe(0);
+    expect(c.known).toBeCloseTo(149 + 19 + 1.14, 2);
+    expect(c.isSubtotal).toBe(false);
+    expect(c.notes.join(' ')).toMatch(/truck delivery/);
+  });
+  it('a truck item still gets the 10% assembly service', () => {
+    const c = computeCost(listingById('ikea-klippan')!, { floor: 4, hasLift: false }, { includeAssembly: true, ikeaZone: 'A' });
+    expect(c.ikeaParcel).toBe(false);
+    expect(c.lines.find((l) => l.id === 'asm')?.value).toBeCloseTo(199.5, 2);
   });
 });

@@ -1,7 +1,7 @@
 // A precise top-down plan of the room: the Muat Pass, print, and the room editor (with drag).
 import { useId, useRef } from 'react';
 import type { Room } from '../data/types';
-import { footprint, itemDoorSwings, roomDoorSwings, type MuatResult, type Placed } from '../muat/roomChecks';
+import { footprint, frontDir, itemDoorSwings, roomDoorSwings, type MuatResult, type Placed } from '../muat/roomChecks';
 import { dirOf, matCorners, qiblaInRoom } from '../muat/prayer';
 
 const WALL_T: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
@@ -35,6 +35,15 @@ export function PlanSvg({ room, item, result, width = 420, selected, onSelect, o
   const Y = (y: number) => pad + (room.depth - y) * scale; // plan y up
   const rect = (r: { x0: number; y0: number; x1: number; y1: number }) => ({ x: X(r.x0), y: Y(r.y1), width: (r.x1 - r.x0) * scale, height: (r.y1 - r.y0) * scale });
   const swings = [...roomDoorSwings(room), ...room.fixed.flatMap(itemDoorSwings)];
+  // A small arrow inside the front edge: the side you stand at to use it. Beds get none (either long side).
+  const front = (it: Pick<Placed, 'x' | 'y' | 'l' | 'w' | 'rot'>, fill: string) => {
+    const f = footprint(it), [fx, fy] = frontDir(it.rot);
+    const dx = fx, dy = -fy; // plan y is up, svg y is down
+    const tip = [X((f.x0 + f.x1) / 2 + fx * (f.x1 - f.x0) / 2) - dx * 3, Y((f.y0 + f.y1) / 2 + fy * (f.y1 - f.y0) / 2) - dy * 3];
+    const base = [tip[0] - dx * 8, tip[1] - dy * 8];
+    const pts = [tip, [base[0] - dy * 6, base[1] + dx * 6], [base[0] + dy * 6, base[1] - dx * 6]].map((p) => p.join(',')).join(' ');
+    return <polygon points={pts} fill={fill} pointerEvents="none"><title>Front</title></polygon>;
+  };
   const svg = useRef<SVGSVGElement>(null);
   // Marker ids unique to this plan: a page can show several, and a hidden one's markers don't draw.
   const uid = useId().replace(/:/g, '');
@@ -107,6 +116,8 @@ export function PlanSvg({ room, item, result, width = 420, selected, onSelect, o
       {room.fixed.map((f) => {
         const r = rect(footprint(f));
         const sel = selected === f.id;
+        // The name sits a little back from the front arrow so the two don't overlap.
+        const [bx, by] = f.kind === 'bed' ? [0, 0] : frontDir(f.rot);
         return (
           <g key={f.id} style={{ cursor: onMoveFixed ? 'grab' : undefined }}
             onPointerDown={(e) => {
@@ -118,7 +129,8 @@ export function PlanSvg({ room, item, result, width = 420, selected, onSelect, o
               onSelect?.(f.id);
             }}>
             <rect {...r} fill={sel ? 'rgba(160,112,31,0.16)' : '#e9e4da'} stroke={sel ? '#a0701f' : '#86868b'} strokeWidth={sel ? 2 : 1} />
-            <text x={r.x + r.width / 2} y={r.y + r.height / 2} textAnchor="middle" dominantBaseline="middle" fontSize={12} fill="#515154" pointerEvents="none">{f.label}</text>
+            <text x={r.x + r.width / 2 - bx * 5} y={r.y + r.height / 2 + by * 5} textAnchor="middle" dominantBaseline="middle" fontSize={12} fill="#515154" pointerEvents="none">{f.label}</text>
+            {f.kind !== 'bed' && front(f, sel ? '#a0701f' : '#86868b')}
           </g>
         );
       })}
@@ -130,6 +142,7 @@ export function PlanSvg({ room, item, result, width = 420, selected, onSelect, o
             <rect {...r} fill={bad ? 'rgba(217,58,54,0.22)' : 'rgba(160,112,31,0.16)'} stroke={bad ? '#d70015' : '#1d1d1f'} strokeWidth={2} />
             <text x={r.x + r.width / 2} y={r.y + r.height / 2 - 7} textAnchor="middle" fontSize={12} fontWeight={700} fill="#1d1d1f">{item.label}</text>
             <text x={r.x + r.width / 2} y={r.y + r.height / 2 + 9} textAnchor="middle" fontSize={11} fill="#515154">{Math.round(item.l)} × {Math.round(item.w)} cm</text>
+            {!item.bothSides && front(item, '#1d1d1f')}
           </g>
         );
       })()}
@@ -153,7 +166,7 @@ export function PlanSvg({ room, item, result, width = 420, selected, onSelect, o
           </g>
         );
       })()}
-      {marker && <circle cx={X(marker[0])} cy={Y(marker[1])} r={7} fill="#a0701f" stroke="#fff" strokeWidth={2} pointerEvents="none" />}
+      {marker && <circle cx={X(marker[0])} cy={Y(marker[1])} r={7} fill="#0a84ff" stroke="#fff" strokeWidth={2} pointerEvents="none" />}
       <text x={X(room.width / 2)} y={H - 8} textAnchor="middle" fontSize={11} fill="#6e6e73">{Math.round(room.width)} cm</text>
       <text x={12} y={Y(room.depth / 2)} fontSize={11} fill="#6e6e73" transform={`rotate(-90 12 ${Y(room.depth / 2)})`} textAnchor="middle">{Math.round(room.depth)} cm</text>
     </svg>

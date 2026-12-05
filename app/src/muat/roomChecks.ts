@@ -13,6 +13,8 @@ export interface Placed {
   tiltUp?: boolean | null;
   /** The height is not stated by the seller (h is then only a drawing height). */
   heightUnknown?: boolean;
+  /** Reached from either long side, like a bed: the walkway may arrive at its front or its back. */
+  bothSides?: boolean;
 }
 
 export const WALKWAY_DEFAULTS = { green: 60, amber: 45 }; // our defaults, adjustable; not a standard
@@ -39,6 +41,13 @@ export function accessZone(it: AnyItem & { accessDepth: number }): Rect {
   if (fx === -1) return { x0: f.x0 - d, y0: f.y0, x1: f.x0, y1: f.y1 };
   if (fy === 1) return { x0: f.x0, y0: f.y1, x1: f.x1, y1: f.y1 + d };
   return { x0: f.x0, y0: f.y0 - d, x1: f.x1, y1: f.y0 };
+}
+
+/** Where you stand to use it: the front, and for a bed the back too (you get in from either long side). */
+export function accessZones(it: AnyItem & { accessDepth: number }, bothSides: boolean): Rect[] {
+  const front = accessZone(it);
+  if (!bothSides) return [front];
+  return [front, accessZone({ ...it, rot: ((it.rot + 180) % 360) as AnyItem['rot'] })];
 }
 
 const overlap = (a: Rect, b: Rect, eps = 0.01) => a.x0 < b.x1 - eps && b.x0 < a.x1 - eps && a.y0 < b.y1 - eps && b.y0 < a.y1 - eps;
@@ -94,6 +103,8 @@ export interface SwingResult {
   maxAngle: number; // degrees the leaf can open before it hits something (90 = fully)
   intrusion: number; // how far something reaches into the swing arc, cm
   blockedBy?: string;
+  /** Already this way in the room before the new item, which doesn't make it worse. */
+  existing?: boolean;
 }
 
 export function checkSwing(room: Room, swing: Swing, obstacles: { id: string; label: string; rect: Rect }[]): SwingResult {
@@ -123,12 +134,16 @@ export interface Walkway {
   width: number | null; // null = no way through
   state: 'green' | 'amber' | 'red' | 'blocked';
   pinch?: { x: number; y: number; r: number };
+  /** Already this narrow (or blocked) before the new item, which doesn't make it narrower. */
+  existing?: boolean;
 }
 
 export interface MuatResult {
   state: VerdictState;
   headline: string;
   reasons: string[];
+  /** Problems the room already had before the new item: said, but not counted against the item. */
+  existing: string[];
   overlaps: string[];
   swings: SwingResult[];
   walkways: Walkway[];
@@ -228,6 +243,13 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
     items.push({ id: placed.id, label: placed.label, rect: pr });
   }
   const swings = [...roomDoorSwings(room), ...room.fixed.flatMap(itemDoorSwings)].map((s) => checkSwing(room, s, items));
+  // The same room without the new item: what was already blocked or narrow is said, but not counted
+  // against the item, unless the item makes it worse. Swings and walkways come in the same order.
+  const before = placed && room.doors.length ? roomAlone(room, tolerance, thresholds) : null;
+  if (before) swings.forEach((s, i) => {
+    const b = before.swings[i];
+    if (s.maxAngle < 90 && b && b.swing.id === s.swing.id && s.maxAngle >= b.maxAngle) s.existing = true;
+  });
 
   // Walkways from the room door to each thing you need to reach.
   const g = clearanceGrid(room, items.map((i) => i.rect));
@@ -242,16 +264,16 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
   const starts = doorways.flatMap((z) => cellsIn(g, z, room));
   const { best, prev } = widestFrom(g, starts);
 
-  const targets: { name: string; zone: Rect }[] = room.fixed.map((f) => ({ name: f.kind === 'bed' ? 'the bed' : `the ${f.label.toLowerCase()}`, zone: accessZone(f) }));
+  const targets: { name: string; zones: Rect[] }[] = room.fixed.map((f) => ({ name: f.kind === 'bed' ? 'the bed' : `the ${f.label.toLowerCase()}`, zones: accessZones(f, f.kind === 'bed') }));
   for (const w of room.windows) {
     const [sx, sy] = wallStart(room, w.wall), [tx, ty] = WALL_T[w.wall], [nx, ny] = WALL_N[w.wall];
     const a = [sx + tx * w.offset, sy + ty * w.offset], b = [a[0] + tx * w.width + nx * 50, a[1] + ty * w.width + ny * 50];
-    targets.push({ name: 'the window', zone: { x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]) } });
+    targets.push({ name: 'the window', zones: [{ x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]) }] });
   }
-  if (placed) targets.push({ name: `the new ${placed.label.toLowerCase()}`, zone: accessZone(placed) });
+  if (placed) targets.push({ name: `the new ${placed.label.toLowerCase()}`, zones: accessZones(placed, Boolean(placed.bothSides)) });
 
-  const walkways: Walkway[] = targets.map(({ name, zone }) => {
-    const cells = cellsIn(g, zone, room);
+  const walkways: Walkway[] = targets.map(({ name, zones }) => {
+    const cells = zones.flatMap((zone) => cellsIn(g, zone, room));
     let bestCell = -1, v = -1;
     for (const c of cells) if (best[c] > v) { v = best[c]; bestCell = c; }
     if (bestCell === -1 || v <= 5) return { target: name, width: null, state: 'blocked' as const };
@@ -263,14 +285,21 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
     const px = (pinch % g.nx + 0.5) * CELL, py = (Math.floor(pinch / g.nx) + 0.5) * CELL;
     return { target: name, width, state: walkwayState(width, thresholds), pinch: { x: px, y: py, r: pv } };
   });
-  const narrowest = walkways.reduce<Walkway | null>((m, w) => (m === null || (w.width ?? -1) < (m.width ?? -1) ? w : m), null);
+  if (before) walkways.forEach((w, i) => {
+    const b = before.walkways[i];
+    if (w.state !== 'green' && b && b.target === w.target && (w.width ?? -1) >= (b.width ?? -1)) w.existing = true;
+  });
+  // The narrowest walkway the new item is answerable for (one the room already had is said separately).
+  const narrowest = walkways.filter((w) => !w.existing).reduce<Walkway | null>((m, w) => (m === null || (w.width ?? -1) < (m.width ?? -1) ? w : m), null);
 
   const reasons: string[] = [];
+  const existing: string[] = [];
   let state: VerdictState = 'yes';
   const bump = (s: VerdictState) => { const order = ['yes', 'handling', 'close', 'unknown', 'no']; if (order.indexOf(s) > order.indexOf(state)) state = s; };
   if (overlaps.length) { bump('no'); reasons.push(`Overlaps ${overlaps.join(' and ')}`); }
   for (const s of swings) {
     if (s.maxAngle >= 90) continue;
+    if (s.existing) { existing.push(`${s.swing.label} opens only ${s.maxAngle}°: the ${s.blockedBy?.toLowerCase()} is ${Math.round(s.intrusion)} cm into its swing`); continue; }
     if (s.intrusion < tolerance) { bump('close'); reasons.push(`${s.swing.label} only just clears (${Math.round(s.intrusion)} cm into its swing)`); }
     else { bump('no'); reasons.push(`${s.swing.label} opens only ${s.maxAngle}°: the ${s.blockedBy?.toLowerCase()} is ${Math.round(s.intrusion)} cm into its swing`); }
   }
@@ -302,6 +331,10 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
   }
   for (const w of walkways) {
     if (!room.doors.length) break;
+    if (w.existing) {
+      existing.push(w.state === 'blocked' ? `No way through to ${w.target}` : w.state === 'red' ? `Only ${w.width} cm of walkway to ${w.target}` : `Tight: ${w.width} cm of walkway to ${w.target}`);
+      continue;
+    }
     if (w.state === 'blocked') { bump('no'); reasons.push(`No way through to ${w.target}`); }
     else if (w.state === 'red') { bump('no'); reasons.push(`Only ${w.width} cm of walkway to ${w.target}`); }
     else if (w.state === 'amber') { bump('close'); reasons.push(`Tight: ${w.width} cm of walkway to ${w.target}`); }
@@ -324,18 +357,30 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
     : 'Fits, but blocks the way';
   if (ceilingNote) reasons.push(ceilingNote);
   // Without a door there is no way in, so no walkway is reported (the reason above says why).
-  if (!room.doors.length) return { state, headline, reasons, overlaps, swings, walkways: [], narrowest: null, prayer };
-  return { state, headline, reasons, overlaps, swings, walkways, narrowest, prayer };
+  if (!room.doors.length) return { state, headline, reasons, existing, overlaps, swings, walkways: [], narrowest: null, prayer };
+  return { state, headline, reasons, existing, overlaps, swings, walkways, narrowest, prayer };
 }
 
-/** Score for "find best spot": narrowest walkway, with hard rules first. */
+// The room on its own, worked out once per room (the best-spot search asks for it hundreds of times).
+const alone = new WeakMap<Room, Map<string, MuatResult>>();
+function roomAlone(room: Room, tolerance: number, thresholds: typeof WALKWAY_DEFAULTS): MuatResult {
+  const key = `${tolerance}:${thresholds.green}:${thresholds.amber}`;
+  let byKey = alone.get(room);
+  if (!byKey) { byKey = new Map(); alone.set(room, byKey); }
+  let r = byKey.get(key);
+  if (!r) { r = evaluateRoom(room, null, tolerance, thresholds); byKey.set(key, r); }
+  return r;
+}
+
+/** Score for "find best spot": narrowest walkway, with hard rules first. What the room already had doesn't count. */
 function score(r: MuatResult): number {
   if (r.overlaps.length) return -1e6;
-  const swingPenalty = r.swings.filter((s) => s.maxAngle < 90).length;
+  const swingPenalty = r.swings.filter((s) => s.maxAngle < 90 && !s.existing).length;
   // Taking away the place to pray is worse than a narrower walkway, but not as bad as a blocked door.
   const prayerPenalty = r.prayer?.worsenedByItem ? (r.prayer.state === 'no' ? 5e3 : 1e3) : 0;
-  const blocked = r.walkways.filter((w) => w.width === null).length;
-  const narrow = r.walkways.length ? Math.min(...r.walkways.map((w) => w.width ?? 0)) : 0;
+  const counted = r.walkways.filter((w) => !w.existing);
+  const blocked = counted.filter((w) => w.width === null).length;
+  const narrow = counted.length ? Math.min(...counted.map((w) => w.width ?? 0)) : 0;
   return -1e4 * (swingPenalty + blocked) - prayerPenalty + narrow;
 }
 
@@ -363,4 +408,16 @@ export function findBestSpot(room: Room, item: Omit<Placed, 'x' | 'y' | 'rot'>, 
     }
   }
   return best && best.s > -1e6 ? { placed: best.placed, result: best.result } : null;
+}
+
+/** A piece dragged front-first to within 30 cm of a wall (too close to stand at it) is turned round to
+ *  face into the room. Beds stay as they are: they're reached from either long side. A half turn keeps
+ *  the footprint, so it still fits. */
+export function faceIntoRoom(room: Pick<Room, 'width' | 'depth'>, it: AnyItem & { kind?: string }): AnyItem['rot'] {
+  if (it.kind === 'bed') return it.rot;
+  const f = footprint(it);
+  const gap = ([dx, dy]: [number, number]) => (dx === 1 ? room.width - f.x1 : dx === -1 ? f.x0 : dy === 1 ? room.depth - f.y1 : f.y0);
+  const [fx, fy] = frontDir(it.rot);
+  const front = gap([fx, fy]), back = gap([-fx, -fy]);
+  return front < 30 && back > front ? (((it.rot + 180) % 360) as AnyItem['rot']) : it.rot;
 }
