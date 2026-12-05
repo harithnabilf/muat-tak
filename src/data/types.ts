@@ -49,8 +49,8 @@ export interface Listing {
 
 export interface Pt { x: number; y: number }
 
-/** How a length got into the room: the Android camera, Apple's Measure app, a photo with an A4 sheet, or typed (tape). */
-export type MeasuredHow = 'camera' | 'measure-app' | 'photo' | 'typed';
+/** How a length got into the room: the Android camera, Apple's Measure app, a photo with an A4 sheet, a floor plan, or typed (tape). */
+export type MeasuredHow = 'camera' | 'measure-app' | 'photo' | 'plan' | 'typed';
 
 export interface RoomDoor {
   id: string;
@@ -102,8 +102,12 @@ export interface Room {
   /** Floor the room is on (0 = ground) and whether a lift reaches it; null = not entered. */
   floor: number | null;
   hasLift: boolean | null;
-  /** How each value was measured, by field key (e.g. "width", "door:door:offset"). Missing = typed. */
+  /** How each value was measured, by field key (e.g. "width", "door:door-x:offset"). Missing: typed for
+   * the room's own lengths, our example size for a door, window or piece's size (see exampleKeys). */
   measured?: Record<string, MeasuredHow>;
+  /** 2 for rooms where a missing `measured` key on a door, window or piece means "our example size".
+   * Rooms saved before that (no schema) treat every length as typed. */
+  schema?: 2;
   doors: RoomDoor[];
   windows: RoomWindow[];
   fixed: FixedItem[];
