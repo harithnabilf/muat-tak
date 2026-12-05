@@ -1,4 +1,5 @@
 import { PaletteCheck } from './PaletteCheck';
+import { HouseholdCheck } from './HouseholdCheck';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type * as THREE from 'three';
 import { QuickLookButton } from '../ar/QuickLookButton';
@@ -137,6 +138,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
             {v.muat.reasons.length > 0 && <div style={{ marginBottom: 8 }}>{v.muat.reasons.map((r) => <div key={r} className="small">{r}</div>)}</div>}
             <MuatList r={v.muat} />
             {v.placed && <PaletteCheck key={room.id} room={room} listing={listing} />}
+            <HouseholdCheck listing={listing} placed={Boolean(v.placed)} route={v.muat.narrowest} hasDoor={room.doors.length > 0} />
             <label style={{ display: 'block', marginTop: 12 }}>
               <input type="checkbox" checked={fengShui} onChange={e => setFengShui(e.target.checked)} /> Chinese Feng Shui (风水) tips
             </label>
