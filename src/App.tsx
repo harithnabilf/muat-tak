@@ -1,122 +1,72 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from 'react';
+import type { Listing } from './data/types';
+import { useLepas } from './solver/client';
+import { worstState } from './solver/types';
+import { allListings, useApp, useOptions, useRoom, useRoute, type View } from './store';
+import { KindIcon, StateBadge } from './ui/bits';
+import { Workspace } from './ui/Workspace';
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function useHash(): string {
+  const [h, setH] = useState(window.location.hash);
+  useEffect(() => {
+    const on = () => setH(window.location.hash);
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return h;
 }
 
-export default App
+function Chip({ l, active, onClick }: { l: Listing; active: boolean; onClick: () => void }) {
+  const route = useRoute(), opt = useOptions();
+  const { results } = useLepas(l, route, opt);
+  const st = results ? worstState(results.map((r) => r.state)) : null;
+  return (
+    <button className="chip" aria-pressed={active} onClick={onClick}>
+      <div className="thumb"><KindIcon kind={l.kind} /></div>
+      <div>
+        <div className="t1">{l.titleEn}</div>
+        <div className="t2">{l.platform === 'ikea' ? 'IKEA' : l.platform[0].toUpperCase() + l.platform.slice(1)} · {l.boxes.reduce((s, b) => s + b.count, 0)} box{l.boxes.reduce((s, b) => s + b.count, 0) > 1 ? 'es' : ''}</div>
+        <div className="dots">{st ? <StateBadge state={st} text={`Lepas: ${st === 'no' ? 'no path' : st === 'handling' ? 'with handling' : st === 'close' ? 'too close' : st}`} /> : <span className="t2">checking…</span>}</div>
+      </div>
+    </button>
+  );
+}
+
+const VIEWS: { v: View; word: string; gloss: string }[] = [
+  { v: 'lepas', word: 'Lepas', gloss: 'gets in' },
+  { v: 'muat', word: 'Muat', gloss: 'fits' },
+  { v: 'berbaloi', word: 'Berbaloi', gloss: 'worth it' },
+];
+
+export default function App() {
+  const hash = useHash();
+  const { listingId, setListing, view, setView, extraListings } = useApp();
+  const listings = allListings(extraListings);
+  const listing = listings.find((l) => l.id === listingId) ?? listings[0];
+  const route = useRoute(), room = useRoom(), opt = useOptions();
+
+  if (hash.startsWith('#/models')) {
+    return <div className="app"><div style={{ padding: 40 }}>Models gallery coming.</div></div>;
+  }
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <div className="wordmark">Muat Tak? <small>Will it fit?</small></div>
+        <nav className="center segmented" aria-label="Verdict">
+          {VIEWS.map((x) => (
+            <button key={x.v} aria-pressed={view === x.v} onClick={() => setView(x.v)}>{x.word} <small>{x.gloss}</small></button>
+          ))}
+        </nav>
+        <div className="right">
+          <a className="btn" href="#/models">Hi3D models</a>
+          <a className="btn primary" href="#/demo">Demo</a>
+        </div>
+      </header>
+      <div className="rail" role="list">
+        {listings.map((l) => <Chip key={l.id} l={l} active={l.id === listing.id} onClick={() => setListing(l.id)} />)}
+      </div>
+      <Workspace listing={listing} route={route} room={room} opt={opt} />
+    </div>
+  );
+}

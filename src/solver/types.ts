@@ -140,6 +140,8 @@ export interface SegmentResult {
   missing?: string[];
   /** For landings: the path for the 3D animation. */
   path?: PlanPath;
+  /** For landings passed only with handling: the plain level attempt that failed, to show first. */
+  levelAttempt?: PlanPath;
   /** True when the check is a search with stated limits rather than a closed-form proof. */
   searched?: boolean;
 }
