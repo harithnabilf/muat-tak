@@ -83,7 +83,11 @@ export function MuatList({ r, thresholds = WALKWAY_DEFAULTS }: { r: MuatResult; 
         {r.walkways.map((w) => (
           <li key={w.target} className="seg row between">
             <span>Walkway to {w.target.replace(/^the /, 'the ')}{w.existing && <span className="small muted"> · {w.byDoor ? 'set by the door' : 'already so'}</span>}</span>
-            <StateBadge state={w.state === 'green' ? 'yes' : w.state === 'amber' ? 'close' : 'no'} text={w.width === null ? 'Blocked' : `${w.width} cm`} />
+            {/* Narrow before this item came (often the doorway itself): the room's problem, not the item's, so it is
+                shown plainly rather than red beside a "Yes". The Wheelchair card says what it means for a chair. */}
+            {w.existing && w.state !== 'green'
+              ? <span className="badge plain" role="status">{w.width === null ? 'Blocked' : `${w.width} cm`}</span>
+              : <StateBadge state={w.state === 'green' ? 'yes' : w.state === 'amber' ? 'close' : 'no'} text={w.width === null ? 'Blocked' : `${w.width} cm`} />}
           </li>
         ))}
         {r.prayer && (
