@@ -51,7 +51,7 @@ The app works fully offline on saved listings, and anyone can add a listing by t
 | Job | Done by |
 |---|---|
 | Read a listing (up to 4 screenshots or pasted text, any language) into sizes, boxes, price, what it was read from, and what is missing | Vision LLM through the proxy (local server or the public Cloudflare Worker): Gemini Flash-Lite, then Gemini Flash, Mistral Small and an OpenRouter free model if one fails. Model names are taken from each provider's model list at start-up, not hard-coded. |
-| Turn a product photo into a 3D model | Hi3D (v3.0 quality). One model so far: the UNICO ALISA sofa, made from the seller's Lazada photo. Every other listing is a stand-in, and `#/models` says which. |
+| Turn a product photo into a 3D model | Hi3D (v3.0 quality). One model so far: the UNICO ALISA sofa, made from the seller's Lazada photo. Hi3D's shape and colours are kept; its surface is semi-gloss, which under the app's studio lights read as black vinyl, so the app draws it as matte fabric, as the listing says. Every other listing is a stand-in, and `#/models` says which. |
 | Draft the question to the seller in the listing's language | The same LLM call, for what the listing leaves out; deterministic templates for fees offline |
 | Decide Muat and Berbaloi | Deterministic code, no LLM |
 
