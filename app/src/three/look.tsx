@@ -3,7 +3,7 @@
 // canvas at start-up (wood grain, woven fabric, floor planks, cardboard). Sizes stay true: textures
 // change how a surface looks, never where it is.
 import { Environment, Lightformer } from '@react-three/drei';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import * as THREE from 'three';
 
 // A small seeded random so every load paints the same grain.
@@ -132,7 +132,13 @@ export function cardboard(repeat: [number, number] = [1 / 60, 1 / 60]): THREE.Te
  * dim fill, rendered into an environment map on the device. One key light casts the shadows.
  * Units are centimetres. `span` is the size of what is shown, so shadows cover it.
  */
-export function StudioLight({ span = 400, centre = [0, 0, 0] as [number, number, number] }: { span?: number; centre?: [number, number, number] }) {
+type StudioProps = { span?: number; centre?: [number, number, number] };
+const sameCentre = (a?: [number, number, number], b?: [number, number, number]) => a === b || (!!a && !!b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2]);
+/** The studio lights. Memoised on its numbers: drei's Environment redraws its light map (six renders and a
+ *  PMREM pass) whenever it re-renders, and the room view re-renders on every step of a drag. */
+export const StudioLight = memo(StudioLightImpl, (a, b) => a.span === b.span && sameCentre(a.centre, b.centre));
+
+function StudioLightImpl({ span = 400, centre = [0, 0, 0] as [number, number, number] }: StudioProps) {
   const s = Math.max(300, span);
   const [cx, , cz] = centre;
   // The key light aims at the middle of the scene; its target has to be in the scene to move.
