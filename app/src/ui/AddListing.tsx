@@ -27,7 +27,6 @@ function blank(): Listing {
 }
 
 function Num({ label, s, onChange, unit = 'cm' }: { label: string; s: Sourced<number>; onChange: (v: Sourced<number>) => void; unit?: string }) {
-  const ai = s.source?.startsWith('Read by');
   return (
     <label className="field">
       <span className="small muted">{label}</span>
@@ -36,7 +35,6 @@ function Num({ label, s, onChange, unit = 'cm' }: { label: string; s: Sourced<nu
           onChange={(e) => onChange(typed(e.target.value === '' ? null : Number(e.target.value), s))} />
         <span className="small muted">{unit}</span>
       </span>
-      {ai && <span className="src stated ai" title={s.source}>read by AI, check</span>}
     </label>
   );
 }
@@ -51,7 +49,6 @@ export function AddListing({ onClose }: { onClose: () => void }) {
   const [err, setErr] = useState<string | null>(null);
   const [d, setD] = useState<Listing>(blank);
   const [problems, setProblems] = useState<string[]>([]);
-  const [readBy, setReadBy] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const live = health !== 'checking' && health !== null;
 
@@ -74,7 +71,6 @@ export function AddListing({ onClose }: { onClose: () => void }) {
       const n = normalise(r.raw, { provider: r.provider, model: r.model, when: TODAY, how: images.length ? 'screenshot' : 'pasted text', url });
       setD({ ...n.listing, id: `read-${Date.now().toString(36)}` });
       setProblems(n.problems);
-      setReadBy(`${r.provider} (${r.model})${r.cached ? ', from cache' : ''}`);
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -108,13 +104,7 @@ export function AddListing({ onClose }: { onClose: () => void }) {
 
         <section className="sheet-sec">
           <h3>1. Read it from the listing</h3>
-          {health === 'checking' && <p className="small muted">Checking for the listing reader…</p>}
-          {health === null && (
-            <p className="small muted">
-              The AI listing reader is not answering right now (it needs a connection, and its free daily reads may be used up).
-              You can still type the numbers from the listing below.
-            </p>
-          )}
+          {health === null && <p className="small muted">Reading screenshots isn't available right now. Type the details below.</p>}
           {live && (
             <>
               <div className={`drop ${busy ? 'busy' : ''}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}
@@ -135,17 +125,15 @@ export function AddListing({ onClose }: { onClose: () => void }) {
               <input className="urlin" placeholder="Listing link (optional)" value={url} onChange={(e) => setUrl(e.target.value)} />
               <div className="row" style={{ gap: 10, marginTop: 8 }}>
                 <button className="btn primary" disabled={busy || (!images.length && !text.trim())} onClick={read}>{busy ? 'Reading…' : 'Read listing'}</button>
-                <span className="small muted">Read by {health.providers.join(', then ')} through our server. Usually 5 to 30 seconds.</span>
               </div>
-              <p className="small muted" style={{ margin: '6px 0 0' }}>Your screenshots and text are sent to these AI services to be read. Our server keeps only the values read from them, so the same listing is not read twice. Crop out your address, phone number and anything else personal first.</p>
+              <p className="small muted" style={{ margin: '6px 0 0' }}>Screenshots are read online. Crop out your address and phone number first.</p>
               {err && <p className="small" style={{ color: 'var(--no)' }}>{err}</p>}
             </>
           )}
         </section>
 
         <section className="sheet-sec">
-          <h3>2. Check every number</h3>
-          {readBy && <p className="small">Read by {readBy}. Values marked <span className="src stated ai">read by AI, check</span> show what they were read from when you hover. Fix anything that is wrong.</p>}
+          <h3>2. Check the details</h3>
           {problems.length > 0 && <ul className="problems small">{problems.map((p, i) => <li key={i}>{p}</li>)}</ul>}
           <div className="grid2">
             <label className="field wide"><span className="small muted">Name</span><input value={d.titleEn} onChange={(e) => set({ titleEn: e.target.value })} placeholder="e.g. 3-seat fabric sofa" /></label>
@@ -193,7 +181,7 @@ export function AddListing({ onClose }: { onClose: () => void }) {
             <Num label="Carry upstairs" unit="RM" s={d.upstairsFee} onChange={(upstairsFee) => set({ upstairsFee })} />
             <Num label="Assembly" unit="RM" s={d.assemblyFee} onChange={(assemblyFee) => set({ assemblyFee })} />
           </div>
-          <p className="small muted">Leave a box empty when the listing doesn't say. Unknown is an answer: the verdicts will say what to ask the seller.</p>
+          <p className="small muted">Leave blank anything the listing doesn't say.</p>
           {d.missing.length > 0 && (
             <>
               <h4>Ask the seller</h4>

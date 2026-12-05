@@ -65,16 +65,16 @@ export function PhotoMeasure({ title, where, min, max, onUse, onClose }: {
           <div className="pm-sheet" aria-hidden="true"><span>A4</span></div>
           <h2>Measure from a photo</h2>
           <ol className="pm-steps">
-            <li>Tape a sheet of <strong>A4 paper</strong> flat on {where}. A plain, unfolded sheet works best.</li>
-            <li>Stand back and hold the phone <strong>square to the wall</strong>, so the sheet and both ends of what you're measuring are in the photo. Use the normal 1× lens (the 0.5× lens bends straight lines), and turn the phone sideways for a long wall.</li>
-            <li>Take the photo, then drag the dots onto the sheet's corners and the two ends.</li>
+            <li>Tape a sheet of <strong>A4 paper</strong> flat on {where}.</li>
+            <li>Hold the phone <strong>square to the wall</strong> with the 1× lens, so the sheet and both ends are in the photo.</li>
+            <li>Drag the dots onto the sheet's corners and the two ends.</li>
           </ol>
           <label className="btn primary large pm-pick">
             Take or choose a photo
             <input type="file" accept="image/*" capture="environment" onChange={(e) => pick(e.target)} className="vh" />
           </label>
           {loadErr && <div className="small" style={{ color: 'var(--no)' }}>{loadErr}</div>}
-          <div className="small muted" style={{ maxWidth: 420, textAlign: 'center' }}>The photo stays on this phone. Only points on the same wall as the sheet measure correctly.</div>
+          <div className="small muted" style={{ maxWidth: 420, textAlign: 'center' }}>The photo stays on this phone.</div>
         </div>
       ) : (
         <>
@@ -92,14 +92,13 @@ export function PhotoMeasure({ title, where, min, max, onUse, onClose }: {
             {cm !== null && !outOfRange && <div className="pm-reading" aria-live="polite">{Math.round(cm)} cm</div>}
           </DotPhoto>
           <div className="pm-bottom">
-            <div className="small"><span className="dot blue" /> Drag the four blue dots onto the corners of the A4 sheet. <span className="dot orange" /> Drag Start and End onto the ends of what you're measuring, where they touch the wall itself (not inside a door or window recess).</div>
+            <div className="small"><span className="dot blue" /> Sheet corners <span className="dot orange" /> Start and end, on the wall itself</div>
             {reading?.problem && <div className="small" style={{ color: 'var(--no)' }}>{reading.problem}</div>}
             {outOfRange && <div className="small" style={{ color: 'var(--no)' }}>This reads {Math.round(cm!)} cm, outside {min}–{max} cm. Check the dots, or try "Flip long side".</div>}
-            {small && <div className="small" style={{ color: 'var(--close)' }}>The sheet is small next to this length, so a small slip of a dot changes the reading a lot. Check it with a tape, or take a photo with the sheet nearer the ends.</div>}
+            {small && <div className="small" style={{ color: 'var(--close)' }}>The sheet is small next to this length. Check it with a tape.</div>}
             <div className="row wrap" style={{ gap: 8 }}>
               <button className="btn small-btn" onClick={() => setTurned((t) => !t)} aria-pressed={turned} title="Use if the reading is clearly wrong: the sheet’s long side is read the other way round">Flip long side</button>
               <label className="btn small-btn">Another photo<input type="file" accept="image/*" capture="environment" onChange={(e) => pick(e.target)} className="vh" /></label>
-              <span className="small muted">Photo readings haven't been checked against a tape yet. Check tight spots by hand.</span>
             </div>
           </div>
         </>

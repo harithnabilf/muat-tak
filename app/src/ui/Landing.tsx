@@ -241,9 +241,9 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
       <section className="l-sec">
         <div className="l-wrap">
           <div className="grid-row g-4">
-            <Stat to={CATALOG.length + LISTINGS.length} label={<><b>saved listings</b> to try, IKEA and Lazada, read on 5 Dec 2026</>} />
-            <Stat to={12} unit="/12" label={<><b>IKEA box sizes</b> the AI reader got right from the product page</>} />
-            <Stat to={0} label={<><b>AI calls</b> in a verdict. Muat and Berbaloi are plain arithmetic.</>} />
+            <Stat to={CATALOG.length + LISTINGS.length} label={<><b>listings</b> to try from IKEA and Lazada</>} />
+            <Stat to={4} label={<><b>shops</b>: IKEA, Lazada, Shopee and Taobao</>} />
+            <Stat to={5} label={<><b>ways to measure</b> your room, from a tape to a floor plan</>} />
           </div>
         </div>
       </section>
