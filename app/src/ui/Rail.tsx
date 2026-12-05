@@ -4,6 +4,7 @@
 // chosen listing.
 import { useRef, useState } from 'react';
 import type { Listing } from '../data/types';
+import { SparkIcon } from '../chat/AskGemini';
 import { KindIcon, fmtRM } from './bits';
 
 type Cat = 'sofa' | 'storage' | 'desk' | 'bed' | 'other';
@@ -32,13 +33,15 @@ function Chip({ l, active, onClick }: { l: Listing; active: boolean; onClick: ()
   );
 }
 
-export function Rail({ items, activeId, onPick, onBrowse, onAdd, catalogCount }: {
+export function Rail({ items, activeId, onPick, onBrowse, onAdd, catalogCount, onAsk }: {
   items: Listing[];
   activeId: string;
   onPick: (id: string) => void;
   onBrowse: () => void;
   onAdd: () => void;
   catalogCount: number;
+  /** Opens Ask Gemini. */
+  onAsk?: () => void;
 }) {
   const [cat, setCat] = useState<Cat | 'all'>('all');
   const row = useRef<HTMLDivElement>(null);
@@ -59,6 +62,12 @@ export function Rail({ items, activeId, onPick, onBrowse, onAdd, catalogCount }:
         ))}
       </div>
       <div className="rail" role="list" ref={row}>
+        {onAsk && (
+          <button className="chip add browse ask-chip" onClick={onAsk} role="listitem">
+            <div className="thumb" aria-hidden="true"><SparkIcon size={22} /></div>
+            <div><div className="t1">Ask Gemini</div><div className="t2">Say what you need, get a pick</div></div>
+          </button>
+        )}
         <button className="chip add browse" onClick={() => { setCat('all'); onBrowse(); }} role="listitem">
           <div className="thumb" aria-hidden="true"><KindIcon kind="drawers" /></div>
           <div><div className="t1">Browse {catalogCount} more</div><div className="t2">Lazada catalogue: which fit your room</div></div>
