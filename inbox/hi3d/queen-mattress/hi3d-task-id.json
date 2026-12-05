@@ -8,5 +8,5 @@
  "source": "seller's product photo (gallery-01), title text cropped off, 512 px WEBP",
  "model_page": "https://www.hi3d.ai/3d-model/8e4b839f71c4405ea3526c263432b92b",
  "web_model": "app/public/models/lazada-spinarez-mattress-hi3d.glb",
- "repair": "Hi3D made it with the long side front to back: turned 90 degrees about the vertical (tools/hi3d-fix.mjs --turn 90) before shrinking."
+ "repair": "Hi3D made it with the long side front to back, about a quarter too thick and an eighth too wide: stretched to the listed 150 x 25.4 x 190 cm, then turned 90 degrees about the vertical (tools/hi3d-fix.mjs --fit 150 25.4 190 --turn 90) before shrinking."
 }

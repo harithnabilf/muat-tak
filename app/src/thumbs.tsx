@@ -18,6 +18,7 @@ declare global {
     thumbReady?: boolean;
     thumbCapture?: (px: number) => string;
     thumbTargets?: string[];
+    thumbProportions?: { l: number; w: number; h: number };
   }
 }
 
@@ -97,7 +98,7 @@ function Shot() {
         {/* The Hi3D model only counts as loaded once it has measured itself; until then (or if it
             fails) Furniture shows the stand-in, which must never be saved as the listing's picture. */}
         <Furniture kind={kind} l={L} w={W} h={H} colour={listing?.colour} glb={listing?.model?.glb} showBox={false}
-          onProportions={listing?.model ? () => setLoaded(true) : undefined} />
+          onProportions={listing?.model ? (r) => { window.thumbProportions = r; setLoaded(true); } : undefined} />
       </group>
       {floor && <ContactShadows position={[0, -0.2, 0]} scale={[floor[0] * 1.25, floor[1] * 1.6]} far={Math.max(40, H * 0.6)} blur={2.6} opacity={0.42} resolution={512} />}
     </>

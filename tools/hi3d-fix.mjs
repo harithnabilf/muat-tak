@@ -1,5 +1,8 @@
 // Repairs to a raw Hi3D GLB, made before tools/shrink-hi3d.sh shrinks it.
-//   node tools/hi3d-fix.mjs in.glb out.glb [--back-panel] [--texture clean.png] [--matte] [--turn degrees]
+//   node tools/hi3d-fix.mjs in.glb out.glb [--fit x y z] [--back-panel] [--texture clean.png] [--matte] [--turn degrees]
+//   --fit x y z      the mesh stretched to the listing's stated size (cm across, high, front to back, in
+//                    the model's own axes), when Hi3D's proportions from one photo are off by more than the
+//                    app's 12% check: the listing's numbers are the truth, the mesh is only its picture
 //   --back-panel     a plain white panel across the back (lowest z) inside the item's outline (BILLY's had holes)
 //   --texture png    the base colour texture replaced by a cleaned copy (marks painted out)
 //   --matte          the metal/roughness map dropped for a plain painted finish
@@ -19,11 +22,23 @@ for (const n of root.listNodes()) {
 }
 const prim = root.listMeshes()[0].listPrimitives()[0];
 const arr = prim.getAttribute('POSITION').getArray();
-let min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-for (let i = 0; i < arr.length; i += 3) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], arr[i + k]); max[k] = Math.max(max[k], arr[i + k]); }
-console.log('bbox', min.map((v) => v.toFixed(3)), max.map((v) => v.toFixed(3)));
+let min, max;
+const measure = () => {
+  min = [Infinity, Infinity, Infinity]; max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < arr.length; i += 3) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], arr[i + k]); max[k] = Math.max(max[k], arr[i + k]); }
+  console.log('bbox', min.map((v) => v.toFixed(3)), max.map((v) => v.toFixed(3)));
+};
+measure();
 for (let o = 0; o < opts.length; o++) {
-  if (opts[o] === '--back-panel') {
+  if (opts[o] === '--fit') {
+    const want = [Number(opts[++o]), Number(opts[++o]), Number(opts[++o])];
+    const s = want.map((v, k) => v / (max[k] - min[k]));
+    const top = Math.max(...s);
+    for (let i = 0; i < arr.length; i += 3) for (let k = 0; k < 3; k++) arr[i + k] *= s[k] / top;
+    prim.getAttribute('POSITION').setArray(arr);
+    console.log('stretched', s.map((v) => (v / top).toFixed(3)));
+    measure();
+  } else if (opts[o] === '--back-panel') {
     const inset = 0.006, th = 0.006;
     const x0 = min[0] + inset, x1 = max[0] - inset, y0 = min[1] + inset, y1 = max[1] - inset, z0 = min[2] + 0.002, z1 = z0 + th;
     const P = [], N = [], I = [];

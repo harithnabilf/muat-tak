@@ -8,5 +8,5 @@
  "source": "IKEA product photo (main image on ikea.com/my), trimmed, 512 px WEBP",
  "model_page": "https://www.hi3d.ai/3d-model/c7cc92bcd6244ad6ae1ca40497a2f9b0",
  "web_model": "app/public/models/ikea-billy-hi3d.glb",
- "repair": "Back panel had holes: a plain white panel added inside the back (tools/hi3d-fix.mjs --back-panel) before shrinking."
+ "repair": "Back panel had holes and the bookcase came out about a fifth too deep: stretched to the listed 80 x 202 x 28 cm and a plain white panel added inside the back (tools/hi3d-fix.mjs --fit 80 202 28 --back-panel) before shrinking."
 }

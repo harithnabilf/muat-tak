@@ -7,5 +7,6 @@
  "created_utc": "2026-12-05T14:01Z",
  "source": "seller's photo (source.jpg) cropped to the wardrobe; the seller's logo across the doors painted out by blending the door colour; 512 px WEBP",
  "model_page": "https://www.hi3d.ai/3d-model/361c4b88b29b4c86840312df360a7261",
- "web_model": "app/public/models/lazada-essehome-wardrobe-hi3d.glb"
+ "web_model": "app/public/models/lazada-essehome-wardrobe-hi3d.glb",
+ "repair": "Hi3D's wardrobe came out about a quarter too wide and deep for its height: stretched to the listed 60 x 178 x 42 cm (tools/hi3d-fix.mjs --fit 60 178 42) before shrinking."
 }

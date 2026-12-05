@@ -103,7 +103,11 @@ try {
     if (!url?.startsWith('data:image/webp') || cover < 0.05) throw new Error(`${t.name}: blank picture (${Math.round(cover * 100)}% drawn)`);
     const bytes = Buffer.from(url.split(',')[1], 'base64');
     writeFileSync(join(OUT, `${t.name}.webp`), bytes);
-    console.log(`${t.name}.webp  ${(bytes.length / 1024).toFixed(1)} kB  ${Math.round(cover * 100)}% of the square`);
+    // The model's size against the listing's, as the app measures it: off by more than 12% and the
+    // app tells the person their variant may be wrong, so it is worth knowing here first.
+    const p = await evaluate('window.thumbProportions');
+    const fit = p ? `  model l ${Math.round(p.l * 100)}% w ${Math.round(p.w * 100)}% h ${Math.round(p.h * 100)}% of the listing${[p.l, p.w, p.h].some((v) => Math.abs(v - 1) > 0.12) ? '  OFF BY MORE THAN 12%' : ''}` : '';
+    console.log(`${t.name}.webp  ${(bytes.length / 1024).toFixed(1)} kB  ${Math.round(cover * 100)}% of the square${fit}`);
   }
 } finally {
   ws?.close();
