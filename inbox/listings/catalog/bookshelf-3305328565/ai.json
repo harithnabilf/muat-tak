@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "12 Box - White",
+ "assembled": {
+  "l": 117.0,
+  "w": 29.0,
+  "h": 175.0,
+  "source": "desc-04.png",
+  "quote": "(L)117x (W)29 x (H)175"
+ },
+ "all_variant_sizes": "12 Box: L 1170 x W 290 x H 1750 mm (converted from mm in variant-chosen.png); 8 Box: L 79 x W 29 x H 175 cm (from desc-05.png)",
+ "weight_kg": {
+  "value": 35.0,
+  "source": "desc-04.png",
+  "quote": "35.0"
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "ADULT ASSEMBLY REQUIRED",
+ "material": "Engineered wood solid board",
+ "delivery_note": "Delivery ke Ground Floor sahaja, naik tingkat ada cas tambahan.",
+ "hi3d_image": "desc-01.png",
+ "hi3d_reason": "Shows the 12 box white bookshelf straight on with clear dimensions.",
+ "description_en": "This EsseHome 12 Box Bookshelf features a sturdy engineered wood solid board construction with a 2-side laminate finish. It provides ample storage across twelve compartments designed to fit lever arch files and keep your space organized.",
+ "_model": "gemini-flash-lite-latest"
+}

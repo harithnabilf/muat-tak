@@ -17,3 +17,7 @@ dist/
 
 # Raw Hi3D exports are tens of MB each; commit only the optimised models
 inbox/hi3d/**/*.glb
+
+# The Lazada catalogue's full-size photos are about 340 MB; they stay on Harith's laptop.
+# Each item's listing.json, ai.json and url.txt are committed.
+inbox/listings/catalog/*/images/

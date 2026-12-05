@@ -1,0 +1,35 @@
+{
+ "chosen_variant": "White",
+ "assembled": {
+  "l": 45.5,
+  "w": 55.0,
+  "h": 80.0,
+  "source": "desc-01.png",
+  "quote": "L45.5 x W55 x H80"
+ },
+ "all_variant_sizes": "",
+ "weight_kg": {
+  "value": 4.25,
+  "source": "text",
+  "quote": "Weight: 4.25KG"
+ },
+ "package": [
+  {
+   "l": 48.0,
+   "w": 47.0,
+   "h": 47.0,
+   "kg": null,
+   "source": "text",
+   "quote": "Carton Size: 48cm(L) x 47cm(W) x 47cm(H)"
+  }
+ ],
+ "boxes_count": 1,
+ "ships_assembled": "no",
+ "assembly_quote": "Simple assembly required. With assembled legs, only screw them in seat to complete whole installation",
+ "material": "Polypropylene (PP) with Wood Leg",
+ "delivery_note": "Locations must be accessible by lift. If no lift is available, will have additional charge per floor and applied per item.",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Clear white chair, three-quarter view, plain background, no badges.",
+ "description_en": "This modern designer office and home chair is made of heavy-duty molded polypropylene plastic with sturdy wood legs. It features an ergonomic curved seat design that provides excellent back support and suits various interior décors.",
+ "_model": "gemini-flash-lite-latest"
+}

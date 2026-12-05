@@ -1,14 +1,16 @@
-// The rented room in 3D at true scale (cm). Tap a piece to select it, drag it on the floor (5 cm grid,
-// inside the walls, the same rules as the plan); door swings and the narrowest walkways are recomputed
-// on every move by the deterministic checks in muat/roomChecks.
+// The rented room in 3D at true scale (cm). Tap a piece to select it, drag it on the floor with a mouse or
+// a finger: it follows smoothly and lands on the 5 cm grid, inside the walls (the same rules as the plan);
+// door swings and the narrowest walkways are recomputed as it moves by the deterministic checks in
+// muat/roomChecks.
 import { Line, OrbitControls } from '@react-three/drei';
-import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { FixedItem, Room } from '../data/types';
-import { placeOnFloor } from '../muat/place';
+import { followOnFloor, placeOnFloor } from '../muat/place';
 import { footprint, itemDoorSwings, roomDoorSwings, type MuatResult, type Placed, type Swing } from '../muat/roomChecks';
 import { Furniture } from './Furniture';
+import { PrayerMat } from './PrayerMat';
 import { Label3D } from './Label3D';
 import { planks, StudioLight } from './look';
 
@@ -131,8 +133,13 @@ function WalkwayMark({ pinch, width, state, target, rects, room }: { pinch: { x:
 export const NEW_ITEM = 'item';
 const SELECT_BLUE = '#a0701f';
 const FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-/** A press turns into a drag only after this much travel, so a tap just selects (HIG: about 3 pt). */
-const DRAG_START_PX = 4;
+/** A press turns into a drag only after this much travel, so a tap just selects (HIG: about 3 pt).
+ *  A fingertip wobbles more than a mouse, so a touch needs a little more. */
+const DRAG_START_PX = 4, DRAG_START_TOUCH_PX = 8;
+/** While a piece is dragged it is drawn under the pointer every frame, and its spot goes to the checks
+ *  (door swings, walkways, the verdict) at most this often, or less often when they take longer than
+ *  that, so a slow phone keeps the piece under the finger instead of waiting for every check. */
+const CHECK_EVERY_MS = 50;
 
 /** A blue footprint on the floor under the selected piece (same blue as the plan's selection). */
 function SelectRing({ l, w }: { l: number; w: number }) {
@@ -149,37 +156,98 @@ function SelectRing({ l, w }: { l: number; w: number }) {
   );
 }
 
-interface Drag { id: string; pointerId: number; grab: [number, number]; at: [number, number]; moved: boolean }
+interface Drag { id: string; pointerId: number; from: [number, number]; touch: boolean; grab: [number, number]; at: [number, number]; moved: boolean; released: boolean }
+/** Where the pointer wants the piece: drawn at `draw` (smooth), lands on `land` (the 5 cm grid). */
+type Pull = { draw: [number, number]; land: [number, number] };
 
-/** Follows the pointer that started a drag anywhere on the page, so it never slips off a piece. */
-function DragRig({ drag, onMove, onEnd }: { drag: Drag | null; onMove: (d: Drag, x: number, y: number) => void; onEnd: () => void }) {
+/** Follows the pointer that started a drag anywhere on the page, so it never slips off a piece. The piece
+ *  is moved on its three.js group every frame, without a React render; the room and its checks hear of
+ *  the spot it would land on as often as they can keep up, and always when it is let go. */
+function DragRig({ drag, groups, pull, onLand, onEnd }: {
+  drag: Drag | null;
+  groups: React.RefObject<Map<string, THREE.Group>>;
+  pull: (d: Drag, fx: number, fy: number) => Pull | null;
+  onLand: (id: string, x: number, y: number) => void;
+  onEnd: () => void;
+}) {
   const { camera, gl } = useThree();
-  const cb = useRef({ onMove, onEnd });
-  cb.current = { onMove, onEnd };
+  const cb = useRef({ pull, onLand, onEnd });
+  cb.current = { pull, onLand, onEnd };
+  const live = useRef<{ id: string; draw: [number, number] } | null>(null);
+
+  // Before anything else in the frame (labels read the piece's position), and after any render that
+  // put the piece back on its last checked spot.
+  useFrame(() => {
+    const l = live.current;
+    if (l) groups.current.get(l.id)?.position.set(l.draw[0], 0, -l.draw[1]);
+  }, -1);
+
   useEffect(() => {
     if (!drag) return;
+    // A quick tap can be over before this effect runs: the press is then just a selection.
+    if (drag.released) { cb.current.onEnd(); return; }
     const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
+    // `sent` is the spot the room was last told of, starting where the piece stood. Moves are compared
+    // with it, not with the room's props: a slow render can leave those a step behind what was sent.
+    let pending: [number, number] | null = null, sent: [number, number] = drag.from;
+    let sentAt = -Infinity, cost = 0, timer = 0;
+    const send = () => {
+      timer = 0;
+      if (!pending) return;
+      const [x, y] = pending;
+      pending = null;
+      sent = [x, y];
+      const t0 = performance.now();
+      sentAt = t0;
+      cb.current.onLand(drag.id, x, y);
+      // React applies the move in a microtask queued during onLand; this one runs after it.
+      queueMicrotask(() => { cost = performance.now() - t0; });
+    };
     const move = (ev: PointerEvent) => {
       if (ev.pointerId !== drag.pointerId) return;
+      if (ev.pointerType === 'mouse' && ev.buttons === 0) { end(ev); return; } // let go where no pointerup reached the page
       if (!drag.moved) {
-        if (Math.hypot(ev.clientX - drag.at[0], ev.clientY - drag.at[1]) < DRAG_START_PX) return;
+        if (Math.hypot(ev.clientX - drag.at[0], ev.clientY - drag.at[1]) < (drag.touch ? DRAG_START_TOUCH_PX : DRAG_START_PX)) return;
         drag.moved = true;
       }
       const r = gl.domElement.getBoundingClientRect();
       ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
       rc.setFromCamera(ndc, camera);
-      if (rc.ray.intersectPlane(FLOOR, hit)) cb.current.onMove(drag, hit.x, -hit.z);
+      if (!rc.ray.intersectPlane(FLOOR, hit)) return;
+      const p = cb.current.pull(drag, hit.x, -hit.z);
+      if (!p) return;
+      live.current = { id: drag.id, draw: p.draw };
+      if (p.land[0] === sent[0] && p.land[1] === sent[1]) { pending = null; return; }
+      pending = p.land;
+      const wait = Math.max(CHECK_EVERY_MS, 2 * cost) - (performance.now() - sentAt);
+      if (wait <= 0) { window.clearTimeout(timer); send(); }
+      else if (!timer) timer = window.setTimeout(send, wait);
     };
-    const end = (ev: PointerEvent) => { if (ev.pointerId === drag.pointerId) cb.current.onEnd(); };
+    // Land the piece: tell the room the last spot, and put the piece on it. If that spot is the one last
+    // sent, the room's props don't change and nothing else would move the piece off where it was drawn.
+    // Also runs when this drag is cut short (another finger presses another piece, the view closes).
+    const settle = () => {
+      window.clearTimeout(timer);
+      send();
+      const l = live.current;
+      if (l) groups.current.get(l.id)?.position.set(sent[0], 0, -sent[1]);
+      live.current = null;
+    };
+    const end = (ev: PointerEvent) => {
+      if (ev.pointerId !== drag.pointerId) return;
+      settle();
+      cb.current.onEnd();
+    };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
     return () => {
+      settle();
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
     };
-  }, [drag, camera, gl]);
+  }, [drag, camera, gl, groups]);
   return null;
 }
 
@@ -221,16 +289,33 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
     const p = e.ray.intersectPlane(FLOOR, new THREE.Vector3());
     if (!p) return;
     if (orbit.current) orbit.current.enabled = false; // before the camera sees this press move
-    setDrag({ id, pointerId: e.pointerId, grab: [p.x - it.x, -p.z - it.y], at: [e.clientX, e.clientY], moved: false });
+    const d: Drag = { id, pointerId: e.pointerId, from: [it.x, it.y], touch: e.pointerType === 'touch', grab: [p.x - it.x, -p.z - it.y], at: [e.clientX, e.clientY], moved: false, released: false };
+    // The rig starts listening only after the next render; a tap on a slow phone can end before that.
+    // Without this the piece would stay stuck to the next pointer and the camera stay locked.
+    const up = (ev: PointerEvent) => {
+      if (ev.pointerId !== d.pointerId) return;
+      d.released = true;
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+    };
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    setDrag(d);
   };
-  const onDragMove = (d: Drag, fx: number, fy: number) => {
+  const pull = (d: Drag, fx: number, fy: number): Pull | null => {
     const it = pieceOf(d.id);
-    if (!it) return;
-    const [x, y] = placeOnFloor(room, it, fx - d.grab[0], fy - d.grab[1]);
-    if (x === it.x && y === it.y) return;
-    if (d.id === NEW_ITEM) onMove?.(x, y);
-    else onMoveFixed?.(d.id, x, y);
+    if (!it) return null;
+    const x = fx - d.grab[0], y = fy - d.grab[1];
+    return { draw: followOnFloor(room, it, x, y), land: placeOnFloor(room, it, x, y) };
   };
+  const onLand = (id: string, x: number, y: number) => {
+    const it = pieceOf(id);
+    if (!it) return; // the rig only sends a spot that differs from the one it sent before
+    if (id === NEW_ITEM) onMove?.(x, y);
+    else onMoveFixed?.(id, x, y);
+  };
+  const groups = useRef(new Map<string, THREE.Group>());
+  const groupRef = (id: string) => (g: THREE.Group | null) => { if (g) groups.current.set(id, g); else groups.current.delete(id); };
   const onDragEnd = () => {
     setDrag(null);
     if (orbit.current) orbit.current.enabled = true;
@@ -243,7 +328,8 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
   const cursor = drag?.moved ? 'grabbing' : hover ? 'grab' : undefined;
 
   return (
-    <Canvas shadows="soft" camera={{ position: [room.width * 0.5 + 60, 520, 300], fov: 40, near: 5, far: 5000 }} dpr={[1, 2]} style={{ cursor }}
+    <Canvas shadows="soft" camera={{ position: [room.width * 0.5 + 60, 520, 300], fov: 40, near: 5, far: 5000 }} dpr={[1, 2]}
+      style={{ cursor, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}
       onPointerMissed={() => onSelect?.(null)}>
       <color attach="background" args={['#f3f3f5']} />
       <StudioLight span={Math.max(room.width, room.depth) * 0.75} centre={[room.width / 2, 0, -room.depth / 2]} />
@@ -252,12 +338,12 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
         <planeGeometry args={[room.width, room.depth]} />
         <meshStandardMaterial map={planks([room.width / 120, room.depth / 120])} roughness={0.55} />
       </mesh>
-      <DragRig drag={drag} onMove={onDragMove} onEnd={onDragEnd} />
+      <DragRig drag={drag} groups={groups} pull={pull} onLand={onLand} onEnd={onDragEnd} />
       <Walls room={room} />
       {room.fixed.map((f) => {
         const sel = selected === f.id;
         return (
-          <group key={f.id} position={[f.x, 0, -f.y]} rotation-y={rotY(f.rot)} onPointerDown={onDown(f.id)} {...hoverProps(f.id)}>
+          <group key={f.id} ref={groupRef(f.id)} position={[f.x, 0, -f.y]} rotation-y={rotY(f.rot)} onPointerDown={onDown(f.id)} {...hoverProps(f.id)}>
             <Furniture kind={f.kind} l={f.l} w={f.w} h={f.h} colour={f.colour} boxColour={sel ? SELECT_BLUE : '#86868b'} />
             {sel && <SelectRing l={f.l} w={f.w} />}
             <Label3D position={[0, f.h + 16, 0]} className={`label3d ${sel ? 'sel' : ''}`}>{f.label}</Label3D>
@@ -265,8 +351,14 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
         );
       })}
       {swings.map((s) => <SwingArc key={s.id} s={s} maxAngle={result.swings.find((r) => r.swing.id === s.id)?.maxAngle ?? 90} />)}
+      {result.prayer?.spot && (
+        <group>
+          <PrayerMat spot={result.prayer.spot} tight={result.prayer.state === 'close'} />
+          <Label3D position={[result.prayer.spot.x, 14, -result.prayer.spot.y]} className={`label3d ${result.prayer.state === 'close' ? 'amber' : 'green'}`}>Prayer spot · faces the qibla you set</Label3D>
+        </group>
+      )}
       {item && (
-        <group position={[item.x, 0, -item.y]} rotation-y={rotY(item.rot)} onPointerDown={onDown(NEW_ITEM)} {...hoverProps(NEW_ITEM)}>
+        <group ref={groupRef(NEW_ITEM)} position={[item.x, 0, -item.y]} rotation-y={rotY(item.rot)} onPointerDown={onDown(NEW_ITEM)} {...hoverProps(NEW_ITEM)}>
           <group ref={itemRef}>
             <Furniture kind={itemKind} l={item.l} w={item.w} h={item.h} colour={itemColour} glb={itemGlb} boxColour={bad ? '#d70015' : selected === NEW_ITEM ? SELECT_BLUE : '#1d1d1f'} onProportions={onProportions} />
           </group>

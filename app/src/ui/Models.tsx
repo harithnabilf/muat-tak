@@ -1,7 +1,7 @@
 // /models: the Hi3D creations, each scaled to the listing's true size inside its dimension box.
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { useRef, useState, type ComponentRef, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type KeyboardEvent } from 'react';
 import * as THREE from 'three';
 import { HI3D_MODELS, HI3D_WORKFLOW } from '../data/models';
 import type { Listing } from '../data/types';
@@ -18,6 +18,17 @@ function Viewer({ l, glb }: { l: Listing; glb?: string }) {
   // The wheel zooms only after a click inside the viewer, so scrolling the page past it still scrolls.
   const [zoom, setZoom] = useState(false);
   const ctrl = useRef<ComponentRef<typeof OrbitControls>>(null);
+  // Every listing has a model, so the page holds a dozen viewers. Each 3D view is made only while it
+  // is on or near the screen: phones allow few at once, and the rest would load for nothing.
+  const box = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '300px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const r = Math.max(L, W, H);
   const off = prop && (Math.abs(prop.l - 1) > 0.12 || Math.abs(prop.w - 1) > 0.12 || Math.abs(prop.h - 1) > 0.12);
   const size = `${Math.round(L)} × ${Math.round(W)} × ${l.assembled.h.value === null ? '?' : Math.round(H)} cm`;
@@ -39,6 +50,7 @@ function Viewer({ l, glb }: { l: Listing; glb?: string }) {
 
   return (
     <div
+      ref={box}
       className={`viewer${zoom ? ' zoom' : ''}`}
       tabIndex={0}
       role="application"
@@ -49,13 +61,13 @@ function Viewer({ l, glb }: { l: Listing; glb?: string }) {
       onBlur={() => setZoom(false)}
       onKeyDown={onKey}
     >
-      <Canvas shadows="soft" camera={{ position: [r * 1.3, r * 0.9, r * 1.5], fov: 35, near: 1, far: 5000 }} dpr={[1, 2]}>
+      {near && <Canvas shadows="soft" camera={{ position: [r * 1.3, r * 0.9, r * 1.5], fov: 35, near: 1, far: 5000 }} dpr={[1, 2]}>
         <StudioLight span={r} />
         <mesh rotation-x={-Math.PI / 2} receiveShadow><circleGeometry args={[r * 1.2, 48]} /><meshStandardMaterial color="#e9e6e0" /></mesh>
         <Furniture kind={l.kind} l={L} w={W} h={H} colour={l.colour} glb={glb} onProportions={setProp} />
         <Label3D position={[0, H + 14, 0]}>{size}</Label3D>
         <OrbitControls ref={ctrl} autoRotate={!reducedMotion()} autoRotateSpeed={0.8} target={[0, H / 2, 0]} enablePan={false} enableZoom={zoom} minDistance={r * 0.8} maxDistance={r * 4} />
-      </Canvas>
+      </Canvas>}
       <div className="viewer-hint small" aria-hidden="true">{zoom ? 'Scroll to zoom' : 'Drag to turn · click to zoom'}</div>
       {prop && (
         <div className={`viewer-note small${off ? ' off' : ''}`}>
@@ -73,7 +85,7 @@ export function ModelsPage({ listings }: { listings: Listing[] }) {
   return (
     <div className="models">
       <header className="topbar">
-        <a className="logo-link" href="#/home"><Logo height={24} /><small>Will it fit?</small></a>
+        <a className="logo-link" href="#/"><Logo height={24} /><small>Will it fit?</small></a>
         <div className="center" style={{ fontWeight: 600 }}>{made.length ? 'Hi3D models' : '3D models'}</div>
         <div className="right"><a className="btn" href="#">Back to the app</a></div>
       </header>

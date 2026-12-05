@@ -18,12 +18,6 @@ export interface ConfirmedPlan {
 }
 
 type Src = 'label' | 'drawing' | 'typical';
-const SRC: Record<Src | 'you', [string, string, string]> = {
-  label: ['plan label', 'measured', "Read from the plan's own label"],
-  drawing: ['from drawing', 'stated', "Scaled from the drawing, so only as exact as the drawing. Check it against the plan's numbers or with a tape."],
-  typical: ['typical', 'placeholder', 'A plan shows no heights: this is a typical one. Measure it.'],
-  you: ['corrected', 'stated', 'Corrected by you'],
-};
 const WALLS = ['Door wall', 'Right wall', 'Far wall', 'Left wall'];
 
 /** A corrected wall length: pieces that stood against the far or right wall stay against it, and all stay inside. */
@@ -39,8 +33,8 @@ function refit(r: Room, p: { width?: number; depth?: number }): Room {
   };
 }
 
-function Num({ label, value, src, edited, onChange, min, max, note }: {
-  label: string; value: number; src: Src; edited: boolean; onChange: (v: number) => void; min: number; max: number; note?: string;
+function Num({ label, value, src, edited, onChange, min, max }: {
+  label: string; value: number; src: Src; edited: boolean; onChange: (v: number) => void; min: number; max: number;
 }) {
   const [text, setText] = useState<string | null>(null);
   const [err, setErr] = useState('');
@@ -54,7 +48,6 @@ function Num({ label, value, src, edited, onChange, min, max, note }: {
     setErr('');
     if (Math.abs(n - value) >= 0.05) onChange(Math.round(n * 10) / 10);
   };
-  const [t, cls, tip] = SRC[edited ? 'you' : src];
   return (
     <div className="pc-row">
       <label>
@@ -63,10 +56,9 @@ function Num({ label, value, src, edited, onChange, min, max, note }: {
           <input inputMode="decimal" value={shown} aria-label={`${label}, in cm`} aria-invalid={!!err}
             onFocus={() => setErr('')} onChange={(e) => setText(e.target.value)} onBlur={(e) => commit(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && commit((e.target as HTMLInputElement).value)} />
           <span className="unit">cm</span>
-          <span className={`src ${cls}`} title={tip}>{t}<span className="vh">: {tip}</span></span>
+          {src === 'typical' && !edited && <span className="src placeholder" title="An example height. Measure it.">example<span className="vh">: an example height, measure it</span></span>}
         </span>
       </label>
-      {note && !edited && <div className="small muted">{note}</div>}
       {err && <div className="small" style={{ color: 'var(--no)' }}>{err}</div>}
     </div>
   );
@@ -75,9 +67,9 @@ function Num({ label, value, src, edited, onChange, min, max, note }: {
 export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
   /** The room as built from the plan. */
   start: Room;
-  /** Where the two wall lengths came from, and the plan's own words for them. */
-  source: { width: Src; depth: Src; widthQuote?: string; depthQuote?: string; typed?: boolean };
-  /** Things the reader flagged for checking. */
+  /** Where the two wall lengths came from. */
+  source: { width: Src; depth: Src };
+  /** Things to check. */
   notes: string[];
   onBack: () => void;
   onConfirm: (c: ConfirmedPlan) => void;
@@ -129,20 +121,18 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
     return out;
   }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // What the person is being asked to stand behind, counted by where it came from.
-  const counts = useMemo(() => {
-    const keys: [string, Src][] = [['width', source.width], ['depth', source.depth]];
-    for (const d of r.doors) keys.push([`door:${d.id}:offset`, 'drawing'], [`door:${d.id}:width`, 'drawing']);
-    for (const w of r.windows) keys.push([`win:${w.id}:offset`, 'drawing'], [`win:${w.id}:width`, 'drawing']);
-    for (const f of r.fixed) keys.push([`fixed:${f.id}:l`, 'drawing'], [`fixed:${f.id}:w`, 'drawing'], [`fixed:${f.id}:h`, 'typical']);
-    const n = { label: 0, drawing: 0, typical: 0, you: 0 };
-    for (const [k, s] of keys) n[edited.has(k) ? 'you' : s]++;
-    return { keys, n, total: keys.length };
-  }, [r, edited, source]);
+  // Every length on this screen and where it came from.
+  const keys = useMemo(() => {
+    const out: [string, Src][] = [['width', source.width], ['depth', source.depth]];
+    for (const d of r.doors) out.push([`door:${d.id}:offset`, 'drawing'], [`door:${d.id}:width`, 'drawing']);
+    for (const w of r.windows) out.push([`win:${w.id}:offset`, 'drawing'], [`win:${w.id}:width`, 'drawing']);
+    for (const f of r.fixed) out.push([`fixed:${f.id}:l`, 'drawing'], [`fixed:${f.id}:w`, 'drawing'], [`fixed:${f.id}:h`, 'typical']);
+    return out;
+  }, [r, source.width, source.depth]);
 
   const confirm = () => {
     const measured: Record<string, MeasuredHow> = {};
-    for (const [k, s] of counts.keys) {
+    for (const [k, s] of keys) {
       if (edited.has(k)) measured[k] = 'typed';
       else if (s !== 'typical') measured[k] = 'plan';
     }
@@ -150,12 +140,6 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
   };
 
   const marker = wall !== null ? wallStart(r, wall) : null;
-  const parts = [
-    counts.n.label && `${counts.n.label} from the plan's labels`,
-    counts.n.drawing && `${counts.n.drawing} scaled from the drawing`,
-    counts.n.typical && `${counts.n.typical} typical height${counts.n.typical > 1 ? 's' : ''}`,
-    counts.n.you && `${counts.n.you} corrected by you`,
-  ].filter(Boolean).join(', ');
 
   return (
     <div className="pm pc" role="dialog" aria-modal="true" aria-label="Check the measurements">
@@ -178,26 +162,24 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
               <button aria-pressed={view === 'plan'} onClick={() => setView('plan')}>Plan</button>
             </div>
           </div>
-          <div className="small muted pc-hint">Built from your plan at true scale. Drag a piece to where it really stands. {view === 'plan' ? 'Distances along a wall start at the blue corner.' : 'Drag the floor to look around.'}</div>
+          <div className="small muted pc-hint">Drag a piece to move it.{view === 'plan' ? ' Distances along a wall start at the blue corner.' : ''}</div>
         </div>
 
         <div className="pc-list">
-          <div className="panel pc-sum">
-            <strong>{counts.total} measurements to check</strong>
-            <div className="small">{parts}. Change any that is wrong; lengths scaled from the drawing are only as exact as the drawing.</div>
-            {notes.map((t) => <div key={t} className="small pc-note">{t}</div>)}
-            {issues.map((t) => <div key={t} className="small" style={{ color: 'var(--no)' }}>{t}</div>)}
-          </div>
+          {(notes.length > 0 || issues.length > 0) && (
+            <div className="panel pc-sum">
+              {notes.map((t) => <div key={t} className="small pc-note">{t}</div>)}
+              {issues.map((t) => <div key={t} className="small" style={{ color: 'var(--no)' }}>{t}</div>)}
+            </div>
+          )}
 
           <section className="panel">
             <h2>Walls</h2>
             <Num label="Door wall, corner to corner" value={r.width} src={source.width} edited={edited.has('width')} min={100} max={1500}
-              note={source.widthQuote ? `The AI read “${source.widthQuote}” on the plan.` : source.width === 'label' ? 'As you typed it from the plan.' : undefined}
               onChange={(v) => { setR((x) => refit(x, { width: v })); mark('width'); }} />
             <Num label="Side wall, corner to corner" value={r.depth} src={source.depth} edited={edited.has('depth')} min={100} max={1500}
-              note={source.depthQuote ? `The AI read “${source.depthQuote}” on the plan.` : source.depth === 'label' ? 'As you typed it from the plan.' : "Worked out from the drawing's proportions."}
               onChange={(v) => { setR((x) => refit(x, { depth: v })); mark('depth'); }} />
-            <div className="small muted">Plan sizes are often rounded or to the middle of the walls, so the real room can be a few cm smaller. The ceiling height isn't on a plan: add it afterwards.</div>
+            <div className="small muted">Plans are often rounded{source.depth === 'drawing' && !edited.has('depth') ? ', and the side wall was worked out from the drawing' : ''}. Check tight spots with a tape.</div>
           </section>
 
           <section className="panel">
@@ -216,7 +198,7 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
                   </div>
                   {d.swingsIn && <button type="button" className="btn small-btn" onClick={() => updDoor(d.id, { hinge: d.hinge === 'start' ? 'end' : 'start' })}>Flip hinge side</button>}
                 </div>
-                <div className="small muted">Check the swing in the picture: plans often leave it out, and readers get it wrong.</div>
+                <div className="small muted">Check which way it opens: plans often leave it out.</div>
               </div>
             ))}
           </section>
@@ -262,8 +244,8 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
           )}
 
           <section className="panel">
-            <button className="btn primary large pc-go" disabled={issues.length > 0} onClick={confirm}>Confirm and use these measurements</button>
-            <div className="small muted" style={{ marginTop: 8 }}>You can still change everything in the room editor. Lengths you haven't corrected stay marked “plan”, typical heights stay marked “example”.</div>
+            <button className="btn primary large pc-go" disabled={issues.length > 0} onClick={confirm}>Use these sizes</button>
+            <div className="small muted" style={{ marginTop: 8 }}>You can change anything later.</div>
           </section>
         </div>
       </div>

@@ -6,6 +6,7 @@ import type { Listing, ListingBox, Platform, Sourced } from '../data/types';
 import { fileToDataUrl, readListing, useReaderHealth } from '../reader/api';
 import { normalise } from '../reader/normalise';
 import { useApp } from '../store';
+import type { Shared } from '../share/inbox';
 
 const TODAY = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const unknownN = (): Sourced<number> => ({ value: null, status: 'unknown', source: 'Not stated' });
@@ -27,7 +28,6 @@ function blank(): Listing {
 }
 
 function Num({ label, s, onChange, unit = 'cm' }: { label: string; s: Sourced<number>; onChange: (v: Sourced<number>) => void; unit?: string }) {
-  const ai = s.source?.startsWith('Read by');
   return (
     <label className="field">
       <span className="small muted">{label}</span>
@@ -36,24 +36,24 @@ function Num({ label, s, onChange, unit = 'cm' }: { label: string; s: Sourced<nu
           onChange={(e) => onChange(typed(e.target.value === '' ? null : Number(e.target.value), s))} />
         <span className="small muted">{unit}</span>
       </span>
-      {ai && <span className="src stated ai" title={s.source}>read by AI, check</span>}
     </label>
   );
 }
 
-export function AddListing({ onClose }: { onClose: () => void }) {
+/** `shared`: screenshots sent from the phone's share sheet, read at once. `onPlan`: it was a floor plan after all. */
+export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; shared?: Shared; onPlan?: () => void }) {
   const health = useReaderHealth();
   const addListing = useApp((s) => s.addListing);
-  const [images, setImages] = useState<string[]>([]);
-  const [text, setText] = useState('');
-  const [url, setUrl] = useState('');
+  const [images, setImages] = useState<string[]>(() => shared?.images.slice(0, 4) ?? []);
+  const [text, setText] = useState(() => shared?.text ?? '');
+  const [url, setUrl] = useState(() => shared?.url ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [d, setD] = useState<Listing>(blank);
   const [problems, setProblems] = useState<string[]>([]);
-  const [readBy, setReadBy] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const live = health !== 'checking' && health !== null;
+  const autoRead = useRef(false);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -74,13 +74,19 @@ export function AddListing({ onClose }: { onClose: () => void }) {
       const n = normalise(r.raw, { provider: r.provider, model: r.model, when: TODAY, how: images.length ? 'screenshot' : 'pasted text', url });
       setD({ ...n.listing, id: `read-${Date.now().toString(36)}` });
       setProblems(n.problems);
-      setReadBy(`${r.provider} (${r.model})${r.cached ? ', from cache' : ''}`);
     } catch (e) {
       setErr((e as Error).message);
     } finally {
       setBusy(false);
     }
   };
+
+  // Shared from the phone: the person already chose to send it here, so read it without another tap.
+  useEffect(() => {
+    if (!shared || !live || autoRead.current || !(images.length || text.trim())) return;
+    autoRead.current = true;
+    read();
+  }, [live]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (patch: Partial<Listing>) => setD((x) => ({ ...x, ...patch }));
   const setBox = (i: number, patch: Partial<ListingBox>) => setD((x) => ({ ...x, boxes: x.boxes.map((b, j) => (j === i ? { ...b, ...patch } : b)) }));
@@ -106,14 +112,18 @@ export function AddListing({ onClose }: { onClose: () => void }) {
           <button className="btn" onClick={onClose}>Close</button>
         </div>
 
+        {shared && (
+          <p className="small share-note">
+            {shared.images.length ? `Shared from your ${shared.via === 'iphone' ? 'iPhone' : 'phone'}.` : 'Shared from your phone, with no screenshot: add one below.'}
+            {shared.skipped > 0 && ` ${shared.skipped} of the images couldn't be opened here.`}
+            {onPlan && shared.images.length > 0 && <> <button className="link" onClick={onPlan}>It's a floor plan? Start your room from it</button></>}
+          </p>
+        )}
         <section className="sheet-sec">
           <h3>1. Read it from the listing</h3>
-          {health === 'checking' && <p className="small muted">Checking for the listing reader…</p>}
-          {health === null && (
-            <p className="small muted">
-              The AI listing reader is not answering right now (it needs a connection, and its free daily reads may be used up).
-              You can still type the numbers from the listing below.
-            </p>
+          {health === null && <p className="small muted">Reading screenshots isn't available right now. Type the details below.</p>}
+          {health === null && images.length > 0 && (
+            <div className="thumbs">{images.map((src, i) => <div key={i} className="thumbimg"><img src={src} alt={`Shared screenshot ${i + 1}`} /></div>)}</div>
           )}
           {live && (
             <>
@@ -135,17 +145,16 @@ export function AddListing({ onClose }: { onClose: () => void }) {
               <input className="urlin" placeholder="Listing link (optional)" value={url} onChange={(e) => setUrl(e.target.value)} />
               <div className="row" style={{ gap: 10, marginTop: 8 }}>
                 <button className="btn primary" disabled={busy || (!images.length && !text.trim())} onClick={read}>{busy ? 'Reading…' : 'Read listing'}</button>
-                <span className="small muted">Read by {health.providers.join(', then ')} through our server. Usually 5 to 30 seconds.</span>
               </div>
-              <p className="small muted" style={{ margin: '6px 0 0' }}>Your screenshots and text are sent to these AI services to be read. Our server keeps only the values read from them, so the same listing is not read twice. Crop out your address, phone number and anything else personal first.</p>
+              <p className="small muted" style={{ margin: '6px 0 0' }}>Screenshots and text are sent online to be read.{shared ? ' A shared screenshot is read as soon as it opens, so share only the listing, not your address or phone number.' : ' Crop out your address and phone number first.'}{shared?.via === 'iphone' && ' Shared from iPhone, the screenshots also passed through our server on the way here; they are deleted when you close this, or after 15 minutes.'}</p>
               {err && <p className="small" style={{ color: 'var(--no)' }}>{err}</p>}
+              {!shared && <p className="small muted" style={{ margin: '6px 0 0' }}>On your phone, you can send a screenshot here straight from the Share button. <a href="#/app">Get the app</a></p>}
             </>
           )}
         </section>
 
         <section className="sheet-sec">
-          <h3>2. Check every number</h3>
-          {readBy && <p className="small">Read by {readBy}. Values marked <span className="src stated ai">read by AI, check</span> show what they were read from when you hover. Fix anything that is wrong.</p>}
+          <h3>2. Check against the listing</h3>
           {problems.length > 0 && <ul className="problems small">{problems.map((p, i) => <li key={i}>{p}</li>)}</ul>}
           <div className="grid2">
             <label className="field wide"><span className="small muted">Name</span><input value={d.titleEn} onChange={(e) => set({ titleEn: e.target.value })} placeholder="e.g. 3-seat fabric sofa" /></label>
@@ -193,7 +202,7 @@ export function AddListing({ onClose }: { onClose: () => void }) {
             <Num label="Carry upstairs" unit="RM" s={d.upstairsFee} onChange={(upstairsFee) => set({ upstairsFee })} />
             <Num label="Assembly" unit="RM" s={d.assemblyFee} onChange={(assemblyFee) => set({ assemblyFee })} />
           </div>
-          <p className="small muted">Leave a box empty when the listing doesn't say. Unknown is an answer: the verdicts will say what to ask the seller.</p>
+          <p className="small muted">Leave blank anything the listing doesn't say.</p>
           {d.missing.length > 0 && (
             <>
               <h4>Ask the seller</h4>

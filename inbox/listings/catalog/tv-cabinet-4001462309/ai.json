@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "White140cmTV≤55in",
+ "assembled": {
+  "l": 140,
+  "w": 24,
+  "h": 38,
+  "source": "desc-11.jpg",
+  "quote": "140CM*24CM*38CM"
+ },
+ "all_variant_sizes": "120*24*38, 140*24*38, 160*24*38",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "Girls can also easily install, fun and achievement coexist.",
+ "material": "Wood",
+ "delivery_note": "",
+ "hi3d_image": "gallery-01.jpg",
+ "hi3d_reason": "Clear full view of the white 140cm TV cabinet on plain background.",
+ "description_en": "This modern Nordic-style TV cabinet is made of high-quality wood with a durable density board structure. It features a spacious tabletop, open storage compartments, and enclosed cabinet doors for organized living room storage.",
+ "_model": "gemini-flash-lite-latest"
+}

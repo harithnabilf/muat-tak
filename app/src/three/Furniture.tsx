@@ -2,8 +2,9 @@
 // it as the visual. Until a Hi3D model arrives, a stand-in is built from real parts (legs, cushions,
 // doors, a quilted top) at the listing's dimensions, with wood, fabric and metal surfaces.
 import { Edges, RoundedBox, useGLTF } from '@react-three/drei';
-import { Component, Suspense, useLayoutEffect, useMemo, type ReactNode } from 'react';
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react';
 import * as THREE from 'three';
+import { hi3dFinish } from '../data/models';
 import { cardboard, quilt, weave, woodGrain } from './look';
 
 export interface FurnitureProps {
@@ -221,16 +222,37 @@ function Parametric({ kind, l, w, h, colour = '#c8c3ba', ghost }: FurnitureProps
   return <Block p={[0, h / 2, 0]} s={[l, h, w]} c={c} r={1.5} o={o} />;
 }
 
+/**
+ * Woven cloth, keeping Hi3D's colour map (the photo's colour, with seams and piping): not metal,
+ * matte, and with the soft sheen fibres catch at grazing angles. Hi3D's own roughness map is dropped
+ * because three.js multiplies roughness by it, so it could only make the cloth shinier.
+ */
+function asFabric(src: THREE.Material): THREE.Material {
+  const s = src as THREE.MeshStandardMaterial;
+  return new THREE.MeshPhysicalMaterial({
+    name: `${s.name} (fabric)`,
+    map: s.map,
+    color: s.color,
+    metalness: 0,
+    roughness: 0.9,
+    sheen: 1,
+    sheenRoughness: 0.6,
+    sheenColor: new THREE.Color('#6b7178'),
+  });
+}
+
 function Glb({ url, l, w, h, onProportions }: FurnitureProps & { url: string }) {
   // No Draco: its decoder loads from a CDN. Models are meshopt-compressed, decoded locally.
   const { scene } = useGLTF(url, false, true);
+  const finish = hi3dFinish(url);
   // Measure the model once, before it is placed in the room, so its box is in its own space
   // (measuring after it is attached would fold in where the item stands in the room).
-  const { obj, size, centre, minY } = useMemo(() => {
+  const { obj, size, centre, minY, made } = useMemo(() => {
     const o = scene.clone(true);
     o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1);
     o.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(o);
+    const refinished = new Map<THREE.Material, THREE.Material>();
     o.traverse((c) => {
       const m = c as THREE.Mesh;
       if (!m.isMesh) return;
@@ -240,9 +262,19 @@ function Glb({ url, l, w, h, onProportions }: FurnitureProps & { url: string }) 
         m.geometry.computeVertexNormals();
         for (const mat of ([] as THREE.Material[]).concat(m.material)) { (mat as THREE.MeshStandardMaterial).flatShading = false; mat.needsUpdate = true; }
       }
+      // The clone shares materials with the cached file, so the cached ones stay as Hi3D made them.
+      if (finish === 'fabric') {
+        const swap = (mat: THREE.Material) => {
+          let f = refinished.get(mat);
+          if (!f) refinished.set(mat, (f = asFabric(mat)));
+          return f;
+        };
+        m.material = Array.isArray(m.material) ? m.material.map(swap) : swap(m.material);
+      }
     });
-    return { obj: o, size: box.getSize(new THREE.Vector3()), centre: box.getCenter(new THREE.Vector3()), minY: box.min.y };
-  }, [scene]);
+    return { obj: o, size: box.getSize(new THREE.Vector3()), centre: box.getCenter(new THREE.Vector3()), minY: box.min.y, made: [...refinished.values()] };
+  }, [scene, finish]);
+  useEffect(() => () => { for (const mat of made) mat.dispose(); }, [made]);
   useLayoutEffect(() => {
     // Uniform scale so the model sits inside the true box, centred on it and standing on the floor.
     const s = Math.min(l / size.x, h / size.y, w / size.z);
