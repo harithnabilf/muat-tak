@@ -49,6 +49,9 @@ export interface Listing {
 
 export interface Pt { x: number; y: number }
 
+/** How a length got into the room: the Android camera, Apple's Measure app, a photo with an A4 sheet, or typed (tape). */
+export type MeasuredHow = 'camera' | 'measure-app' | 'photo' | 'typed';
+
 export interface RoomDoor {
   id: string;
   label: string;
@@ -100,7 +103,7 @@ export interface Room {
   floor: number | null;
   hasLift: boolean | null;
   /** How each value was measured, by field key (e.g. "width", "door:door:offset"). Missing = typed. */
-  measured?: Record<string, 'camera' | 'typed'>;
+  measured?: Record<string, MeasuredHow>;
   doors: RoomDoor[];
   windows: RoomWindow[];
   fixed: FixedItem[];

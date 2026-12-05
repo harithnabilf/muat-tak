@@ -135,9 +135,11 @@ export interface RoomSceneProps {
   result: MuatResult;
   onMove?: (x: number, y: number) => void;
   onProportions?: (r: { l: number; w: number; h: number }) => void;
+  /** Gets the new item's furniture (no labels), e.g. to export it for AR Quick Look. */
+  itemRef?: React.Ref<THREE.Group>;
 }
 
-export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, onMove, onProportions }: RoomSceneProps) {
+export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, onMove, onProportions, itemRef }: RoomSceneProps) {
   const [dragging, setDragging] = useState(false);
   const grab = useRef<[number, number]>([0, 0]);
   const swings = useMemo(() => [...roomDoorSwings(room), ...room.fixed.flatMap(itemDoorSwings)], [room]);
@@ -187,7 +189,9 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
       {swings.map((s) => <SwingArc key={s.id} s={s} maxAngle={result.swings.find((r) => r.swing.id === s.id)?.maxAngle ?? 90} />)}
       {item && (
         <group position={[item.x, 0, -item.y]} rotation-y={rotY(item.rot)} onPointerDown={onDown} onPointerUp={() => setDragging(false)}>
-          <Furniture kind={itemKind} l={item.l} w={item.w} h={item.h} colour={itemColour} glb={itemGlb} boxColour={bad ? '#d70015' : '#1d1d1f'} onProportions={onProportions} />
+          <group ref={itemRef}>
+            <Furniture kind={itemKind} l={item.l} w={item.w} h={item.h} colour={itemColour} glb={itemGlb} boxColour={bad ? '#d70015' : '#1d1d1f'} onProportions={onProportions} />
+          </group>
           <Html center position={[0, item.h + 22, 0]}>
             <div className={`label3d ${bad ? 'red' : ''}`}>{item.label} · {Math.round(item.l)} × {Math.round(item.w)} cm</div>
           </Html>

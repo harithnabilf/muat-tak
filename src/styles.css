@@ -293,6 +293,33 @@ button.link { background: none; border: 0; color: var(--accent-ink); cursor: poi
 .ar-btn { font: inherit; font-size: 17px; font-weight: 600; border: 0; border-radius: 980px; padding: 12px 20px; background: rgba(255, 255, 255, 0.92); color: #1d1d1f; text-shadow: none; }
 .ar-btn.primary { background: #0a84ff; color: #fff; }
 
+/* ---------- measuring from a photo (A4 sheet as the ruler) ---------- */
+.pm { position: fixed; inset: 0; z-index: 1000; background: #111; color: #fff; display: grid; grid-template-rows: auto 1fr auto; }
+.pm-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); background: rgba(28, 28, 30, 0.92); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
+.pm-title { text-align: center; font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-start { grid-row: 2 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: var(--bg); color: var(--ink); overflow-y: auto; }
+.pm-start h2 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+.pm-sheet { width: 74px; height: 52px; border-radius: 3px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 18px rgba(0, 0, 0, 0.08); display: grid; place-items: center; transform: rotate(-4deg); }
+.pm-sheet span { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.pm-steps { max-width: 440px; margin: 0; padding-left: 22px; line-height: 1.45; font-size: 15px; }
+.pm-steps li { margin: 6px 0; }
+.pm-pick { cursor: pointer; }
+.pm-stage { position: relative; min-height: 0; overflow: hidden; }
+.pm-stage svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pm-loupe { position: absolute; top: 12px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5); background-repeat: no-repeat; pointer-events: none; }
+.pm-loupe::after { content: ''; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 2px no-repeat; mix-blend-mode: difference; }
+.pm-reading { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 40px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); pointer-events: none; }
+.pm-bottom { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; padding-bottom: max(12px, env(safe-area-inset-bottom)); background: rgba(28, 28, 30, 0.95); }
+.pm-bottom .muted { color: #aeaeb2; }
+.pm-bottom .btn:not(.primary) { background: rgba(255, 255, 255, 0.14); color: #fff; border-color: transparent; }
+.pm-top .btn:not(.primary) { background: rgba(255, 255, 255, 0.14); color: #fff; border-color: transparent; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 2px; border: 1.5px solid #fff; }
+.dot.blue { background: #0a84ff; }
+.dot.orange { background: #ff9f0a; }
+.how-steps { margin: 6px 0 0; padding-left: 20px; line-height: 1.45; }
+.how-steps li { margin: 3px 0; }
+.src.app { color: var(--hand); border-color: #9fd3dc; }
+
 /* Catalogue sheet */
 .sheet.catalogue { width: min(720px, 100%); max-height: min(86vh, 900px); display: flex; flex-direction: column; overflow: hidden; }
 .sheet.catalogue > * { flex: none; }
