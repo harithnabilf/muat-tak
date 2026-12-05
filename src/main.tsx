@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 import './grid.css';
 import App from './App';
+import { startInstall } from './share/install';
+
+startInstall();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

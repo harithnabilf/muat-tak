@@ -67,6 +67,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <a href="#/home" onClick={(e) => { e.preventDefault(); document.getElementById('verdicts')?.scrollIntoView({ behavior: 'smooth' }); }}>Verdicts</a>
           <a href="#/models">3D models</a>
           <a href="#/demo">Demo</a>
+          <a href="#/app">Get the app</a>
         </div>
         <div className="lnav-cta">
           <AccountButton />
@@ -205,7 +206,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <div className="col-12 col-lg-7 col-xl-6">
             <span className="tag" data-reveal>Measure your room</span>
             <h2 data-reveal>A tape, <em>or</em> your floor plan.</h2>
-            <p className="l-sub" data-reveal>Every length is marked with where it came from, so a wrong corner shows at once.</p>
+            <p className="l-sub" data-reveal>The plan redraws as you go, so a wrong corner shows at once.</p>
             <ul className="l-methods">
               {[
                 ['Tape', 'Type each length in. The plan redraws as you go.'],
@@ -239,9 +240,9 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
       <section className="l-sec">
         <div className="l-wrap">
           <div className="grid-row g-4">
-            <Stat to={CATALOG.length + LISTINGS.length} label={<><b>saved listings</b> to try, IKEA and Lazada, read on 5 Dec 2026</>} />
-            <Stat to={12} unit="/12" label={<><b>IKEA box sizes</b> the AI reader got right from the product page</>} />
-            <Stat to={0} label={<><b>AI calls</b> in a verdict. Muat and Berbaloi are plain arithmetic.</>} />
+            <Stat to={CATALOG.length + LISTINGS.length} label={<><b>listings</b> to try from IKEA and Lazada</>} />
+            <Stat to={4} label={<><b>shops</b>: IKEA, Lazada, Shopee and Taobao</>} />
+            <Stat to={5} label={<><b>ways to measure</b> your room, from a tape to a floor plan</>} />
           </div>
         </div>
       </section>

@@ -132,7 +132,7 @@ export function normalise(raw: unknown, meta: ReadMeta, id = `read-${Date.now().
   const shipsAssembled: Sourced<boolean> = typeof r.shipsAssembled === 'boolean' && saQuote
     ? { value: r.shipsAssembled, status: 'stated', source: src(saQuote) }
     : unknown('The listing does not say');
-  if (typeof r.shipsAssembled === 'boolean' && !saQuote) problems.push(`Whether it ships assembled: the reader said ${r.shipsAssembled ? 'yes' : 'no'} but could not quote the listing, so it was left as not stated.`);
+  if (typeof r.shipsAssembled === 'boolean' && !saQuote) problems.push("Whether it ships assembled: the listing doesn't say clearly, so it was left as not stated.");
   const boxes: ListingBox[] = [];
   for (const [i, b0] of (Array.isArray(r.boxes) ? r.boxes : []).slice(0, 12).entries()) {
     const b = obj(b0), q = str(b.quote), u = unitOf(b.unit, q);
