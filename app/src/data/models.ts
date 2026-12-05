@@ -28,7 +28,7 @@ export const HI3D_MODELS: Hi3DModel[] = [
     hi3dLink: 'https://www.hi3d.ai/3d-model/4da0ff826b1044558a313d969c6cb188',
     hi3dModel: 'v3.0 quality',
     credits: 45,
-    notes: "Made on 5 Dec 2026 from IKEA's main product photo. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to about 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
+    notes: "Made on 5 Dec 2026 from IKEA's main product photo. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to 58,000 to 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
   },
   {
     listingId: 'ikea-glostad',
@@ -37,7 +37,7 @@ export const HI3D_MODELS: Hi3DModel[] = [
     hi3dLink: 'https://www.hi3d.ai/3d-model/a75dd993d58e48bc8ae1081e5451969c',
     hi3dModel: 'v3.0 quality',
     credits: 45,
-    notes: "Made on 5 Dec 2026 from IKEA's main product photo. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to about 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
+    notes: "Made on 5 Dec 2026 from IKEA's main product photo. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to 58,000 to 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
   },
   {
     listingId: 'ikea-friheten',
@@ -46,7 +46,7 @@ export const HI3D_MODELS: Hi3DModel[] = [
     hi3dLink: 'https://www.hi3d.ai/3d-model/0f00259c15bd495180bedf87e2be4cc6',
     hi3dModel: 'v3.0 quality',
     credits: 45,
-    notes: "Made on 5 Dec 2026 from IKEA's main product photo. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to about 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
+    notes: "Made on 5 Dec 2026 from IKEA's main product photo. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to 58,000 to 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
   },
   {
     listingId: 'ikea-billy',
@@ -55,7 +55,7 @@ export const HI3D_MODELS: Hi3DModel[] = [
     hi3dLink: 'https://www.hi3d.ai/3d-model/c7cc92bcd6244ad6ae1ca40497a2f9b0',
     hi3dModel: 'v3.0 quality',
     credits: 45,
-    notes: "Made on 5 Dec 2026 from IKEA's main product photo. Hi3D left holes in the back panel; a plain white back panel was added to the file. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to about 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
+    notes: "Made on 5 Dec 2026 from IKEA's main product photo. Hi3D left holes in the back panel; a plain white back panel was added to the file. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to 58,000 to 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
   },
   {
     listingId: 'ikea-kleppstad',
@@ -64,7 +64,7 @@ export const HI3D_MODELS: Hi3DModel[] = [
     hi3dLink: 'https://www.hi3d.ai/3d-model/a9aea0bb91654553a594d8d88e4ac309',
     hi3dModel: 'v3.0 quality',
     credits: 45,
-    notes: "Made on 5 Dec 2026 from IKEA's main product photo. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to about 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
+    notes: "Made on 5 Dec 2026 from IKEA's main product photo. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to 58,000 to 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
   },
   {
     listingId: 'ikea-lagkapten',
@@ -73,7 +73,7 @@ export const HI3D_MODELS: Hi3DModel[] = [
     hi3dLink: 'https://www.hi3d.ai/3d-model/b6a96a184fea48448ee32644d28060be',
     hi3dModel: 'v3.0 quality',
     credits: 45,
-    notes: "Made on 5 Dec 2026 from IKEA's main product photo. Dark marks in the texture were painted out; the top keeps small ridges from Hi3D's mesh, which show as faint grey lines. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to about 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
+    notes: "Made on 5 Dec 2026 from IKEA's main product photo. Dark marks in the texture were painted out; the top keeps small ridges from Hi3D's mesh, which show as faint grey lines. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to 58,000 to 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
   },
   {
     listingId: 'lazada-essehome-wardrobe',
@@ -82,7 +82,7 @@ export const HI3D_MODELS: Hi3DModel[] = [
     hi3dLink: 'https://www.hi3d.ai/3d-model/361c4b88b29b4c86840312df360a7261',
     hi3dModel: 'v3.0 quality',
     credits: 45,
-    notes: "Made on 5 Dec 2026 from the seller's photo, with the shop's logo across the doors painted out first. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to about 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
+    notes: "Made on 5 Dec 2026 from the seller's photo, with the shop's logo across the doors painted out first. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to 58,000 to 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
   },
   {
     listingId: 'lazada-kekee-desk',
@@ -91,7 +91,7 @@ export const HI3D_MODELS: Hi3DModel[] = [
     hi3dLink: 'https://www.hi3d.ai/3d-model/529dab03123e47b298fad929d57045e8',
     hi3dModel: 'v3.0 quality',
     credits: 49,
-    notes: "Made on 5 Dec 2026 from the seller's photo. A Hi3D image edit (Nano-Banana 2, 4 credits) first took away the chair, laptop and things on the desk; dark marks they left in the texture were painted out. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to about 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
+    notes: "Made on 5 Dec 2026 from the seller's photo. A Hi3D image edit (Nano-Banana 2, 4 credits) first took away the chair, laptop and things on the desk; dark marks they left in the texture were painted out. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to 58,000 to 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
   },
   {
     listingId: 'lazada-oskar-sofa',
@@ -100,7 +100,7 @@ export const HI3D_MODELS: Hi3DModel[] = [
     hi3dLink: 'https://www.hi3d.ai/3d-model/9a296e536e81485996b616251e6607dd',
     hi3dModel: 'v3.0 quality',
     credits: 49,
-    notes: "Made on 5 Dec 2026 from the seller's photo of this colour. A Hi3D image edit (Nano-Banana 2, 4 credits) first took away the vase, rug and room. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to about 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
+    notes: "Made on 5 Dec 2026 from the seller's photo of this colour. A Hi3D image edit (Nano-Banana 2, 4 credits) first took away the vase, rug and room. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to 58,000 to 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
   },
   {
     listingId: 'lazada-spinarez-mattress',
@@ -109,7 +109,7 @@ export const HI3D_MODELS: Hi3DModel[] = [
     hi3dLink: 'https://www.hi3d.ai/3d-model/8e4b839f71c4405ea3526c263432b92b',
     hi3dModel: 'v3.0 quality',
     credits: 45,
-    notes: "Made on 5 Dec 2026 from the seller's photo with its title text cropped off. Hi3D made it with the long side running front to back, so the file turns it a quarter. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to about 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
+    notes: "Made on 5 Dec 2026 from the seller's photo with its title text cropped off. Hi3D made it with the long side running front to back, so the file turns it a quarter. Shrunk like the UNICO sofa: about 2 million triangles and 8192 px textures (about 46 MB) down to 58,000 to 59,000 triangles with 1024 px WebP textures (tools/shrink-hi3d.sh).",
   },
 ];
 
