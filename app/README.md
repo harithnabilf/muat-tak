@@ -27,7 +27,7 @@ npm run build      # static build in dist/, works offline from any static server
 npm run serve      # build, then serve the app and the /api reader on http://localhost:8787
 ```
 
-The app works fully offline on saved listings, and anyone can add a listing by typing its numbers in. Reading a listing from screenshots or pasted text needs the `/api` proxy in `server/`, which holds the API keys: it runs inside `npm run dev` and `npm run serve`, and is not on the public static site. Keys are read from `GEMINI_API_KEY`, `MISTRAL_API_KEY` and `OPENROUTER_API_KEY` in the environment, a file named by `MUAT_ENV`, or the first `.env.local` or `.env` in this folder or its parents. They never reach the browser.
+The app works fully offline on saved listings, and anyone can add a listing by typing its numbers in. Anyone can also read a listing from screenshots or pasted text with the AI reader. It runs behind a small proxy that holds the API keys: locally inside `npm run dev` and `npm run serve` (`server/`), and for the public site as a free Cloudflare Worker (`worker/`, deployed with `tools/deploy-reader.sh`, keys kept as Worker secrets, a few reads a minute per visitor). The app tries the local proxy first, then the public one. Locally, keys are read from `GEMINI_API_KEY`, `MISTRAL_API_KEY` and `OPENROUTER_API_KEY` in the environment, a file named by `MUAT_ENV`, or the first `.env.local` or `.env` in this folder or its parents. They never reach the browser.
 
 - `#/room` creates or edits your room. `#/room/<code>` opens a room sent from another device.
 - `#/example` looks around with an example room (typical numbers, not measured).
@@ -51,7 +51,7 @@ The app works fully offline on saved listings, and anyone can add a listing by t
 
 | Job | Done by |
 |---|---|
-| Read a listing (up to 4 screenshots or pasted text, any language) into sizes, boxes, price, what it was read from, and what is missing | Vision LLM through the server-side proxy: Gemini Flash-Lite, then Gemini Flash, Mistral Small and an OpenRouter free model if one fails. Model names are taken from each provider's model list at start-up, not hard-coded. |
+| Read a listing (up to 4 screenshots or pasted text, any language) into sizes, boxes, price, what it was read from, and what is missing | Vision LLM through the proxy (local server or the public Cloudflare Worker): Gemini Flash-Lite, then Gemini Flash, Mistral Small and an OpenRouter free model if one fails. Model names are taken from each provider's model list at start-up, not hard-coded. |
 | Turn a product photo into a 3D model | Hi3D (v3.0 quality). One model so far: the UNICO ALISA sofa, made from the seller's Lazada photo. Every other listing is a stand-in, and `#/models` says which. |
 | Draft the question to the seller in the listing's language | The same LLM call, for what the listing leaves out; deterministic templates for fees offline |
 | Decide Muat and Berbaloi | Deterministic code, no LLM |
@@ -69,7 +69,7 @@ The code was written during the hackathon with an AI coding assistant (Claude Co
 ## Limitations
 
 - Saved listings, screenshot reading and typed-in listings, not live scraping.
-- The AI reader is on the local server only, not the public static site.
+- The public AI reader runs on free API quotas (about 500 reads a day on Gemini Flash-Lite, then the fallbacks). When they run out, it says so and the listing can still be typed in.
 - Rectangular rooms only. Furniture turns in 90° steps.
 - Camera measuring needs Chrome on an Android phone with ARCore. On iPhone, lengths come from the Measure app (typed in) or from a photo. None of the three is checked against a tape yet.
 - Photo measuring needs the A4 sheet flat on the same wall as the length, and the photo taken roughly square on.

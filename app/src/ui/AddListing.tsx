@@ -111,7 +111,7 @@ export function AddListing({ onClose }: { onClose: () => void }) {
           {health === 'checking' && <p className="small muted">Checking for the listing reader…</p>}
           {health === null && (
             <p className="small muted">
-              The AI listing reader runs on a small server that holds its API keys, so it is not on this public page. At our table it runs on the laptop.
+              The AI listing reader is not answering right now (it needs a connection, and its free daily reads may be used up).
               You can still type the numbers from the listing below.
             </p>
           )}
