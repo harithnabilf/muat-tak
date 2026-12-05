@@ -1,0 +1,471 @@
+{
+  "readAt": "2026-12-05",
+  "source": "ikea.com/my/en via Jina Reader",
+  "currency": "RM",
+  "items": [
+    {
+      "id": "billy",
+      "role": "primary",
+      "name": "BILLY",
+      "description": "Bookcase, white, 80x28x202 cm",
+      "url": "https://www.ikea.com/my/en/p/billy-bookcase-white-00522047/",
+      "articleNumber": "005.220.47",
+      "priceRM": 249,
+      "priceAsShown": "RM 249",
+      "isSalePrice": false,
+      "priceNote": "No previous/sale price shown in the product header; price is the regular price as shown.",
+      "measurements": {
+        "widthCm": 80,
+        "depthCm": 28,
+        "heightCm": 202,
+        "otherAsShown": [
+          "Max. load/shelf 30 kg"
+        ]
+      },
+      "packaging": {
+        "totalPackages": 1,
+        "statedText": null,
+        "packages": [
+          {
+            "package": 1,
+            "label": "1 × BILLY Bookcase",
+            "articleNumber": "005.220.47",
+            "widthCm": 29,
+            "heightCm": 13,
+            "lengthCm": 206,
+            "weightKg": 40.0,
+            "packageCount": 1
+          }
+        ]
+      },
+      "assemblyDeliveryText": [
+        "Safety and compliance: \"WARNING! Tipping hazard – this product must be securely anchored.\"",
+        "Assembly instructions PDF linked (BILLY Bookcase 005.220.47). Customer review: \"The pack is quite heavy for single person.\" (review, not IKEA text)"
+      ],
+      "readAt": "2026-12-05",
+      "sourceUrl": "https://www.ikea.com/my/en/p/billy-bookcase-white-00522047/"
+    },
+    {
+      "id": "kleppstad",
+      "role": "primary",
+      "name": "KLEPPSTAD",
+      "description": "Wardrobe with 2 doors, white, 79x55x176 cm",
+      "url": "https://www.ikea.com/my/en/p/kleppstad-wardrobe-with-2-doors-white-10437237/",
+      "articleNumber": "104.372.37",
+      "priceRM": 399,
+      "priceAsShown": "RM 399",
+      "isSalePrice": false,
+      "priceNote": "No previous/sale price shown in the product header; price is the regular price as shown.",
+      "measurements": {
+        "widthCm": 79,
+        "depthCm": 55,
+        "heightCm": 176,
+        "otherAsShown": []
+      },
+      "packaging": {
+        "totalPackages": 2,
+        "statedText": "This product comes as 2 packages.",
+        "packages": [
+          {
+            "package": 1,
+            "label": "1 × KLEPPSTAD Wardrobe with 2 doors",
+            "articleNumber": "104.372.37",
+            "widthCm": 56,
+            "heightCm": 5,
+            "lengthCm": 181,
+            "weightKg": 24.5,
+            "packageCount": 1
+          },
+          {
+            "package": 2,
+            "label": "1 × KLEPPSTAD Wardrobe with 2 doors",
+            "articleNumber": "104.372.37",
+            "widthCm": 56,
+            "heightCm": 6,
+            "lengthCm": 181,
+            "weightKg": 30.74,
+            "packageCount": 1
+          }
+        ],
+        "note": "Page lists the article number once for the product (104.372.37), not separately per package."
+      },
+      "assemblyDeliveryText": [
+        "\"That's why a safety fitting is included so that you can attach the wardrobe to the wall.\"",
+        "Safety and compliance: \"WARNING! Tipping hazard – this product must be securely anchored.\""
+      ],
+      "readAt": "2026-12-05",
+      "sourceUrl": "https://www.ikea.com/my/en/p/kleppstad-wardrobe-with-2-doors-white-10437237/"
+    },
+    {
+      "id": "desk",
+      "role": "primary",
+      "name": "LAGKAPTEN / ADILS",
+      "description": "Desk, white, 120x60 cm",
+      "url": "https://www.ikea.com/my/en/p/lagkapten-adils-desk-white-s09416759/",
+      "articleNumber": "094.167.59",
+      "priceRM": 149,
+      "priceAsShown": "RM 149",
+      "isSalePrice": false,
+      "priceNote": "No previous/sale price shown in the product header; price is the regular price as shown.",
+      "measurements": {
+        "lengthCm": 120,
+        "widthCm": 60,
+        "heightCm": 73,
+        "depthCm": null,
+        "otherAsShown": [
+          "Max. load 50 kg"
+        ],
+        "note": "Page labels 120 as Length and 60 as Width (no 'Depth' field), so footprint is 120 x 60 cm."
+      },
+      "packaging": {
+        "totalPackages": 5,
+        "statedText": "This product comes as 5 packages.",
+        "packages": [
+          {
+            "package": 1,
+            "label": "1 × LAGKAPTEN Table top",
+            "articleNumber": "304.606.65",
+            "widthCm": 60,
+            "heightCm": 3,
+            "lengthCm": 120,
+            "weightKg": 7.09,
+            "packageCount": 1
+          },
+          {
+            "package": 2,
+            "label": "4 × ADILS Leg",
+            "articleNumber": "802.179.77",
+            "widthCm": 12,
+            "heightCm": 6,
+            "lengthCm": 75,
+            "weightKg": 0.86,
+            "packageCount": 4
+          }
+        ],
+        "note": "Legs: 4 identical packages of 12x6x75 cm, 0.86 kg each (page: '4 × ADILS Leg')."
+      },
+      "assemblyDeliveryText": [
+        "\"Pre-drilled holes for legs, for easy assembly.\"",
+        "\"The tabletop has pre-drilled holes to make it easier to attach to the underframe.\"",
+        "\"Adjustable feet make the table stand steady also on uneven floors.\"",
+        "Page: \"This product is made up of more than one component.\""
+      ],
+      "alternatives": [
+        {
+          "name": "MICKE",
+          "description": "Desk, white, 105x50 cm",
+          "url": "https://www.ikea.com/my/en/p/micke-desk-white-80354276/",
+          "articleNumber": "803.542.76",
+          "priceRM": 399,
+          "measurements": {
+            "widthCm": 105,
+            "depthCm": 50,
+            "heightCm": 75
+          },
+          "packaging": {
+            "totalPackages": 1,
+            "packages": [
+              {
+                "package": 1,
+                "label": "1 × MICKE Desk",
+                "articleNumber": "803.542.76",
+                "widthCm": 75,
+                "heightCm": 10,
+                "lengthCm": 114,
+                "weightKg": 31.7,
+                "packageCount": 1
+              }
+            ]
+          },
+          "readAt": "2026-12-05",
+          "sourceUrl": "https://www.ikea.com/my/en/p/micke-desk-white-80354276/"
+        },
+        {
+          "name": "LAGKAPTEN / ADILS",
+          "description": "Desk, white, 140x60 cm",
+          "url": "https://www.ikea.com/my/en/p/lagkapten-adils-desk-white-s39417154/",
+          "priceRM": 169,
+          "note": "Not 120 wide; listed for reference only; packages: tabletop 204.608.21 61x4x141 cm 8.75 kg x1; ADILS leg 802.179.77 12x6x75 cm 0.86 kg x4",
+          "readAt": "2026-12-05",
+          "sourceUrl": "https://www.ikea.com/my/en/p/lagkapten-adils-desk-white-s39417154/"
+        }
+      ],
+      "readAt": "2026-12-05",
+      "sourceUrl": "https://www.ikea.com/my/en/p/lagkapten-adils-desk-white-s09416759/"
+    },
+    {
+      "id": "sofa2seat",
+      "role": "primary",
+      "name": "GLOSTAD",
+      "description": "2-seat sofa, Knisa dark grey",
+      "url": "https://www.ikea.com/my/en/p/glostad-2-seat-sofa-knisa-dark-grey-10489009/",
+      "articleNumber": "104.890.09",
+      "priceRM": 349,
+      "priceAsShown": "RM 349",
+      "isSalePrice": null,
+      "priceNote": "No 'Previous price' shown for this product; the price was rendered in italics by the reader, meaning of that styling is unknown.",
+      "measurements": {
+        "widthCm": 121,
+        "depthCm": 78,
+        "heightCm": null,
+        "otherAsShown": [
+          "Armrest height 57 cm",
+          "Armrest width 3.5 cm",
+          "Free height under furniture 23 cm",
+          "Height backrest 68 cm",
+          "Seat depth 54 cm",
+          "Seat height 41 cm",
+          "Seat width 114 cm"
+        ],
+        "note": "No overall 'Height' field; nearest are Height backrest 68 cm and Armrest height 57 cm."
+      },
+      "packaging": {
+        "totalPackages": 1,
+        "statedText": null,
+        "packages": [
+          {
+            "package": 1,
+            "label": "1 × GLOSTAD 2-seat sofa",
+            "articleNumber": "104.890.09",
+            "widthCm": 66,
+            "heightCm": 21,
+            "lengthCm": 118,
+            "weightKg": 20.15,
+            "packageCount": 1
+          }
+        ]
+      },
+      "assemblyDeliveryText": [
+        "\"Designed so that you can quickly and easily assemble it with just 8 screws.\"",
+        "\"Easy to bring home if you choose to do it on your own. The packaging is about 115 cm long, 65 cm wide and weighs just under 20 kg.\""
+      ],
+      "alternatives": [
+        {
+          "name": "KLIPPAN",
+          "description": "2-seat sofa, Bomstad black",
+          "url": "https://www.ikea.com/my/en/p/klippan-2-seat-sofa-bomstad-black-10399315/",
+          "articleNumber": "103.993.15",
+          "priceRM": 1995,
+          "measurements": {
+            "widthCm": 177,
+            "depthCm": 88,
+            "heightCm": 66,
+            "otherAsShown": [
+              "Seat depth 54 cm",
+              "Seat height 43 cm"
+            ]
+          },
+          "packaging": {
+            "totalPackages": 1,
+            "packages": [
+              {
+                "package": 1,
+                "label": "1 × KLIPPAN 2-seat sofa",
+                "articleNumber": "103.993.15",
+                "widthCm": 90,
+                "heightCm": 39,
+                "lengthCm": 202,
+                "weightKg": 49.18,
+                "packageCount": 1
+              }
+            ]
+          },
+          "readAt": "2026-12-05",
+          "sourceUrl": "https://www.ikea.com/my/en/p/klippan-2-seat-sofa-bomstad-black-10399315/"
+        }
+      ],
+      "readAt": "2026-12-05",
+      "sourceUrl": "https://www.ikea.com/my/en/p/glostad-2-seat-sofa-knisa-dark-grey-10489009/"
+    },
+    {
+      "id": "sofabed",
+      "role": "primary",
+      "name": "FRIHETEN",
+      "description": "3-seat sofa-bed, Faringe light grey",
+      "url": "https://www.ikea.com/my/en/p/friheten-3-seat-sofa-bed-faringe-light-grey-40551226/",
+      "articleNumber": "405.512.26",
+      "priceRM": 1795,
+      "priceAsShown": "RM 1,795",
+      "isSalePrice": false,
+      "priceNote": "No previous/sale price shown in the product header; price is the regular price as shown.",
+      "measurements": {
+        "widthCm": 225,
+        "depthCm": 105,
+        "heightCm": 83,
+        "otherAsShown": [
+          "Bed length 199 cm",
+          "Bed width 144 cm",
+          "Seat depth 61 cm",
+          "Seat height 46 cm"
+        ]
+      },
+      "packaging": {
+        "totalPackages": 2,
+        "statedText": "This product comes as 2 packages.",
+        "packages": [
+          {
+            "package": 1,
+            "label": "1 × FRIHETEN 3-seat sofa-bed",
+            "articleNumber": "405.512.26",
+            "widthCm": 91,
+            "heightCm": 20,
+            "lengthCm": 206,
+            "weightKg": 46.86,
+            "packageCount": 1
+          },
+          {
+            "package": 2,
+            "label": "1 × FRIHETEN 3-seat sofa-bed",
+            "articleNumber": "405.512.26",
+            "widthCm": 93,
+            "heightCm": 36,
+            "lengthCm": 207,
+            "weightKg": 56.45,
+            "packageCount": 1
+          }
+        ],
+        "note": "Article number listed once for the product, not per package."
+      },
+      "assemblyDeliveryText": [
+        "No product-specific assembly/delivery sentence found beyond linked assembly instructions PDF (FRIHETEN 3-seat sofa-bed 405.512.26)."
+      ],
+      "alternatives": [
+        {
+          "name": "BRIMNES",
+          "description": "Day-bed frame with 2 drawers, white, 80x200 cm",
+          "url": "https://www.ikea.com/my/en/p/brimnes-day-bed-frame-with-2-drawers-white-30503655/",
+          "articleNumber": "305.036.55",
+          "priceRM": 1099,
+          "measurements": {
+            "lengthCm": 205,
+            "widthCm": 87,
+            "heightCm": 58,
+            "otherAsShown": [
+              "Bed width 168 cm",
+              "Bed length 205 cm",
+              "Mattress length 200 cm",
+              "Mattress width 80 cm"
+            ]
+          },
+          "packaging": {
+            "totalPackages": 3,
+            "packages": [
+              {
+                "package": 1,
+                "label": null,
+                "articleNumber": "305.036.55",
+                "widthCm": 59,
+                "heightCm": 7,
+                "lengthCm": 205,
+                "weightKg": 37.1,
+                "packageCount": 1
+              },
+              {
+                "package": 2,
+                "label": null,
+                "articleNumber": "305.036.55",
+                "widthCm": 59,
+                "heightCm": 9,
+                "lengthCm": 92,
+                "weightKg": 21.4,
+                "packageCount": 1
+              },
+              {
+                "package": 3,
+                "label": null,
+                "articleNumber": "305.036.55",
+                "widthCm": 56,
+                "heightCm": 9,
+                "lengthCm": 92,
+                "weightKg": 22.3,
+                "packageCount": 1
+              }
+            ]
+          },
+          "note": "Frame only; mattress not included.",
+          "readAt": "2026-12-05",
+          "sourceUrl": "https://www.ikea.com/my/en/p/brimnes-day-bed-frame-with-2-drawers-white-30503655/"
+        }
+      ],
+      "readAt": "2026-12-05",
+      "sourceUrl": "https://www.ikea.com/my/en/p/friheten-3-seat-sofa-bed-faringe-light-grey-40551226/"
+    }
+  ],
+  "delivery": {
+    "sourceUrl": "https://www.ikea.com/my/en/customer-service/services/delivery/",
+    "readAt": "2026-12-05",
+    "sstSentence": "Delivery fee is subject to 6% SST, the final amount will be shown at checkout when you select your delivery method.",
+    "pricesApplyTo": "Prices apply across West and East Malaysia.",
+    "truckDelivery": {
+      "zones": [
+        {
+          "zone": "A",
+          "feeRM": 69,
+          "assemblyService": "Yes. Fee: 10% of the product price."
+        },
+        {
+          "zone": "B",
+          "feeRM": 99,
+          "assemblyService": "Yes. Fee: 10% of the product price."
+        },
+        {
+          "zone": "C",
+          "feeRM": 149,
+          "assemblyService": "Yes. Fee: 10% of the product price."
+        }
+      ],
+      "klangValleyKualaLumpurBaseRate": null,
+      "klangValleyNote": "The delivery page does NOT state a Klang Valley/KL-specific rate; truck fee is by zone A/B/C by postcode. The linked zone PDF (west_my_onlinedeliveryprice_aug2026.pdf) is a one-page image-like list whose text extraction flattens all locations into one string, so the zone for Kuala Lumpur/Petaling Jaya/Cheras could not be determined reliably. Locations named in that string include Ampang, Cheras, Kuala Lumpur, Petaling Jaya, Puchong, Subang Jaya, Sungai Buloh, Masai, Johor Bahru, Bayan Lepas (zone assignment not recoverable).",
+      "included": "The price shown covers the first 150 items. Every additional 150 items will be charged at RM255.",
+      "leadTime": "For Peninsular Malaysia, delivery takes 2 to 5 days from the order date.",
+      "singleLocation": "Our delivery service covers a single location, whether a private residence or office. It includes one room or area."
+    },
+    "parcelDelivery": {
+      "rates": [
+        {
+          "size": "Small",
+          "weight": "0 - 3 kg",
+          "feeRM": 9,
+          "assemblyService": "No."
+        },
+        {
+          "size": "Regular",
+          "weight": "3 - 25 kg",
+          "feeRM": 19,
+          "assemblyService": "No."
+        }
+      ],
+      "limits": "Orders are limited to a maximum weight of 25kg, a volume of 84 litres and a maximum item length of 1.8 metres.",
+      "leadTime": "Delivery to metropolitan areas takes 3 to 5 working days."
+    },
+    "noLiftAccess": {
+      "flatRateSentence": "If your delivery address is in a building from the 3rd to the 5th floor with no lift access, or if items cannot fit in the lift, an additional flat rate of RM98 applies.",
+      "payment": "Please pay this fee directly to the service provider.",
+      "faqSentence": "This service is only applicable up to the 5th storey and the service fee shall be paid directly to our service provider.",
+      "faqFull": "In the event there is unavailability of lift facilities or items can’t fit in the lift and delivery has to be done using the staircase for a delivery address located within a building from the 3rd storey, there will be an additional flat rate of RM98.",
+      "zonePdfSentence": "No lift access fee for floors 3, 4 & 5 RM98 ( we are unable to deliver beyond floor 5 with no lift )",
+      "flatRateRM": 98
+    },
+    "inStoreDelivery": {
+      "pickingOnlyRM": 20,
+      "pickingWithDeliveryRM": 69,
+      "deliveryOnlyZoneRM": {
+        "A": 49,
+        "B": 79,
+        "C": 129
+      },
+      "note": "In-store delivery; also subject to 6% SST."
+    },
+    "otherFees": {
+      "drillingPerHoleRM": 5,
+      "drillingSentence": "Drilling service is an additional service and is charged at RM5.00 per hole."
+    },
+    "driverWait": "Drivers can wait for up to 15-20 minutes."
+  },
+  "notFound": [
+    "Klang Valley/KL-specific truck rate and its zone (page gives only Zone A/B/C by postcode)",
+    "Per-package article numbers for KLEPPSTAD, FRIHETEN, BRIMNES (listed once at product level)",
+    "Overall height for GLOSTAD (no Height field)",
+    "Page gives no stated sale price for any of the five primary items"
+  ]
+}
