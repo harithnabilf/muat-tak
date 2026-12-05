@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "2 Drawer - White",
+ "assembled": {
+  "l": 60,
+  "w": 42,
+  "h": 178,
+  "source": "desc-03.png",
+  "quote": "(L)60x (W) 42 x (H) 178"
+ },
+ "all_variant_sizes": "L 600 X W 420 X H 1780 MM",
+ "weight_kg": {
+  "value": 35.0,
+  "source": "desc-03.png",
+  "quote": "35.0"
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "ADULT ASSEMBLY REQUIRED",
+ "material": "Solid particle board",
+ "delivery_note": "Delivery ke Ground Floor sahaja, naik tingkat ada cas tambahan.",
+ "hi3d_image": "variant-chosen.png",
+ "hi3d_reason": "Shows the white wardrobe variant clearly with dimensions.",
+ "description_en": "This is a 2-door wardrobe with 2 drawers made of solid particle board. It features a tall design with smooth running metal roller slides and double-side laminate boards.",
+ "_model": "gemini-flash-lite-latest"
+}

@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "Wood（120*40*110CM）",
+ "assembled": {
+  "l": 120.0,
+  "w": 40.0,
+  "h": 110.0,
+  "source": "text",
+  "quote": "120cm (L) x 40cm (W) x110(H)"
+ },
+ "all_variant_sizes": "90cm (L) x 40cm (W) x110(H), 120cm (L) x 40cm (W) x110(H)",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "Self assembly required",
+ "material": "MDF + steel frame",
+ "delivery_note": "",
+ "hi3d_image": "variant-chosen.png",
+ "hi3d_reason": "Whole product shown clearly in frame with a clean view.",
+ "description_en": "This is a computer desk with an integrated bookshelf, built from MDF wood and a sturdy steel frame. It features a spacious desktop, built-in drawers, and open storage shelves for optimal organization.",
+ "_model": "gemini-flash-lite-latest"
+}

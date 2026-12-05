@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "BELLE (H83CM) White",
+ "assembled": {
+  "l": 75,
+  "w": 40,
+  "h": 83,
+  "source": "text",
+  "quote": "4 Drawer (BELLE) : L75cm x W40cm x H83cm"
+ },
+ "all_variant_sizes": "BELLE: 75 x 40 x 83 cm, Nayla: 75 x 40 x 120 cm, SHA: 150 x 40 x 83 cm, JAY: 75 x 40 x 102 cm, SOFI: 75 x 40 x 120 cm, RAY: 76 x 40 x 100 cm",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "assembly instruction included / Easy To Install",
+ "material": "Particle Wood",
+ "delivery_note": "",
+ "hi3d_image": "PHOTO variant-chosen.jpg",
+ "hi3d_reason": "Front view of the chest of drawers on a plain background.",
+ "description_en": "This is a functional chest of drawers made from durable particle wood. It features multiple spacious drawers for convenient storage and organization.",
+ "_model": "gemini-flash-lite-latest"
+}

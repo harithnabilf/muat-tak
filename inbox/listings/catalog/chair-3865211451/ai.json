@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "A-Black（Sponge）",
+ "assembled": {
+  "l": 48,
+  "w": 55,
+  "h": 95,
+  "source": "text",
+  "quote": "48cm*55cm*95cm"
+ },
+ "all_variant_sizes": "",
+ "weight_kg": {
+  "value": 4,
+  "source": "text",
+  "quote": "4kg"
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "not stated",
+ "assembly_quote": "",
+ "material": "Steel pipe, sponge, PU leather",
+ "delivery_note": "",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Clear three-quarter view of the black office chair on a plain background.",
+ "description_en": "This is an ergonomic office chair featuring a supportive sponge cushion and a sturdy steel arch frame. It is designed for comfort during long hours of study or work in home offices and conference rooms.",
+ "_model": "gemini-flash-lite-latest"
+}

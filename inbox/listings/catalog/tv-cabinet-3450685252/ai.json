@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "150CM 5ft - White",
+ "assembled": {
+  "l": 150,
+  "w": 30,
+  "h": 46,
+  "source": "variant-chosen.png",
+  "quote": "L 1500 X W 300 X H 460 MM"
+ },
+ "all_variant_sizes": "",
+ "weight_kg": {
+  "value": null,
+  "source": "",
+  "quote": ""
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "SELF ASSEMBLY REQUIRED",
+ "material": "Laminate board, PVC leg, Aluminium handle",
+ "delivery_note": "Delivery ke Ground Floor sahaja, naik tingkat ada cas tambahan.",
+ "hi3d_image": "variant-chosen.png",
+ "hi3d_reason": "Clean front three-quarter view of the white 150cm TV cabinet on plain background.",
+ "description_en": "This is a modern 150cm TV cabinet made of durable laminate board featuring open shelving and closed storage space. It stands on sturdy PVC legs and includes aluminium handles for a sleek finish.",
+ "_model": "gemini-flash-lite-latest"
+}

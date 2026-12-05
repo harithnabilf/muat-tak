@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "BLUE",
+ "assembled": {
+  "l": 175,
+  "w": 77,
+  "h": 69,
+  "source": "desc-01.jpeg",
+  "quote": "size: sofa 69H X 77W X 175L CM"
+ },
+ "all_variant_sizes": "sofa 69H X 77W X 175L CM; pvc sofa size : L188 x W79 x H86 CM",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "not stated",
+ "assembly_quote": "",
+ "material": "Fabric / PVC",
+ "delivery_note": "",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Blue L-shape sofa set, three-quarter view, plain background.",
+ "description_en": "This is a 3-seater L-shape sofa set featuring a comfortable design suitable for living rooms and bedrooms. It comes with a matching stool and is available in fabric or PVC options.",
+ "_model": "gemini-flash-lite-latest"
+}

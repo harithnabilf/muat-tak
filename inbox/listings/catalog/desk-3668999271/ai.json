@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "White 120*60*73cm",
+ "assembled": {
+  "l": 120,
+  "w": 60,
+  "h": 73,
+  "source": "variant-chosen.jpg",
+  "quote": "120*60*73CM"
+ },
+ "all_variant_sizes": "120*60*73cm, 100*60*73cm, 80*40*73cm, 70*40*73cm",
+ "weight_kg": {
+  "value": null,
+  "source": null,
+  "quote": null
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "Pre-drilled holes for legs, for easy assembly.",
+ "material": "MDF board top with wood support legs",
+ "delivery_note": "",
+ "hi3d_image": "variant-chosen.jpg",
+ "hi3d_reason": "Clear whole desk view with visible dimensions and plain background.",
+ "description_en": "This modern writing desk features a smooth MDF tabletop with an ergonomic arc design and sturdy solid wood legs. It provides a clean, simple style suitable for home offices and study rooms.",
+ "_model": "gemini-flash-lite-latest"
+}

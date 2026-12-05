@@ -1,0 +1,63 @@
+{
+  "read": "2026-12-05",
+  "platform": "lazada",
+  "url": "https://www.lazada.com.my/products/pdp-i488964105.html",
+  "title": "JFH 3 SEATER  L SHAPE SOFA / SOFA SET / SOFA WITH STOOL / SOFA",
+  "rating": null,
+  "reviewCount": null,
+  "chosenVariant": {
+    "sku": "877494030",
+    "variant": "BLUE",
+    "price": null,
+    "was": null,
+    "image": "https://my-test-11.slatic.net/p/c9e8527f8fadac41a3e82600524f2202.jpg",
+    "specs": null
+  },
+  "variants": [
+    {
+      "sku": "877494030",
+      "variant": "BLUE",
+      "price": null,
+      "was": null,
+      "image": "https://my-test-11.slatic.net/p/c9e8527f8fadac41a3e82600524f2202.jpg"
+    },
+    {
+      "sku": "877494031",
+      "variant": "GREY.",
+      "price": null,
+      "was": null,
+      "image": "https://my-test-11.slatic.net/p/94eed8093fbae1a64e65bb1d41fdd7c0.jpg"
+    },
+    {
+      "sku": "4341232120",
+      "variant": "BLACK PVC",
+      "price": null,
+      "was": null,
+      "image": "https://my-test-11.slatic.net/p/c7029b70da490998d4ade4ba51f36df1.jpg"
+    }
+  ],
+  "gallery": [
+    "https://my-test-11.slatic.net/p/c9e8527f8fadac41a3e82600524f2202.jpg",
+    "https://my-test-11.slatic.net/p/ea51c611d670c3b5871df96f56a8afe3.jpg",
+    "https://my-test-11.slatic.net/p/c9832755f41a97a32dae039b47cea8e7.jpg",
+    "https://my-test-11.slatic.net/p/1e92075c315946628a40b18977ad26f5.jpg",
+    "https://my-test-11.slatic.net/p/38371f87fec97cfe7219c46528d7f465.jpg",
+    "https://my-test-11.slatic.net/p/94eed8093fbae1a64e65bb1d41fdd7c0.jpg",
+    "https://my-test-11.slatic.net/p/c7029b70da490998d4ade4ba51f36df1.jpg",
+    "https://my-test-11.slatic.net/p/5f411b4a21e824c157934fff88ef48ad.jpg",
+    "https://my-test-11.slatic.net/p/94eed8093fbae1a64e65bb1d41fdd7c0.jpg",
+    "https://my-test-11.slatic.net/p/c9832755f41a97a32dae039b47cea8e7.jpg",
+    "https://my-test-11.slatic.net/p/1e92075c315946628a40b18977ad26f5.jpg",
+    "https://my-test-11.slatic.net/p/38371f87fec97cfe7219c46528d7f465.jpg"
+  ],
+  "descImgs": [
+    "https://my-test-11.slatic.net/shop/9f8746a1a7450620af48b1609e27e0de.jpeg",
+    "https://my-test-11.slatic.net/shop/222595f52a453f8c6793a6c13ffabf33.jpeg",
+    "https://my-test-11.slatic.net/shop/35214dcc11b2bfd54657492a468d95ef.jpeg",
+    "https://my-test-11.slatic.net/shop/732963352f1c2d3b8b93760a4e87b5a6.jpeg",
+    "https://my-test-11.slatic.net/shop/23386ff3e5cd3ca7cd631da98d5f6cde.jpeg"
+  ],
+  "delivery": [],
+  "description": "",
+  "highlights": "Suitable for Home and Office\n\r\n\tComfortable & Convenient\n\r\n\tPlaced in the living room or bedroom\n\r\n\tCreates more space\n\r\n\tsize: sofa 69H X 77W X 175L CM\n\r\n\tpvc sofa size : L188 x W79 x H86 CM"
+}

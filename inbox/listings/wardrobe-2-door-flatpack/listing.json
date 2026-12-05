@@ -1,0 +1,61 @@
+{
+  "read": "2026-12-05",
+  "platform": "lazada",
+  "url": "https://www.lazada.com.my/products/pdp-i4107255566.html",
+  "title": "[178CM] EsseHome 2 Door 2 Drawer Wardrobe Cabinet Cupboard Storage Almari Baju Almari 2 Laci",
+  "rating": null,
+  "reviewCount": null,
+  "chosenVariant": {
+    "sku": "23257529138",
+    "variant": "2 Drawer - White",
+    "price": null,
+    "was": null,
+    "image": "https://my-test-11.slatic.net/p/40e69872eb38cafc263f2c0cbe9ad789.png",
+    "specs": null
+  },
+  "variants": [
+    {
+      "sku": "23257529138",
+      "variant": "2 Drawer - White",
+      "price": null,
+      "was": null,
+      "image": "https://my-test-11.slatic.net/p/40e69872eb38cafc263f2c0cbe9ad789.png"
+    },
+    {
+      "sku": "23257529139",
+      "variant": "2 Drawer - Brown",
+      "price": null,
+      "was": null,
+      "image": "https://my-test-11.slatic.net/p/3fad9ac56e791ccee2c579245a8fad18.png"
+    },
+    {
+      "sku": "23257529140",
+      "variant": "2 Drawer - Oak",
+      "price": null,
+      "was": null,
+      "image": "https://my-test-11.slatic.net/p/1f21c3d9a904bbb5c07ca7e56be797e3.png"
+    }
+  ],
+  "gallery": [
+    "https://my-test-11.slatic.net/p/405a09f8d1f9d6f04389404c563bf5ac.png",
+    "https://my-test-11.slatic.net/p/10fed37921296e6dda5b9571dd0c4baf.png",
+    "https://my-test-11.slatic.net/p/38423b80330aa1fe4bf118eb63c73516.png",
+    "https://my-test-11.slatic.net/p/49f820a4513b3fe4e80d882fd8583272.png",
+    "https://my-test-11.slatic.net/p/b662fc9802385a4dd37ecbf8253b9aae.png",
+    "https://my-test-11.slatic.net/p/7be21fe63392db509524ce5f98b07280.png",
+    "https://my-test-11.slatic.net/p/da111ea49b39ab71f11743a43c6b1fb7.png",
+    "https://my-test-11.slatic.net/p/1f21c3d9a904bbb5c07ca7e56be797e3.png"
+  ],
+  "descImgs": [
+    "https://my-live-01.slatic.net/p/405a09f8d1f9d6f04389404c563bf5ac.png",
+    "https://my-live-01.slatic.net/p/10fed37921296e6dda5b9571dd0c4baf.png",
+    "https://my-live-01.slatic.net/p/38423b80330aa1fe4bf118eb63c73516.png",
+    "https://my-live-01.slatic.net/p/49f820a4513b3fe4e80d882fd8583272.png",
+    "https://my-live-01.slatic.net/p/7be21fe63392db509524ce5f98b07280.png",
+    "https://my-live-01.slatic.net/p/aceaf1be7a25f51442f162c2b63e52c3.png",
+    "https://my-live-01.slatic.net/p/da111ea49b39ab71f11743a43c6b1fb7.png"
+  ],
+  "delivery": [],
+  "description": "",
+  "highlights": ""
+}

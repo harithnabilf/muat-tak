@@ -1,0 +1,26 @@
+{
+ "chosen_variant": "1 Rak 1 Hanger-White",
+ "assembled": {
+  "l": 60,
+  "w": 42,
+  "h": 178,
+  "source": "variant-chosen.png",
+  "quote": "L 600 X W 420 X H 1780 MM"
+ },
+ "all_variant_sizes": "L 60 x W 42 x H 178 cm",
+ "weight_kg": {
+  "value": 38.0,
+  "source": "desc-04.png",
+  "quote": "38.0"
+ },
+ "package": [],
+ "boxes_count": null,
+ "ships_assembled": "no",
+ "assembly_quote": "ADULT ASSEMBLY REQUIRED",
+ "material": "Solid Particle Board",
+ "delivery_note": "Delivery ke Ground Floor sahaja, naik tingkat ada cas tambahan.",
+ "hi3d_image": "desc-01.png",
+ "hi3d_reason": "Clean front three-quarter view of the wardrobe against a plain background.",
+ "description_en": "This is a 2-door wardrobe cabinet made from solid particle board with a durable 2-side laminate finish. It features a compact modern design with a removable hanger tube for convenient clothes storage.",
+ "_model": "gemini-flash-lite-latest"
+}
