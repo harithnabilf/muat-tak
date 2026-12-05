@@ -4,7 +4,8 @@ import { EXAMPLE_ROOM as PLACEHOLDER_ROOM } from '../data/fixtures';
 import { decodeRoom, encodeRoom } from '../data/roomShare';
 import { horizontalCm } from '../ar/measure';
 import { worstState } from '../verdict';
-import { listingById } from '../data/listings';
+import { CATALOG } from '../data/catalog';
+import { LISTINGS, listingById } from '../data/listings';
 import type { Room } from '../data/types';
 import { evaluateRoom, findBestSpot, footprint, type Placed } from './roomChecks';
 
@@ -100,5 +101,26 @@ describe("the user's own room", () => {
   it('the camera reading is the distance along the floor', () => {
     expect(horizontalCm({ x: 0, z: 0 }, { x: 3, z: 4 })).toBe(500);
     expect(horizontalCm({ x: 0.1, z: 0 }, { x: 0.1, z: 3.124 })).toBe(312.4);
+  });
+});
+
+describe('the Lazada catalogue', () => {
+  it('has no listing twice, and none of the hand-read five again', () => {
+    const urls = [...LISTINGS, ...CATALOG].map((l) => l.url);
+    expect(new Set(urls).size).toBe(urls.length);
+  });
+  it('keeps every empty size unknown, and says when AI read a size', () => {
+    for (const l of CATALOG) for (const d of [l.assembled.l, l.assembled.w, l.assembled.h]) {
+      if (d.value === null) expect(d.status).toBe('unknown');
+      else expect(d.status === 'estimated' || d.source?.startsWith('Read by AI')).toBe(true);
+    }
+  });
+  it('never counts delivery as free unless the listing says free', () => {
+    for (const l of CATALOG) if (l.shipping.value === 0) expect(l.shipping.source).toMatch(/free/i);
+  });
+  it('a price that may be for another option makes the cost a subtotal', () => {
+    const l = { ...CATALOG[0], price: { value: 100, status: 'estimated' as const, source: 'search card' }, shipping: { value: 10, status: 'stated' as const } };
+    const c = computeCost(l, { floor: 0, hasLift: true }, { includeAssembly: false, ikeaZone: null });
+    expect(c.isSubtotal).toBe(true);
   });
 });

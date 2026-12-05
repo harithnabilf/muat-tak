@@ -111,17 +111,68 @@ function Parametric({ kind, l, w, h, colour = '#c8c3ba', ghost }: FurnitureProps
     );
   }
   if (kind === 'desk') {
-    const top = 2.5, leg = 4, metal = '#3a3a3c';
+    // Taller than a desk: the stated height includes a shelf unit at the back.
+    const top = 2.5, leg = 4, metal = '#3a3a3c', deskH = h > 95 ? 74 : h;
+    const hutchD = Math.min(26, w * 0.45);
     return (
       <group>
-        <Block p={[0, h - top / 2, 0]} s={[l, top, w]} c={c} m="wood" r={0.4} o={o} />
+        <Block p={[0, deskH - top / 2, 0]} s={[l, top, w]} c={c} m="wood" r={0.4} o={o} />
         {[-1, 1].map((sx) => (
           <group key={sx}>
-            {[-1, 1].map((sz) => <Block key={sz} p={[sx * (l / 2 - leg / 2 - 3), (h - top) / 2, sz * (w / 2 - leg / 2 - 3)]} s={[leg, h - top, leg]} c={metal} m="metal" r={0.4} o={o} />)}
-            <Block p={[sx * (l / 2 - leg / 2 - 3), h - top - 2, 0]} s={[leg, 4, w - 6]} c={metal} m="metal" r={0.4} o={o} />
+            {[-1, 1].map((sz) => <Block key={sz} p={[sx * (l / 2 - leg / 2 - 3), (deskH - top) / 2, sz * (w / 2 - leg / 2 - 3)]} s={[leg, deskH - top, leg]} c={metal} m="metal" r={0.4} o={o} />)}
+            <Block p={[sx * (l / 2 - leg / 2 - 3), deskH - top - 2, 0]} s={[leg, 4, w - 6]} c={metal} m="metal" r={0.4} o={o} />
           </group>
         ))}
-        <Block p={[0, h - top - 4, -w / 2 + 5]} s={[l - 10, 6, 1.5]} c={metal} m="metal" r={0.3} o={o} />
+        <Block p={[0, deskH - top - 4, -w / 2 + 5]} s={[l - 10, 6, 1.5]} c={metal} m="metal" r={0.3} o={o} />
+        {deskH < h && (
+          <group>
+            {[-1, 0, 1].map((k) => <Block key={k} p={[k * (l / 2 - 0.9), (deskH + h) / 2, -w / 2 + hutchD / 2]} s={[1.8, h - deskH, hutchD]} c={c} m="wood" r={0.2} o={o} />)}
+            {[0.5, 1].map((f) => <Block key={f} p={[0, deskH + (h - deskH) * f - 0.9, -w / 2 + hutchD / 2]} s={[l, 1.8, hutchD]} c={c} m="wood" r={0.2} o={o} />)}
+          </group>
+        )}
+      </group>
+    );
+  }
+  if (kind === 'drawers' || kind === 'tv') {
+    // A cabinet of drawers on a plinth (chest), or a low console on short legs (TV cabinet).
+    const tv = kind === 'tv', base = tv ? Math.min(10, h * 0.2) : Math.min(6, h * 0.06), front = 1.6, grip = 1.4;
+    const bodyH = h - base, rows = tv ? 1 : Math.max(2, Math.round(bodyH / 22)), cols = tv ? Math.max(2, Math.round(l / 50)) : l > 100 ? 2 : 1;
+    const fw = (l - 1) / cols, fh = (bodyH - 1) / rows;
+    return (
+      <group>
+        {tv
+          ? [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz], i) => <Block key={i} p={[sx * (l / 2 - 5), base / 2, sz * (w / 2 - grip - front - 4)]} s={[3, base, 3]} c="#3a2e24" m="wood" r={0.8} o={o} />)
+          : <Block p={[0, base / 2, -(front + grip) / 2 - 1]} s={[l - 2, base, w - front - grip - 2]} c={dark} m="wood" r={0.2} o={o} />}
+        <Block p={[0, base + bodyH / 2, -(front + grip) / 2]} s={[l, bodyH, w - front - grip]} c={dark} m="wood" r={0.3} o={o} />
+        {Array.from({ length: rows * cols }, (_, i) => {
+          const cx = -l / 2 + 0.5 + fw * ((i % cols) + 0.5), cy = base + 0.5 + fh * (Math.floor(i / cols) + 0.5);
+          return (
+            <group key={i}>
+              <Block p={[cx, cy, w / 2 - grip - front / 2]} s={[fw - 0.5, fh - 0.5, front]} c={c} m="wood" r={0.3} o={o} />
+              <Block p={[cx, tv ? cy : cy + fh * 0.25, w / 2 - grip / 2]} s={[Math.min(14, fw * 0.3), 1.2, grip]} c="#a1a1a6" m="metal" r={0.4} o={o} />
+            </group>
+          );
+        })}
+      </group>
+    );
+  }
+  if (kind === 'chair') {
+    // Office chair: five-star base on castors, gas column, seat, backrest.
+    const seatY = Math.min(48, h * 0.5), seatT = 8, base = Math.min(l, w) / 2 - 2, black = '#2c2c2e';
+    return (
+      <group>
+        {Array.from({ length: 5 }, (_, i) => {
+          const a = (i * 2 * Math.PI) / 5;
+          return (
+            <group key={i} rotation-y={a}>
+              <Block p={[0, 6, base / 2]} s={[4, 3, base]} c={black} m="metal" r={1} o={o} />
+              <Block p={[0, 2.5, base - 2]} s={[4, 5, 4]} c={black} r={1.8} o={o} />
+            </group>
+          );
+        })}
+        <Block p={[0, (7 + seatY - seatT) / 2, 0]} s={[5, seatY - seatT - 7, 5]} c="#a1a1a6" m="metal" r={2.4} o={o} />
+        <Block p={[0, seatY - seatT / 2, 2]} s={[Math.min(l, 50) - 2, seatT, Math.min(w, 50) - 6]} c={c} m="fabric" r={3.5} o={o} />
+        <Block p={[0, (seatY + 4 + h) / 2, -w / 2 + 4]} s={[Math.min(l, 48) - 4, h - seatY - 4, 6]} c={c} m="fabric" r={2.8} o={o} />
       </group>
     );
   }
@@ -132,6 +183,17 @@ function Parametric({ kind, l, w, h, colour = '#c8c3ba', ghost }: FurnitureProps
       <group>
         <Block p={[0, band / 2, 0]} s={[l, band, w]} c="#9a9a9f" m="fabric" r={Math.min(3, band / 2.2)} o={o} />
         <Block p={[0, band + (h - band) / 2 - 0.5, 0]} s={[l - 0.6, h - band + 1, w - 0.6]} c="#f7f5f0" m="quilt" r={Math.min(5, (h - band) / 2.2)} o={o} />
+      </group>
+    );
+  }
+  if (kind === 'bed' && h >= 70) {
+    // A bed frame sold on its own: the stated height is the headboard. No mattress is included.
+    const pH = 32, hb = 7;
+    return (
+      <group>
+        <Block p={[-l / 2 + hb / 2, h / 2, 0]} s={[hb, h, w]} c={c} m="fabric" r={2.5} o={o} />
+        <Block p={[hb / 2, pH / 2, 0]} s={[l - hb, pH, w]} c={c} m="fabric" r={2} o={o} />
+        <Block p={[hb / 2, pH - 0.6, 0]} s={[l - hb - 6, 1.4, w - 6]} c={dark} m="wood" r={0.3} o={o} />
       </group>
     );
   }

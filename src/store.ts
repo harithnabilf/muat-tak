@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { EXAMPLE_ROOM } from './data/fixtures';
+import { CATALOG } from './data/catalog';
 import { LISTINGS } from './data/listings';
 import type { Listing, Room } from './data/types';
 import { DEFAULT_OPTIONS, type Options } from './verdict';
@@ -60,7 +61,7 @@ export const useApp = create<AppState>()(
 );
 
 export function allListings(extra: Listing[]): Listing[] {
-  return [...LISTINGS, ...extra];
+  return [...LISTINGS, ...CATALOG, ...extra];
 }
 
 /** The room to check against: the user's own, or the example while they look around. */

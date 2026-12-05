@@ -26,7 +26,7 @@ export interface Listing {
   url: string;
   titleOriginal: string;
   titleEn: string;
-  kind: 'sofa' | 'wardrobe' | 'bookcase' | 'desk' | 'bed' | 'other';
+  kind: 'sofa' | 'wardrobe' | 'bookcase' | 'desk' | 'bed' | 'drawers' | 'chair' | 'tv' | 'other';
   price: Sourced<number>;
   currency: 'MYR' | 'CNY';
   fxRate?: { rate: number; date: string; source: string };

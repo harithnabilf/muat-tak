@@ -3,6 +3,9 @@ import type { Listing } from './data/types';
 import { allListings, useApp, useOptions, useRoom, type View } from './store';
 import { KindIcon, fmtRM } from './ui/bits';
 import { AddListing } from './ui/AddListing';
+import { Catalogue } from './ui/Catalogue';
+import { CATALOG } from './data/catalog';
+import { LISTINGS } from './data/listings';
 import { Workspace } from './ui/Workspace';
 import { Demo } from './ui/Demo';
 import { ModelsPage } from './ui/Models';
@@ -48,6 +51,10 @@ export default function App() {
   const listing = listings.find((l) => l.id === listingId) ?? listings[0];
   const room = useRoom(), opt = useOptions();
   const [adding, setAdding] = useState(false);
+  const [browsing, setBrowsing] = useState(false);
+  // The rail keeps the hand-read listings, any you added, and the catalogue item you picked.
+  const picked = CATALOG.find((l) => l.id === listing.id);
+  const rail = [...(picked ? [picked] : []), ...LISTINGS, ...extraListings];
 
   useEffect(() => {
     const m = hash.match(/^#\/(muat|berbaloi)(?:\/([\w-]+))?/);
@@ -78,13 +85,18 @@ export default function App() {
         </div>
       </header>
       <div className="rail" role="list">
-        {listings.map((l) => <Chip key={l.id} l={l} active={l.id === listing.id} onClick={() => setListing(l.id)} />)}
+        <button className="chip add browse" onClick={() => setBrowsing(true)}>
+          <div className="thumb" aria-hidden="true"><KindIcon kind="drawers" /></div>
+          <div><div className="t1">Browse {CATALOG.length} more</div><div className="t2">Lazada catalogue: which fit your room</div></div>
+        </button>
+        {rail.map((l) => <Chip key={l.id} l={l} active={l.id === listing.id} onClick={() => setListing(l.id)} />)}
         <button className="chip add" onClick={() => setAdding(true)} aria-label="Add a listing">
           <div className="thumb" aria-hidden="true">+</div>
           <div><div className="t1">Add a listing</div><div className="t2">Screenshot or type it in</div></div>
         </button>
       </div>
       {adding && <AddListing onClose={() => setAdding(false)} />}
+      {browsing && <Catalogue onClose={() => setBrowsing(false)} />}
       <Workspace listing={listing} room={room} opt={opt} />
     </div>
   );
