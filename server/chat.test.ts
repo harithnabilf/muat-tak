@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { answerSchema, breaches, ChatCore, checkAnswer, listingTable, MAX_TURNS, parseChatInput, roomLine } from './chat.ts';
-import { HttpError } from './core.ts';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { answerSchema, breaches, ChatCore, checkAnswer, listingTable, MAX_CALLS, MAX_TURNS, parseChatInput, roomLine } from './chat.ts';
+import { type AnswerCache, HttpError } from './core.ts';
 
 const listing = (id: string, extra: Record<string, unknown> = {}) => ({
   id, kind: 'wardrobe', title: `Wardrobe ${id}`, priceRM: 289, deliveredRM: 320, subtotal: false,
@@ -112,6 +112,91 @@ describe('ChatCore', () => {
   it('says Gemini is not set up when there is no key', async () => {
     const c = new ChatCore({});
     expect(c.ready).toBe(false);
-    await expect(c.chat(body())).rejects.toMatchObject({ status: 503 });
+    await expect(c.chat(body())).rejects.toMatchObject({ status: 503, code: 'off' });
+  });
+});
+
+// A fake Gemini: the model list, then one queued reply per generateContent call.
+const answer = (o: unknown) => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(o) }] } }] }), { status: 200 });
+const status = (n: number) => new Response('x', { status: n });
+function fakeGemini(replies: (() => Response)[]) {
+  const calls: string[] = [];
+  vi.stubGlobal('fetch', async (url: string) => {
+    if (url.includes('/models?')) return new Response(JSON.stringify({ models: ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-latest'].map((n) => ({ name: `models/${n}`, supportedGenerationMethods: ['generateContent'] })) }));
+    calls.push(url.replace(/^.*models\/|:generateContent$/g, ''));
+    const next = replies.shift();
+    return next ? next() : status(500);
+  });
+  return calls;
+}
+function spyCache(hit: unknown = null) {
+  const saved: unknown[] = [];
+  const cache: AnswerCache = { get: async () => (hit ? { raw: hit, provider: 'Gemini', model: 'm' } : null), set: async (_k, v) => { saved.push(v); } };
+  return { cache, saved };
+}
+// Two wardrobes: "b" is over a RM300 budget.
+const budgetBody = () => body({ listings: [listing('a'), listing('b', { priceRM: 399 })] });
+
+describe('ChatCore with a fake Gemini', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('sends a pick over the budget back once and keeps the corrected answer', async () => {
+    const calls = fakeGemini([
+      () => answer({ reply: 'Here', picks: [{ id: 'b', why: '' }, { id: 'a', why: '' }], budgetRM: 300, wants: ['wardrobe'] }),
+      () => answer({ reply: 'Here', picks: [{ id: 'a', why: '' }], budgetRM: 300, wants: ['wardrobe'] }),
+    ]);
+    const { cache, saved } = spyCache();
+    const out = await new ChatCore({ GEMINI_API_KEY: 'k' }, cache).chat(budgetBody());
+    expect(out.picks.map((p) => p.id)).toEqual(['a']);
+    expect(out.corrected).toEqual(['b: its price RM is 399, over their budget of RM 300']);
+    expect(calls).toHaveLength(2);
+    expect(saved).toHaveLength(1);
+  });
+
+  it('keeps the first answer when the correction fails (even out of quota), drops the breach, and saves nothing', async () => {
+    fakeGemini([
+      () => answer({ reply: 'Here', picks: [{ id: 'b', why: '' }, { id: 'a', why: '' }], budgetRM: 300, wants: [] }),
+      () => status(429),
+    ]);
+    const { cache, saved } = spyCache();
+    const out = await new ChatCore({ GEMINI_API_KEY: 'k' }, cache).chat(budgetBody());
+    expect(out.picks.map((p) => p.id)).toEqual(['a']);
+    expect(saved).toHaveLength(0);
+  });
+
+  it('says the quota is used up when every model answers 429', async () => {
+    fakeGemini([() => status(429), () => status(429), () => status(429), () => status(429)]);
+    await expect(new ChatCore({ GEMINI_API_KEY: 'k' }).chat(body())).rejects.toMatchObject({ status: 429, code: 'quota' });
+  });
+
+  it(`never makes more than ${MAX_CALLS} Gemini calls for one question`, async () => {
+    const calls = fakeGemini(Array.from({ length: 20 }, () => () => status(503)));
+    await expect(new ChatCore({ GEMINI_API_KEY: 'k' }).chat(body())).rejects.toMatchObject({ status: 502, code: 'retry' });
+    expect(calls.length).toBe(MAX_CALLS);
+  });
+
+  it('tries the next model after an empty answer', async () => {
+    const calls = fakeGemini([
+      () => new Response(JSON.stringify({ candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [] } }] })),
+      () => answer({ reply: 'Here', picks: [{ id: 'a', why: '' }], budgetRM: null, wants: [] }),
+    ]);
+    const out = await new ChatCore({ GEMINI_API_KEY: 'k' }).chat(body());
+    expect(out.picks.map((p) => p.id)).toEqual(['a']);
+    expect(calls).toEqual(['gemini-flash-lite-latest', 'gemini-3.5-flash-lite']);
+  });
+
+  it('stops at a blocked question and asks to put it differently', async () => {
+    const calls = fakeGemini([() => new Response(JSON.stringify({ promptFeedback: { blockReason: 'SAFETY' } }))]);
+    await expect(new ChatCore({ GEMINI_API_KEY: 'k' }).chat(body())).rejects.toMatchObject({ status: 422, code: 'rephrase' });
+    expect(calls).toHaveLength(1);
+  });
+
+  it('reuses a saved answer, unless asked fresh', async () => {
+    const saved = { reply: 'saved', picks: [], budgetRM: null, wants: [], model: 'm' };
+    const calls = fakeGemini([() => answer({ reply: 'new', picks: [], budgetRM: null, wants: [] })]);
+    const core = new ChatCore({ GEMINI_API_KEY: 'k' }, spyCache(saved).cache);
+    expect((await core.chat(body())).reply).toBe('saved');
+    expect(calls).toHaveLength(0);
+    expect((await core.chat({ ...body(), fresh: true })).reply).toBe('new');
   });
 });

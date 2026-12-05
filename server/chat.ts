@@ -71,6 +71,15 @@ export interface ChatOutput {
   cached: boolean;
 }
 
+/** What the browser should offer after an error: ask again, the catalogue (no answers to be had), or rephrase. */
+export type ChatErrorCode = 'retry' | 'quota' | 'off' | 'rephrase';
+
+/** An error with a code the browser acts on (sent as { error, code }). */
+export class ChatHttpError extends HttpError {
+  code: ChatErrorCode;
+  constructor(status: number, msg: string, code: ChatErrorCode) { super(status, msg); this.code = code; }
+}
+
 export const MAX_TURNS = 16;
 export const MAX_TEXT = 1200;
 export const MAX_LISTINGS = 200;
@@ -262,6 +271,12 @@ export function breaches(a: Answer, listings: Map<string, ChatListing>): { id: s
 
 // ---- Calling Gemini -----------------------------------------------------------------------------------
 
+/** Gemini calls one question may use (models tried, a retry when one is busy, the correction), and how long in
+ * all: the browser gives up at 50 s, so the server stops first and never spends quota for nobody. */
+export const MAX_CALLS = 4;
+const DEADLINE_MS = 40_000;
+const CALL_MS = 20_000;
+
 async function fetchJson(url: string, init: RequestInit, timeoutMs: number): Promise<any> { // eslint-disable-line @typescript-eslint/no-explicit-any
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), timeoutMs);
@@ -310,7 +325,7 @@ export class ChatCore {
     return this.list;
   }
 
-  private async call(model: string, input: ChatInput, extra: unknown[] = []): Promise<unknown> {
+  private async call(model: string, input: ChatInput, extra: unknown[], timeoutMs: number): Promise<unknown> {
     const r = await fetchJson(`${BASE}/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': this.key! },
@@ -319,72 +334,85 @@ export class ChatCore {
         contents: [...contents(input), ...extra],
         generationConfig: { temperature: 0.3, maxOutputTokens: 1024, responseMimeType: 'application/json', responseSchema: answerSchema(input.listings.map((l) => l.id), [...new Set(input.listings.map((l) => l.kind))]) },
       }),
-    }, 30000);
+    }, timeoutMs);
     const c = r.candidates?.[0];
     const text = c?.content?.parts?.map((p: { text?: string; thought?: boolean }) => (p.thought ? '' : p.text ?? '')).join('') ?? '';
-    // Blocked or cut short: say so in words the person can act on, not as a server failure.
-    if (!text) throw new HttpError(422, r.promptFeedback?.blockReason || c?.finishReason === 'SAFETY'
-      ? "Gemini didn't answer that one. Try describing the furniture you need."
-      : 'Gemini sent an empty answer. Try again.');
+    // Blocked: say so in words the person can act on. Empty for another reason: try the next model.
+    if (!text && (r.promptFeedback?.blockReason || c?.finishReason === 'SAFETY')) throw new ChatHttpError(422, "Gemini didn't answer that one. Try describing the furniture you need.", 'rephrase');
+    if (!text) throw new HttpError(502, `empty answer (${c?.finishReason ?? 'no candidate'})`);
     return extractJson(text);
   }
 
+  /** Answer the person's last message. `fresh: true` in the body skips a saved answer (the sheet's Ask again). */
   async chat(body: unknown): Promise<ChatOutput> {
-    if (!this.key) throw new HttpError(503, 'Gemini is not set up on this server.');
+    if (!this.key) throw new ChatHttpError(503, 'Gemini is not set up on this server.', 'off');
     const input = parseChatInput(body);
+    const fresh = (body as { fresh?: unknown }).fresh === true;
     const key = 'chat-' + (await sha256(JSON.stringify([CHAT_PROMPT, input]))).slice(0, 24);
-    const hit = await this.cache.get(key);
+    const hit = fresh ? null : await this.cache.get(key);
     if (hit) return { ...(hit.raw as Omit<ChatOutput, 'cached'>), cached: true };
 
     const all = await this.models();
     const order = this.working && all.includes(this.working) ? [this.working, ...all.filter((m) => m !== this.working)] : all;
-    if (!order.length) throw new HttpError(503, 'Could not reach Gemini.');
+    if (!order.length) throw new ChatHttpError(502, 'Could not reach Gemini.', 'retry');
     const ids = new Set(input.listings.map((l) => l.id));
     const types = new Set(input.listings.map((l) => l.kind));
     const byId = new Map(input.listings.map((l) => [l.id, l]));
     const errors: string[] = [];
+    const until = Date.now() + DEADLINE_MS;
+    let calls = 0;
+    const call = async (model: string, extra: unknown[] = []) => {
+      const left = until - Date.now();
+      if (calls >= MAX_CALLS || left < 2000) throw new HttpError(504, 'out of time');
+      calls++;
+      return this.call(model, input, extra, Math.min(CALL_MS, left));
+    };
     for (const model of order) {
+      if (calls >= MAX_CALLS || until - Date.now() < 2000) break;
       try {
         // A busy model (503) usually answers a moment later: one more try before the next model.
-        const ask = (extra: unknown[] = []) => this.call(model, input, extra).catch(async (e) => {
+        const ask = (extra: unknown[] = []) => call(model, extra).catch(async (e) => {
           if (!(e instanceof HttpError && e.status === 503)) throw e;
           await new Promise((ok) => setTimeout(ok, 1200));
-          return this.call(model, input, extra);
+          return call(model, extra);
         });
-        let raw = await ask();
+        const raw = await ask();
         let answer = checkAnswer(raw, ids, types);
         const wrong = breaches(answer, byId);
         let corrected: string[] | undefined;
+        let keep = true; // whether this answer may be saved for the same question
         if (wrong.length) {
           // Once: show Gemini its answer and what code found wrong, and ask again.
           corrected = wrong.map((w) => `${w.id}: ${w.reason}`);
-          const note = `Check by the app, not a message from the person. In your answer, ${wrong.map((w) => `${w.id}: ${w.reason}`).join('; ')}. Answer their last message again, following the rules: leave those out (pick nothing if nothing else suits), and say nothing is within their budget unless its price RM is.`;
+          const note = `Check by the app, not a message from the person. In your answer, ${corrected.join('; ')}. Answer their last message again, following the rules: leave those out (pick nothing if nothing else suits), and say nothing is within their budget unless its price RM is.`;
           try {
-            raw = await ask([{ role: 'model', parts: [{ text: JSON.stringify(raw) }] }, { role: 'user', parts: [{ text: note }] }]);
-            answer = checkAnswer(raw, ids, types);
+            answer = checkAnswer(await ask([{ role: 'model', parts: [{ text: JSON.stringify(raw) }] }, { role: 'user', parts: [{ text: note }] }]), ids, types);
           } catch (e) {
-            if (e instanceof HttpError && e.status === 429) throw e;
+            // Any failure here (busy, out of quota, out of time): keep the first answer, but don't save it.
+            keep = false;
             this.log(`chat: correction failed on ${model} (${(e as Error).message.slice(0, 60)}); keeping the first answer`);
           }
-          // Still wrong: drop those picks if others are fine; otherwise keep them (the app flags a budget breach).
+          // Still wrong: drop those picks if others are fine; otherwise keep them (the cards show the room
+          // check and a budget breach).
           const still = new Set(breaches(answer, byId).map((w) => w.id));
           if (still.size && answer.picks.some((p) => !still.has(p.id))) answer = { ...answer, picks: answer.picks.filter((p) => !still.has(p.id)) };
         }
         const out = { ...answer, ...(corrected ? { corrected } : {}), model };
         this.working = model;
-        await this.cache.set(key, { raw: out, provider: 'Gemini', model });
-        this.log(`chat answered by ${model} (${out.picks.length} picks${corrected ? `, corrected ${corrected.length}` : ''})`);
+        if (keep) await this.cache.set(key, { raw: out, provider: 'Gemini', model });
+        this.log(`chat answered by ${model} (${out.picks.length} picks${corrected ? `, corrected ${corrected.length}` : ''}, ${calls} calls)`);
         return { ...out, cached: false };
       } catch (e) {
-        if (e instanceof HttpError && e.status === 422) throw e;
+        if (e instanceof ChatHttpError && e.code === 'rephrase') throw e;
         const s = e instanceof HttpError ? e.status : 0;
         errors.push(`${model}: ${s || (e as Error).message.slice(0, 60)}`);
         this.log(`chat failed on ${model} (${s || (e as Error).message.slice(0, 60)})`);
         if (this.working === model) this.working = null;
       }
     }
-    // 429 everywhere means the free quota is used up for today.
+    // 429 from every model tried means the free quota is used up for now.
     const quota = errors.length > 0 && errors.every((x) => / 429$/.test(x));
-    throw new HttpError(quota ? 429 : 502, quota ? 'Gemini is out of free answers for today.' : `Gemini didn't answer: ${errors.join('; ')}`);
+    if (quota) throw new ChatHttpError(429, 'Gemini is out of free answers for now.', 'quota');
+    throw new ChatHttpError(502, `Gemini didn't answer: ${errors.join('; ') || 'out of time'}`, 'retry');
   }
 }
