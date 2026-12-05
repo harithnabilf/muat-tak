@@ -4,12 +4,15 @@
 // not opened is gone after SHARE_TTL. Nothing is read by AI here: that happens only when the person
 // reads the listing in the app, as with any screenshot.
 //   POST   /api/share       body: an image, or multipart with up to 4 images  -> text/plain address to open
-//   GET    /api/share/<id>  (the site only)                                    -> { images: dataURL[] }
-//   DELETE /api/share/<id>  (the site only)                                    -> 204
+//   GET    /api/share/<id>  (the site only)  -> the images' bytes one after another; x-share-parts says
+//                                               each one's type and length ("image/jpeg 12345,image/png 678")
+//   DELETE /api/share/<id>  (the site only)  -> 204
+// The bytes are stored as they came (one KV write per share, no base64), which keeps each request well
+// inside the free plan's CPU time.
 
 export interface ShareStore {
-  get(key: string): Promise<string | null>;
-  put(key: string, value: string, opts: { expirationTtl: number }): Promise<void>;
+  getWithMetadata(key: string, type: 'arrayBuffer'): Promise<{ value: ArrayBuffer | null; metadata: unknown }>;
+  put(key: string, value: ArrayBuffer, opts: { expirationTtl: number; metadata: unknown }): Promise<void>;
   delete(key: string): Promise<void>;
 }
 
@@ -30,15 +33,9 @@ export function sniffImage(b: Uint8Array): string | null {
   return null;
 }
 
-function base64(b: Uint8Array): string {
-  let s = '';
-  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
-  return btoa(s);
-}
-
 function newId(): string {
   const r = crypto.getRandomValues(new Uint8Array(18));
-  return base64(r).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(String.fromCharCode(...r)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 /** The address the shortcut opens. Problems open the app too, which says what went wrong. */
@@ -79,8 +76,14 @@ export async function shareRoute(req: Request, path: string, store: ShareStore |
     const total = got.reduce((n, x) => n + x.bytes.length, 0);
     if (total > MAX_SHARE_BYTES) return openApp('error?why=big');
     if (!got.length) return openApp('error?why=notimage');
+    const all = new Uint8Array(total);
+    got.reduce((at, x) => { all.set(x.bytes, at); return at + x.bytes.length; }, 0);
     const id = newId();
-    await store.put(`share:${id}`, JSON.stringify({ at: Date.now(), images: got.map((x) => `data:${x.type};base64,${base64(x.bytes)}`) }), { expirationTtl: SHARE_TTL });
+    try {
+      await store.put(`share:${id}`, all.buffer, { expirationTtl: SHARE_TTL, metadata: { parts: got.map((x) => `${x.type} ${x.bytes.length}`).join(',') } });
+    } catch {
+      return openApp('error?why=busy'); // e.g. the free plan's daily writes are used up
+    }
     return openApp(id);
   }
 
@@ -90,12 +93,16 @@ export async function shareRoute(req: Request, path: string, store: ShareStore |
   if (!ID.test(m[1])) return json(404, { error: 'No such share.' });
   if (!store) return json(503, { error: 'Sharing from iPhone is off on this server.' });
   const key = `share:${m[1]}`;
-  if (req.method === 'GET') {
-    const v = await store.get(key);
-    if (!v) return json(404, { error: 'This share has expired or was already opened.' });
-    const { images: imgs } = JSON.parse(v) as { images: string[] };
-    return json(200, { images: imgs });
+  try {
+    if (req.method === 'GET') {
+      const { value, metadata } = await store.getWithMetadata(key, 'arrayBuffer');
+      const parts = (metadata as { parts?: unknown } | null)?.parts;
+      if (!value || typeof parts !== 'string') return json(404, { error: 'This share has expired or was already opened.' });
+      return new Response(value, { status: 200, headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store', 'x-share-parts': parts, ...site, 'access-control-expose-headers': 'x-share-parts' } });
+    }
+    if (req.method === 'DELETE') { await store.delete(key); return json(204, null); }
+  } catch {
+    return json(503, { error: "Muat Tak?'s server couldn't open the share just now. Reload to try again." });
   }
-  if (req.method === 'DELETE') { await store.delete(key); return json(204, null); }
   return json(405, { error: 'Use GET or DELETE.' });
 }
