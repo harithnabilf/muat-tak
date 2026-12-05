@@ -1,0 +1,11 @@
+{
+ "task_id": "9a296e536e81485996b616251e6607dd",
+ "item": "OSKAR modular sofa (lazada-oskar-sofa)",
+ "version": "v3.0",
+ "model_type": "quality",
+ "points": 45,
+ "created_utc": "2026-12-05T14:03Z",
+ "source": "seller's variant photo; vase, rug and room removed by a Hi3D Nano-Banana 2 image edit (task 379c4531ec9241d6af1e8d76b3b89171, 4 pts), saved as hi3d-input.png",
+ "model_page": "https://www.hi3d.ai/3d-model/9a296e536e81485996b616251e6607dd",
+ "web_model": "app/public/models/lazada-oskar-sofa-hi3d.glb"
+}
