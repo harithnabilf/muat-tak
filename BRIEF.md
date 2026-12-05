@@ -120,6 +120,13 @@ A guided **demo mode** that a presenter can run with the space bar or arrow keys
 4. **Berbaloi** (60–75 s). The cost card adds price, shipping and upstairs fee. One fee is unconfirmed, so the total reads "subtotal", with a drafted message to the seller in Chinese.
 5. **Close** (75–90 s). The saved "Muat Pass": layout, verdicts and a delivery-day checklist.
 
+**This script is the intended shape, not a known result.** No route or box has been measured yet, so nobody knows which item jams.
+
+- As soon as the route measurements arrive, run the solver on every saved listing and choose the hero item and the alternative by their actual verdicts.
+- Never adjust a measurement, the tolerance or a listing's numbers to produce a jam, a pass, a missing field or an unconfirmed fee. Show what the real data gives.
+- If nothing fails on the measured route, either measure a tighter real stairwell, or lead step 3 with the route limit ("your stairs take boxes up to N cm") and a "yes with handling" case.
+- The same goes for steps 1 and 4: show a "seller didn't state this" field and an unconfirmed fee only where the real listing has them. Marketplace listings usually do.
+
 The jam at the landing is the image judges should remember. Make it look and feel good: smooth camera, readable labels, a clear red contact point. A light touch of humour is welcome (the sofa-on-the-stairs moment is universally recognised) as long as it stays original; do not use film or TV quotes or imagery.
 
 Also build a normal mode in which a judge can try things freely: pick any saved listing, drag furniture, edit a route measurement and watch the verdict change, and upload a screenshot of a listing for live reading when the network and API are available.
@@ -225,7 +232,13 @@ Outputs:
 - The found path, which drives the 3D animation. On failure, animate to the furthest configuration reached and mark the contact.
 - **The route limit:** binary-search the longest box length that still passes, for the box's other two dimensions. Show it as "your stairs take boxes up to N cm".
 
-State the solver's honesty limits in the UI and the deck: it is a search at a stated resolution, it assumes rigid boxes and the measurements entered, and "no path found" means none at that resolution.
+**What the solver can and cannot claim.** As specified it searches plan position and rotation for a box carried level or on end. It does not model a box pitched along the stair slope, which is how movers often get a long item round a landing. So:
+
+- Either add pitch to the search (a few discrete pitch angles, each changing the plan footprint and the height needed), or word a failure as "no level or on-end path found; tilting along the stairs is not modelled". Do not show a flat "won't fit" that the search cannot prove.
+- A pass is reliable (a found path is a real path, within the measurements and tolerance). A fail is a warning with a stated limit.
+- State the other limits in the UI and the deck too: a search at a stated resolution, rigid boxes, and only the measurements entered.
+
+**Time-box the landing search to 20:00 on Saturday.** If it is not working by then, ship the analytic door, corridor, corner and on-end checks, show the half landing as "unknown, check by hand" with the route limit from the analytic checks, and animate the box only through the segments that are solved.
 
 Write unit tests for the solver first. It is the core claim of the entry, and "testing evidence" is scored.
 
@@ -275,12 +288,14 @@ Use real data and say where it came from. Until the team's data arrives, use pla
 
 ## 9. Evidence
 
-Use only what is marked verified in slides and forms, and give the source. Keep "measured" and "expected" apart in every sentence.
+Give the source for every number in slides and forms. Keep "measured" and "expected" apart in every sentence.
 
-**Verified on 5 Dec 2026**
+**Read first-hand by the planning session on 5 Dec 2026**
 - IKEA Malaysia's RM98 no-lift flat fee for floors 3–5, parcel rates, and the 5th-storey limit (official page, URL in section 7).
-- 19.7% of Malaysian households rented in 2024 (DOSM figure reported by The Edge: https://theedgemalaysia.com/node/787122). Open the page and confirm the wording before quoting.
-- Taobao Malaysia says more than 1 million furniture items now ship directly to Malaysia (Malay Mail, 21 Oct 2026: https://www.malaymail.com/amp/news/life/2026/10/21/taobao-malaysia-kicks-off-1111-sale-with-free-shipping-on-400m-items-with-ai-powered-shopping-features/240027). Confirm the wording before quoting.
+
+**Reported by research subagents; open each page and confirm the wording before quoting**
+- 19.7% of Malaysian households rented in 2024 (DOSM figure reported by The Edge: https://theedgemalaysia.com/node/787122).
+- Taobao Malaysia says more than 1 million furniture items now ship directly to Malaysia (Malay Mail, 21 Oct 2026: https://www.malaymail.com/amp/news/life/2026/10/21/taobao-malaysia-kicks-off-1111-sale-with-free-shipping-on-400m-items-with-ai-powered-shopping-features/240027).
 - Taobao's own shopping guide tells buyers to "confirm accessibility for narrow staircases or elevators" and says returning bulky goods by standard courier "can be prohibitively expensive" (https://world.taobao.com/lang/en-us/shopping-guide/2042739750338560000.htm). Not Malaysia-specific.
 - A Malaysian buyer on Lowyat reports "shipping without assembly cost is RM172!" for IKEA (https://forum.lowyat.net/topic/5512411, March 2025). One anecdote.
 
@@ -302,7 +317,7 @@ Use only what is marked verified in slides and forms, and give the source. Keep 
 
 1. **Solver unit tests:** analytic cases with known answers, plus the measured route.
 2. **Listing reader accuracy:** on the IKEA items, compare extracted box dimensions with IKEA's published ones. Report the count correct out of the count tested.
-3. **Physical check, if the team can do it:** carry a real box or a tape-measured mock-up of known size through the measured stair turn and compare with the solver's verdict. Photograph it.
+3. **Physical check of the hero case (required):** the team carries a real box, or a mock-up of the hero box's length made from a tape measure or a taped-together pole, through the measured stair turn and compares the result with the solver's verdict. Photograph it. If the two disagree, the physical result wins: fix the solver or change the hero case, and report the disagreement as a finding.
 4. **Five user tests on Sunday morning:** other participants try the core flow. Record whether they finish, the time taken, where they got stuck, and one quote each (with permission, first name or anonymous).
 5. **Survey result:** n and the percentages.
 
@@ -319,7 +334,7 @@ URL: https://wcndia7nxaeh.feishu.cn/share/base/form/shrcn2Pf29vzhdVW7FlA7ErT3Zg.
 3. `*` Team contact name
 4. `*` Team contact email
 5. `*` Team members and roles. "List all 3–5 team members with their full names and roles or contributions. Identify the team lead."
-6. `*` Track selection. Checkboxes; more than one can be ticked. Tick **Hi3D Special Track | Imagine Beyond 3D**, **SMEs & Cross-Border Commerce** and **Smart Mobility & Campus Life**.
+6. `*` Track selection. The options looked like checkboxes in a screenshot, but nobody has clicked them, so verify when filling. If several can be ticked, tick **Hi3D Special Track | Imagine Beyond 3D**, **SMEs & Cross-Border Commerce** and **Smart Mobility & Campus Life**. If only one is allowed, choose **Hi3D Special Track | Imagine Beyond 3D**: it is the only track with its own award, and the other prizes are open to every track.
 7. `*` Project summary. "In 100–200 words, describe the problem in Malaysia, who experiences it, what you built and how it helps. Include evidence of the need if available."
 8. `*` AI approach and data sources. "Explain what AI does in your solution and why you chose it. List the models, APIs, tools and data sources used, with relevant licences and limitations."
 9. `*` Working prototype or live demo. "Share a working demo URL and brief test instructions… Keep credentials and personal data out of shared materials."
