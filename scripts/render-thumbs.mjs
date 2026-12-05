@@ -5,7 +5,7 @@
 //   node scripts/render-thumbs.mjs ikea-kleppstad   only these (listing ids or kind-<kind>)
 // Set CHROME to the browser's path if it is not in the usual place. Needs no package beyond Vite.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,12 +14,13 @@ import { createServer } from 'vite';
 const APP = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(APP, 'public', 'thumbs');
 const SAVE_PX = 192; // shown at 48 px: sharp up to 4x screens
-const PORT = 9337;
 const only = process.argv.slice(2);
 
 const chrome = [
   process.env.CHROME,
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'Google/Chrome/Application/chrome.exe'),
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/usr/bin/google-chrome',
@@ -35,7 +36,9 @@ const base = vite.resolvedUrls.local[0];
 
 const profile = mkdtempSync(join(tmpdir(), 'thumbs-'));
 const browser = spawn(chrome, [
-  '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--no-first-run',
+  // Port 0: Chrome picks a free port and writes it to DevToolsActivePort in the profile, so a
+  // browser left over from an earlier run can never answer instead.
+  '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
   '--enable-unsafe-swiftshader', '--window-size=700,700', 'about:blank',
 ], { stdio: 'ignore' });
 
@@ -44,15 +47,24 @@ try {
   let page;
   for (let i = 0; i < 50 && !page; i++) {
     await wait(200);
-    page = await fetch(`http://127.0.0.1:${PORT}/json/list`).then((r) => r.json()).then((t) => t.find((x) => x.type === 'page')).catch(() => undefined);
+    const port = (() => { try { return readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split(/\r?\n/)[0]; } catch { return ''; } })();
+    if (!port) continue;
+    page = await fetch(`http://127.0.0.1:${port}/json/list`).then((r) => r.json()).then((t) => t.find((x) => x.type === 'page')).catch(() => undefined);
   }
   if (!page) throw new Error('Chrome did not start');
   ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   let nextId = 0;
   const pending = new Map();
-  ws.onmessage = (m) => { const d = JSON.parse(m.data); pending.get(d.id)?.(d); pending.delete(d.id); };
-  const send = (method, params = {}) => new Promise((r) => { const id = ++nextId; pending.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); pending.get(d.id)?.[0](d); pending.delete(d.id); };
+  ws.onclose = () => { for (const [, [, j]] of pending) j(new Error('Chrome closed the connection')); pending.clear(); };
+  // Every call gives up after 30 s, so a browser that dies mid-run stops the script instead of hanging it.
+  const send = (method, params = {}) => new Promise((r, j) => {
+    const id = ++nextId;
+    const t = setTimeout(() => { pending.delete(id); j(new Error(`${method}: no answer from Chrome in 30 s`)); }, 30000);
+    pending.set(id, [(d) => { clearTimeout(t); r(d); }, (e) => { clearTimeout(t); j(e); }]);
+    ws.send(JSON.stringify({ id, method, params }));
+  });
   const evaluate = async (expression) => {
     const d = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
     if (d.result?.exceptionDetails) throw new Error(d.result.exceptionDetails.exception?.description ?? 'page error');
@@ -62,7 +74,8 @@ try {
     await send('Page.navigate', { url: `${base}thumbs.html?${query}` });
     for (let i = 0; i < 300; i++) { // up to a minute: a model is a few hundred kB to fetch and decode
       await wait(200);
-      if (await evaluate('window.thumbReady === true').catch(() => false)) return;
+      // Ready only on the page asked for: never the previous item's page before the new one loads.
+      if (await evaluate(`location.search === ${JSON.stringify(`?${query}`)} && window.thumbReady === true`).catch(() => false)) return;
     }
     throw new Error(`${query}: never ready (a model that fails to load shows the stand-in, which is not saved)`);
   };
@@ -94,8 +107,10 @@ try {
   }
 } finally {
   ws?.close();
-  browser.kill();
+  // On Windows, killing chrome.exe leaves its child processes holding the profile; end the whole tree.
+  if (process.platform === 'win32') spawn('taskkill', ['/pid', String(browser.pid), '/T', '/F'], { stdio: 'ignore' });
+  else browser.kill();
   await vite.close();
-  await wait(500);
+  await wait(1000);
   try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome may still hold a file */ }
 }
