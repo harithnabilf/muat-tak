@@ -33,7 +33,8 @@ The app works fully offline on saved listings, and anyone can add a listing by t
 - `#/example` looks around with an example room (typical numbers, not measured).
 - `#/demo` runs the guided demo (space or arrow keys).
 - `#/models` shows the 3D models at true scale, and says which are Hi3D and which are stand-ins.
-- **Browse 37 more** (first chip in the listing rail) opens the Lazada catalogue: filter by type and see which items have a clear spot against a wall in your room.
+- **Ask Gemini** (first chip in the listing rail) asks what you need in your own words and recommends listings: see [Ask Gemini](#ask-gemini).
+- **Browse 37 more** (next to it) opens the Lazada catalogue: filter by type and see which items have a clear spot against a wall in your room.
 
 ## How it decides
 
@@ -56,6 +57,7 @@ The app works fully offline on saved listings, and anyone can add a listing by t
 | Read a listing (up to 4 screenshots or pasted text, any language) into sizes, boxes, price, what it was read from, and what is missing | Vision LLM through the proxy (local server or the public Cloudflare Worker): Gemini Flash-Lite, then Gemini Flash, Mistral Small and an OpenRouter free model if one fails. Model names are taken from each provider's model list at start-up, not hard-coded. |
 | Turn a product photo into a 3D model | Hi3D (v3.0 quality). One model so far: the UNICO ALISA sofa, made from the seller's Lazada photo. Every other listing is a stand-in, and `#/models` says which. |
 | Draft the question to the seller in the listing's language | The same LLM call, for what the listing leaves out; deterministic templates for fees offline |
+| Recommend listings from what a person says they need (Ask Gemini) | Gemini Flash-Lite, Gemini only, choosing from the app's own listings; code checks every pick |
 | Decide Muat and Berbaloi | Deterministic code, no LLM |
 
 The reader's answer is never used as is. In the browser every number is converted to cm, checked against plausible ranges (implausible or unit-less values become "unknown" with the reason shown), and kept with the text it was read from. "Ships assembled" is only used when the reader can quote the listing saying so. The person sees every value marked "read by AI, check" and corrects it before the listing is added.
@@ -68,6 +70,17 @@ Data sources: IKEA Malaysia product pages and delivery page (read 5 December 202
 
 The code was written during the hackathon with an AI coding assistant (Claude Code). Furniture without a Hi3D model is drawn as a stand-in built from real parts (legs, cushions, doors, drawers, a quilted top) at the listed size, with wood, fabric and metal surfaces painted on the device and studio lighting; every part stays inside the stated size box. The Models page labels which is which.
 
+## Ask Gemini
+
+Type what you need, in any language ("a wardrobe under RM300 for my small room", "meja belajar murah yang muat bilik saya") and Gemini recommends up to three of the 48 listings in the app, the best match first, with one line on why. Follow-ups work ("anything cheaper?").
+
+- **Gemini only chooses.** With each question the app sends a table of every listing: its type, price, delivered cost for your floor, size, and the app's own room check (a clear spot against a wall in your room, or the example room). Gemini may answer only with ids from that table (the answer's schema lists them) and is told not to state prices, sizes or whether something fits. Under each pick, the price, size and room check are shown from the listing and the room, not from Gemini.
+- **Code checks every pick.** Gemini also says what was asked for: the type of furniture and the budget. Code then checks each pick from the listing's own numbers. A pick over the budget, of another type, or with no clear spot in the room goes back to Gemini once to be corrected, and is dropped if it is still wrong while other picks are fine. A pick whose delivered cost goes over the budget is flagged on the card.
+- **When nothing suits,** it says so (a fridge, a sofa under RM200, the weather) and picks nothing. When Gemini can't answer (out of free quota, busy), the sheet says so and offers the catalogue.
+- **What is sent:** what you type, your room's size, floor and lift, the names of the furniture already in it, and the listing table, to Google Gemini through the same proxy as the listing reader (local, or the public Cloudflare Worker, about 60 questions an hour per visitor). Nothing else about you.
+
+Checked on 22 questions (English, Malay, Chinese, Manglish, a follow-up, things to refuse), graded by code for type, budget, room check and language: 10 of 10 on a holdout set written after the prompt was tuned, 12 of 12 on the tuning set (7 of 12 before the fixes). See [validation/chat-check.md](../validation/chat-check.md). Run it with `CHAT_CHECK=1 npx vitest run scripts/chat-check` (`CHAT_CHECK=holdout` for the holdout set).
+
 ## Limitations
 
 - Saved listings, screenshot reading and typed-in listings, not live scraping.
@@ -78,6 +91,7 @@ The code was written during the hackathon with an AI coding assistant (Claude Co
 - Floor plan import is for one rectangular room at a time, from an image (PDFs: take a screenshot). The accuracy figures come from our own clean drawings; real listing plans and photos of paper plans have not been scored yet. Which way a door opens is often read wrong, so it is always asked. Furniture sizes come from the drawing and heights are typical until measured.
 - AR Quick Look was tested only by exporting the file on a desktop browser, not yet on a real iPhone.
 - Getting the item through the building (stairs, lift, corridors) is not checked.
+- Ask Gemini knows only what the listing table says: no colours beyond the title, no reviews or stock. Its one-line reasons are Gemini's words, and the code check covers type, budget and the room check, not taste.
 - No real purchase or delivery was followed end to end.
 
 ## Licence
