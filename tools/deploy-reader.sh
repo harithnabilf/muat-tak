@@ -16,7 +16,9 @@ if [ -f "$ENVFILE" ]; then set -a; . "$ENVFILE"; set +a; fi
 TOKEN="${CLOUDFLARE_WORKERS_TOKEN:-${CLOUDFLARE_API_TOKEN:-}}"
 : "${CLOUDFLARE_ACCOUNT_ID:?missing}" "${TOKEN:?missing CLOUDFLARE_WORKERS_TOKEN}" "${GEMINI_API_KEY:?missing}"
 API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers"
-WORK="$(mktemp -d)"
+# Inside node_modules (gitignored), so Windows Python and curl see the same path as the shell.
+WORK="$ROOT/app/node_modules/.deploy-reader"
+rm -rf "$WORK" && mkdir -p "$WORK"
 trap 'rm -rf "$WORK"' EXIT
 umask 077
 
@@ -32,7 +34,7 @@ for k in ("GEMINI_API_KEY", "MISTRAL_API_KEY", "OPENROUTER_API_KEY"):
     if os.environ.get(k): b.append({"type": "secret_text", "name": k, "text": os.environ[k]})
 json.dump({"main_module": "index.js", "compatibility_date": "2026-11-01", "bindings": b}, open(sys.argv[1], "w"))
 EOF
-out=$(curl -s -X PUT -H "Authorization: Bearer $TOKEN" "$API/scripts/$NAME" \
+out=$(curl -sS -X PUT -H "Authorization: Bearer $TOKEN" "$API/scripts/$NAME" \
   -F "metadata=@$WORK/meta.json;type=application/json" -F "index.js=@$WORK/index.js;type=application/javascript+module")
 echo "$out" | grep -q '"success": *true' || { echo "$out" | head -c 600; echo; echo "Upload failed." >&2; exit 1; }
 
