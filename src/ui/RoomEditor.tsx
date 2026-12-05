@@ -119,7 +119,7 @@ export function RoomEditor() {
   const [sel, setSel] = useState<string | null>(null);
   const [focusWall, setFocusWall] = useState<number | null>(null);
   const [shared, setShared] = useState('');
-  // "#/room?plan" (the welcome page's "Start from a floor plan") opens the plan sheet at once.
+  // "#/room?plan" (a floor plan shared from the phone) opens the plan sheet at once.
   const [planOpen, setPlanOpen] = useState(() => window.location.hash.includes('?plan'));
   const closePlan = () => { setPlanOpen(false); if (window.location.hash.includes('?plan')) history.replaceState(null, '', '#/room'); };
   const [note, setNote] = useState('');
@@ -335,27 +335,6 @@ export function SharedRoom({ code }: { code: string }) {
           <button className="btn primary large" onClick={() => { if (saved && !confirm('Replace the room saved on this device with this one?')) return; setRoom(room); window.location.hash = '#/muat'; }}>Use this room</button>
           <a className="btn large" href="#/">Not now</a>
         </div>
-    </CenteredPage>
-  );
-}
-
-export function Welcome() {
-  return (
-    <CenteredPage>
-        <div className="eyebrow">Muat Tak?</div>
-        <h1>Will it fit your room?</h1>
-        <p className="lead">Measure your room once. Then see any furniture listing in it at its true size, with the delivery cost to your floor, before you pay.</p>
-        <ol className="steps">
-          <li><strong>Measure your room.</strong> With a tape measure, or upload a floor plan: AI reads it, you check every measurement.</li>
-          <li><strong>Pick a listing.</strong> Real IKEA and Lazada items, or add your own from a screenshot.</li>
-          <li><strong>See it in your room.</strong> Walkways, door swings and the ceiling are checked in centimetres.</li>
-        </ol>
-        <div className="row wrap" style={{ gap: 10, justifyContent: 'center', marginTop: 20 }}>
-          <a className="btn primary large" href="#/room">Create your room</a>
-          <a className="btn large" href="#/room?plan">Start from a floor plan</a>
-          <a className="btn large" href="#/example">Look around with an example room</a>
-        </div>
-        <div className="small muted" style={{ marginTop: 12 }}>The example room uses typical numbers, not measurements.</div>
     </CenteredPage>
   );
 }
