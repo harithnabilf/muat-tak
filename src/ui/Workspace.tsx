@@ -56,9 +56,10 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   const setPos = useApp((s) => s.setPos), moveFixed = useApp((s) => s.moveFixed);
   const v = useVerdicts(listing, room, opt);
   const beds = room.fixed.filter(f => f.kind === 'bed');
-  const newBed = listing.kind === 'bed' && v.placed && !listing.model && v.placed.h >= 35 ? [v.placed] : [];
+  // The tips use the item's true-size box, so they apply whether or not the listing has a Hi3D model.
+  const newBed = listing.kind === 'bed' && v.placed && v.placed.h >= 35 ? [v.placed] : [];
   const desks = room.fixed.filter(f => f.kind === 'desk');
-  const newDesk = listing.kind === 'desk' && v.placed && !listing.model ? [v.placed] : [];
+  const newDesk = listing.kind === 'desk' && v.placed ? [v.placed] : [];
   const tips = fengShui ? [
     ...[...beds, ...newBed].flatMap(bed => bedTips(room, bed)),
     ...[...desks, ...newDesk].flatMap(desk => deskTips(room, desk)),
