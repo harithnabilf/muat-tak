@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { computeCost } from '../berbaloi/cost';
 import { EXAMPLE_ROOM as PLACEHOLDER_ROOM } from '../data/fixtures';
 import { decodeRoom, encodeRoom } from '../data/roomShare';
-import { horizontalCm } from '../ar/measure';
 import { worstState } from '../verdict';
 import { CATALOG } from '../data/catalog';
 import { LISTINGS, listingById } from '../data/listings';
@@ -97,10 +96,6 @@ describe("the user's own room", () => {
     expect(back?.width).toBe(room.width);
     expect(back?.name).toBe('Bilik saya');
     expect(decodeRoom('not-a-room')).toBeNull();
-  });
-  it('the camera reading is the distance along the floor', () => {
-    expect(horizontalCm({ x: 0, z: 0 }, { x: 3, z: 4 })).toBe(500);
-    expect(horizontalCm({ x: 0.1, z: 0 }, { x: 0.1, z: 3.124 })).toBe(312.4);
   });
 });
 

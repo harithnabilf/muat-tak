@@ -50,7 +50,7 @@ function DemoStep({ step, n, total, listing, room, opt, onPrev, onNext }: { step
 
   const caption = useMemo((): { text: string; sub: string } => {
     switch (step) {
-      case 'title': return { text: 'Muat Tak? Will it fit?', sub: 'Measure your room with your phone, then see any listing in it at true size: will it fit, and what will it really cost delivered to your floor.' };
+      case 'title': return { text: 'Muat Tak? Will it fit?', sub: 'Measure your room with a tape or a floor plan, then see any listing in it at true size: will it fit, and what will it really cost delivered to your floor.' };
       case 'room': return {
         text: room.placeholder ? 'An example room (not measured)' : `Your room: ${Math.round(room.width)} × ${Math.round(room.depth)} cm`,
         sub: room.placeholder ? 'Typical numbers chosen by us. Create your own room to check a real fit.' : facts.join(' '),
@@ -67,7 +67,7 @@ function DemoStep({ step, n, total, listing, room, opt, onPrev, onNext }: { step
         const c = v.cost!;
         return { text: `Berbaloi: ${c.isSubtotal ? 'subtotal' : 'total'} ${fmtRM(c.known)}${c.isSubtotal ? '+' : ''}`, sub: c.isSubtotal ? `Not yet known: ${c.unknownLabels.join(', ').toLowerCase()}. So it's a subtotal, not a total.` : 'Every line has a source: listing, official rate or our estimate.' };
       }
-      case 'pass': return { text: 'Your Muat Pass', sub: 'The layout, both answers and a delivery-day checklist on one page. The verdicts are worked out by fixed rules, not guessed by AI. Sizes an AI read from a listing are marked so you can check them.' };
+      case 'pass': return { text: 'Your Muat Pass', sub: 'The layout, both answers and a delivery-day checklist on one page.' };
     }
   }, [step, listing, v.muat, v.cost, room, a, facts]);
 

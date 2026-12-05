@@ -17,6 +17,7 @@ import { parseLength, planToRoom, previewRoom, type LengthUnit, type PlanDoor, t
 import { normalisePlan, seedFromReading, type PlanReading } from './planRead';
 import { snapToDrawing, type Gray } from './planSnap';
 import { SAMPLE_PLAN } from './samplePlan';
+import { takePlan } from '../share/inbox';
 
 type Extra = PlanDoor & { id: string; kind: 'door' | 'window' };
 /** A piece of furniture on the plan: two opposite corners of its outline. */
@@ -66,8 +67,6 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
   const [unit, setUnit] = useState<LengthUnit>('m');
   const [doorText, setDoorText] = useState('');
   const [sideText, setSideText] = useState('');
-  /** The two lengths as the reader filled them in, to tell "the plan's label" from "typed by you". */
-  const [seedText, setSeedText] = useState({ door: '', side: '' });
   const [seedNotes, setSeedNotes] = useState<string[]>([]);
   const [toScale, setToScale] = useState(false);
   const [loadErr, setLoadErr] = useState('');
@@ -83,7 +82,7 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
   const byHand = (w: number, h: number) => {
     setCorners([[w * 0.25, h * 0.2], [w * 0.75, h * 0.2], [w * 0.75, h * 0.8], [w * 0.25, h * 0.8]]);
     setDoor({ a: [w * 0.4, h * 0.8], b: [w * 0.52, h * 0.8] });
-    setExtras([]); setFurn([]); setSeedNotes([]); setSeedText({ door: '', side: '' });
+    setExtras([]); setFurn([]); setSeedNotes([]);
   };
 
   /** Put the dots where the reader found one room's corners, doors, windows and furniture. */
@@ -104,7 +103,6 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
       return { id: newId(), kind: f.kind, label: f.label, a: [Math.min(...xs), Math.min(...ys)] as P, b: [Math.max(...xs), Math.max(...ys)] as P };
     }));
     setDoorText(s.doorText); setSideText(s.sideText); setUnit(s.unit);
-    setSeedText({ door: s.doorText, side: s.sideText });
     setSeedNotes(s.notes);
   };
 
@@ -141,7 +139,7 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
       showRoom(reading, 0);
       setAi({ state: 'done', reading, room: 0, by: got.by, lined: snapped.map((x) => x.walls + x.openings + x.furniture) });
     } catch (e) {
-      if (mine === job.current) setAi({ state: 'failed', why: `${(e as Error).message} Place the dots yourself: drag them onto the room's corners and door.` });
+      if (mine === job.current) setAi({ state: 'failed', why: `${(e as Error).message} Drag the dots onto the room's corners and door.` });
     }
   };
 
@@ -162,6 +160,12 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
     }
   };
   const skipAi = () => { job.current++; setAi({ state: 'idle' }); };
+  // A plan shared from the phone (share/SharedIn.tsx) opens once we know whether the reader is up.
+  useEffect(() => {
+    if (health === 'checking') return;
+    const shared = takePlan();
+    if (shared) void open(shared.image);
+  }, [health]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onMove = (id: string, p: P) => {
     const [kind, rest] = [id[0], id.slice(1)];
@@ -225,11 +229,10 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
 
   if (checking) {
     const start = previewRoom(checking.plan, checking.prefix);
-    const asRead = (text: string, seed: string) => (ai.state === 'done' && seed !== '' && text.trim() === seed ? seed : undefined);
     return (
       <PlanConfirm start={start}
-        source={{ width: 'label', depth: sideCm === null ? 'drawing' : 'label', typed: ai.state !== 'done', widthQuote: asRead(doorText, seedText.door), depthQuote: asRead(sideText, seedText.side) }}
-        notes={[...seedNotes.filter((n) => !n.includes('Type the')).map((n) => (n.startsWith('No door') ? 'No door was found on the plan: the room door is where the orange dots were placed, not something the plan showed.' : n)), ...(skipped.length ? [`Not placed (drawn outside the traced room, or not furniture-sized): ${skipped.join(', ')}.`] : [])]}
+        source={{ width: 'label', depth: sideCm === null ? 'drawing' : 'label' }}
+        notes={[...seedNotes.filter((n) => !n.includes('Type the')).map((n) => (n.startsWith('No door') ? 'No door on the plan: check where the room door is.' : n)), ...(skipped.length ? [`Left out: ${skipped.join(', ')}.`] : [])]}
         onBack={() => setChecking(null)} onConfirm={onImport} />
     );
   }
@@ -246,24 +249,19 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
         <div className="pm-start">
           <div className="pm-sheet plan-icon" aria-hidden="true"><span>PLAN</span></div>
           <h2>Start from a floor plan</h2>
-          <ol className="pm-steps">
-            <li><strong>Choose an image of the plan:</strong> a screenshot of the listing's floor plan, a screenshot of a PDF page, a photo of a paper plan from straight above, or your own sketch with the lengths written on it.</li>
-            <li><strong>{live && useAi ? 'AI finds the room,' : 'You mark the room,'}</strong> its doors, windows and furniture, and the lengths the plan labels. {live && useAi ? 'You can drag anything it got wrong.' : 'Drag the dots onto the corners and the door, and type the lengths.'}</li>
-            <li><strong>See it in 3D and check every measurement</strong> before it becomes your room.</li>
-          </ol>
+          <div className="muted" style={{ maxWidth: 440, textAlign: 'center' }}>A screenshot or a photo of the plan.</div>
           <label className="btn primary large pm-pick">
             Choose a plan image
             <input type="file" accept="image/*" onChange={(e) => pick(e.target)} className="vh" />
           </label>
           <button className="link" onClick={sample}>Try our sample plan</button>
           {loadErr && <div className="small" style={{ color: 'var(--no)' }}>{loadErr}</div>}
-          {health === 'checking' ? <div className="small muted">Checking for the AI plan reader…</div>
-            : live ? (
-              <label className="plan-ai-opt small">
-                <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} />
-                <span><strong>Read the plan with AI.</strong> The image is sent through our reader to an AI service to be read: Google's Gemini, or Mistral or an OpenRouter model if Gemini is busy. We don't store it; that service's terms apply to what it receives. Untick to place the dots yourself: then the image stays on this device.</span>
-              </label>
-            ) : <div className="small muted" style={{ maxWidth: 440, textAlign: 'center' }}>The AI plan reader isn't answering right now, so you place the dots yourself. The plan stays on this device.</div>}
+          {live && (
+            <label className="plan-ai-opt small">
+              <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} />
+              <span><strong>Find the room for me.</strong> The image is sent to an online service to be read. We don't keep it.</span>
+            </label>
+          )}
         </div>
       ) : (
         <>
@@ -298,7 +296,7 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
             {reading ? (
               <div className="pm-reading-plan" role="status" aria-live="polite">
                 <div className="pm-spinner" aria-hidden="true" />
-                <div><strong>Reading your plan…</strong><div className="small">Finding the room, its doors, windows and furniture. About 10 seconds.</div></div>
+                <div><strong>Reading your plan…</strong><div className="small">About 10 seconds.</div></div>
                 <button className="btn small-btn" onClick={skipAi}>Place the dots myself</button>
               </div>
             ) : (
@@ -310,19 +308,19 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
           <div className="pm-bottom plan-panel">
             {ai.state === 'done' && (
               <div className="plan-ai small">
-                <div><span className="src ai">read by AI, check</span> <strong>{ai.reading.rooms.length > 1 ? `${ai.reading.rooms.length} rooms found. Which one is yours?` : `Found “${ai.reading.rooms[0].name}”.`}</strong> The dots are where the AI read things: drag any that is off.</div>
+                <div><strong>{ai.reading.rooms.length > 1 ? 'Which room is yours?' : `Found “${ai.reading.rooms[0].name}”.`}</strong> Drag any dot that's off.</div>
                 {ai.reading.rooms.length > 1 && (
                   <div className="segmented small-seg" role="group" aria-label="Room">
                     {ai.reading.rooms.map((rm, i) => <button key={i} aria-pressed={ai.room === i} onClick={() => { showRoom(ai.reading, i); setAi({ ...ai, room: i }); }}>{rm.name}</button>)}
                   </div>
                 )}
                 {[...new Set([...seedNotes, ...ai.reading.notes])].map((t) => <div key={t} className="plan-note">{t}</div>)}
-                <div className="muted">Read by {ai.by}.{ai.lined[ai.room] > 0 && ' Walls, openings and furniture were then lined up with the lines of the drawing itself (by code, not AI).'}</div>
               </div>
             )}
             {ai.state === 'failed' && <div className="plan-ai small"><div className="plan-note">{ai.why}</div></div>}
+            {ai.state === 'idle' && <div className="plan-ai small"><div>Drag the dots onto the room's corners and door.</div></div>}
             {loadErr && <div className="plan-ai small" role="alert"><div className="plan-note">{loadErr}</div></div>}
-            <div className="small"><span className="dot blue" /> The room's four corners (inside faces of the walls). <span className="dot orange" /> The two sides of each door's opening.{furn.length > 0 && <> <span className="dot purple" /> Two opposite corners of each piece of furniture.</>}</div>
+            <div className="small"><span className="dot blue" /> Corners <span className="dot orange" /> Doors{extras.some((x) => x.kind === 'window') && <> <span className="dot" style={{ background: TEAL }} /> Windows</>}{furn.length > 0 && <> <span className="dot purple" /> Furniture</>}</div>
             <div className="plan-grid">
               <div className="plan-fields">
                 <div className="plan-lengths">
@@ -343,7 +341,7 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
                 </div>
                 <label className="plan-check">
                   <input type="checkbox" checked={toScale} onChange={(e) => setToScale(e.target.checked)} />
-                  <span>Drawn to scale and seen square on (a screenshot), so the drawing can give the side wall. Not for plans marked “not to scale”.</span>
+                  <span>Drawn to scale (the side wall is worked out from it)</span>
                 </label>
                 <div className="row wrap" style={{ gap: 8 }}>
                   <button className="btn small-btn" onClick={() => add('door')}>+ Another door</button>
@@ -360,11 +358,10 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
               {plan && (
                 <div className="plan-preview">
                   <PlanSvg room={previewRoom(plan)} item={null} result={null} width={220} />
-                  <div className="small">{Math.round(plan.width)} × {Math.round(plan.depth)} cm, {plan.doors.length} door{plan.doors.length > 1 ? 's' : ''}{plan.windows.length ? `, ${plan.windows.length} window${plan.windows.length > 1 ? 's' : ''}` : ''}{plan.fixed?.length ? `, ${plan.fixed.length} piece${plan.fixed.length > 1 ? 's' : ''} of furniture` : ''}. Door wall at the bottom.</div>
+                  <div className="small">{Math.round(plan.width)} × {Math.round(plan.depth)} cm · door wall at the bottom</div>
                 </div>
               )}
             </div>
-            <div className="small muted">Next you see the room in 3D and check each measurement. Plan sizes are often rounded or to the middle of the walls, so check tight spots with a tape.</div>
           </div>
         </>
       )}
