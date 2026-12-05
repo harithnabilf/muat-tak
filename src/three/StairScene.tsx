@@ -120,6 +120,15 @@ function poseAt(tl: Waypoint[], t: number): PlanPose {
   return tl[tl.length - 1];
 }
 
+// Freeze frame for stills (deck, cover, video poster): "#/lepas/<id>?still=0.55&stillphase=attempt".
+// still is the fraction of the carry, 1 = the end (with the contact point if it jams).
+function readStill(): { t: number; phase: 'attempt' | 'main' | null } | null {
+  const m = /[?&]still=([0-9.]+)/.exec(typeof location === 'undefined' ? '' : location.hash);
+  if (!m) return null;
+  const ph = /[?&]stillphase=(attempt|main)/.exec(location.hash);
+  return { t: Math.max(0, Math.min(1, Number(m[1]))), phase: ph ? (ph[1] as 'attempt' | 'main') : null };
+}
+
 function MovingBox({ g, path, dims, playKey, onEnd, label }: { g: Geo; path: PlanPath; dims: [number, number, number]; playKey: number; onEnd: (done: boolean) => void; label: string }) {
   const group = useRef<THREE.Group>(null);
   const tilt = useRef<THREE.Group>(null);
@@ -134,7 +143,8 @@ function MovingBox({ g, path, dims, playKey, onEnd, label }: { g: Geo; path: Pla
     if (!group.current || !tilt.current || !tl.length) return;
     if (start.current === null) start.current = state.clock.elapsedTime;
     const total = tl[tl.length - 1].t;
-    const t = Math.min(state.clock.elapsedTime - start.current, total + 2);
+    const still = readStill();
+    const t = still ? (still.t >= 1 ? total + 2 : still.t * total) : Math.min(state.clock.elapsedTime - start.current, total + 2);
     let p = poseAt(tl, t);
     if (t >= total) {
       if (!path.reachedGoal) {
@@ -220,11 +230,13 @@ export interface StairSceneProps {
 
 export function StairScene({ route, path, attempt, dims, playKey, boxLabel, contactText, onPhase }: StairSceneProps) {
   const g = useMemo(() => stairGeometry(route), [route]);
-  const [phase, setPhase] = useState<'attempt' | 'main'>(attempt ? 'attempt' : 'main');
+  const still = readStill();
+  const first = still?.phase === 'main' || !attempt ? 'main' : 'attempt';
+  const [phase, setPhase] = useState<'attempt' | 'main'>(first);
   const [ended, setEnded] = useState(false);
-  useEffect(() => { setPhase(attempt ? 'attempt' : 'main'); setEnded(false); }, [playKey, attempt]);
+  useEffect(() => { setPhase(first); setEnded(false); }, [playKey, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (phase === 'attempt' && ended) {
+    if (phase === 'attempt' && ended && !still) {
       const t = setTimeout(() => { setPhase('main'); setEnded(false); }, 2200);
       return () => clearTimeout(t);
     }
@@ -233,8 +245,11 @@ export function StairScene({ route, path, attempt, dims, playKey, boxLabel, cont
   if (!g) return null;
   const shown = phase === 'attempt' && attempt ? attempt : path;
   const target = new THREE.Vector3(g.T / 2, g.HL - 30, -g.D / 2 + 60);
+  // Camera override for stills: "&cam=dx,dy,dz" places the camera at target + (dx, dy, dz) in cm.
+  const cm = /[?&]cam=(-?[0-9.]+),(-?[0-9.]+),(-?[0-9.]+)/.exec(typeof location === 'undefined' ? '' : location.hash);
+  const camPos: [number, number, number] = cm ? [target.x + Number(cm[1]), target.y + Number(cm[2]), target.z + Number(cm[3])] : [g.T / 2 - 70, g.HL + 560, g.Lf + 170];
   return (
-    <Canvas shadows camera={{ position: [g.T / 2 - 70, g.HL + 560, g.Lf + 170], fov: 40, near: 5, far: 8000 }} dpr={[1, 2]}>
+    <Canvas shadows camera={{ position: camPos, fov: 40, near: 5, far: 8000 }} dpr={[1, 2]}>
       <color attach="background" args={['#f3f3f5']} />
       <hemisphereLight args={['#ffffff', '#d9d4cc', 1.6]} />
       <directionalLight position={[300, 900, 500]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-600} shadow-camera-right={600} shadow-camera-top={600} shadow-camera-bottom={-600} />
