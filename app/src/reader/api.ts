@@ -61,3 +61,34 @@ export async function fileToDataUrl(file: File, maxW = 1400, maxH = 6000): Promi
   c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.9);
 }
+
+/** Read a floor plan image (a data URL). The answer is raw: plan/planRead.ts checks it. */
+export async function readPlan(image: string): Promise<ReadResult> {
+  const base = (await checkHealth())?.base ?? '.';
+  let r: Response;
+  try {
+    // A read takes 3 to 11 s; a minute means the reader is stuck trying busy models.
+    r = await fetch(`${base}/api/plan`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ image }), signal: AbortSignal.timeout(60000) });
+  } catch (e) {
+    throw new Error((e as Error).name === 'TimeoutError' ? 'The plan reader took too long to answer.' : 'Could not reach the plan reader. Check your connection.');
+  }
+  if (r.status === 404) throw new Error("This reader can't read plans yet.");
+  if (r.status === 502 || r.status === 503) throw new Error("The AI reader couldn't read this plan just now (it may be busy or out of free reads for today).");
+  const j = await r.json().catch(() => ({ error: `The reader answered ${r.status}` }));
+  if (!r.ok) throw new Error(j.error ?? `The reader answered ${r.status}`);
+  return j as ReadResult;
+}
+
+/** An image already on screen (an object URL) as a JPEG data URL at most `max` px on its long side. */
+export async function urlToDataUrl(url: string, max = 1600): Promise<string> {
+  const img = new Image();
+  await new Promise<void>((ok, bad) => { img.onload = () => ok(); img.onerror = () => bad(new Error('unreadable')); img.src = url; });
+  const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * s);
+  c.height = Math.round(img.naturalHeight * s);
+  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+  const out = c.toDataURL('image/jpeg', 0.88);
+  c.width = c.height = 0;
+  return out;
+}

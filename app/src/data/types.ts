@@ -72,6 +72,10 @@ export interface RoomWindow {
   bearing: number | null; // compass direction the window faces, degrees
 }
 
+/** What a piece already in the room is. A table is drawn as a desk (a top on legs) and keeps its own label. */
+export const FIXED_KINDS = ['bed', 'wardrobe', 'desk', 'sofa', 'bookcase', 'drawers', 'chair', 'tv', 'other'] as const;
+export type FixedKind = (typeof FIXED_KINDS)[number];
+
 export interface FixedItem {
   id: string;
   label: string;
@@ -85,7 +89,7 @@ export interface FixedItem {
   accessDepth: number;
   /** Swing doors on the front face, e.g. a wardrobe with two 40 cm doors. */
   frontDoors?: { width: number; count: number };
-  kind: 'bed' | 'wardrobe' | 'desk' | 'other';
+  kind: FixedKind;
   colour?: string;
 }
 
