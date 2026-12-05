@@ -1,13 +1,15 @@
 // The switches over the 3D room (what to show on its floor) and the card each one adds to the side panel.
 // Like a toolbar of toggles on Apple platforms: an icon with its name under it, the pressed one filled.
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { fengShuiGuide } from '../data/fengShuiGuide';
 import type { Room } from '../data/types';
 import type { Finding } from '../muat/fengShui';
+import { fromDoorWall, roomHeading, suggestedPrayer } from '../muat/direction';
 import { mobilityTip } from '../muat/household';
+import { compassWords, newPrayer } from '../muat/prayer';
 import { doorWidths, turningSpace } from '../muat/layers';
-import { WHEELCHAIR_TURN, WHEELCHAIR_WALKWAY, type MuatResult } from '../muat/roomChecks';
-import { useApp, type Layers } from '../store';
+import { WHEELCHAIR_TURN, WHEELCHAIR_WALKWAY, type MuatResult, type Placed } from '../muat/roomChecks';
+import { useApp, useHasRoom, type Layers } from '../store';
 import { StateBadge } from './bits';
 
 const icon = (children: ReactNode) => (
@@ -30,7 +32,7 @@ const HINTS: Record<LayerId, string> = {
 };
 
 /** The layers this build offers, in order. */
-export const LAYER_IDS: LayerId[] = ['wheelchair', 'fengShui'];
+export const LAYER_IDS: LayerId[] = ['wheelchair', 'fengShui', 'qibla'];
 
 export function LayerBar() {
   const mobility = useApp((s) => s.household.mobility), setHousehold = useApp((s) => s.setHousehold);
@@ -79,7 +81,7 @@ export function WheelchairCard({ room, result }: { room: Room; result: MuatResul
       <p className="small" aria-live="polite">{mobilityTip(narrowest, room.doors.length > 0)}</p>
       <p className="small muted">
         Green floor: the chair gets there on a way {WHEELCHAIR_WALKWAY.green} cm wide; amber: {WHEELCHAIR_WALKWAY.amber}–{WHEELCHAIR_WALKWAY.green} cm. Walkways are checked
-        at {WHEELCHAIR_WALKWAY.green} cm and a turn needs a {WHEELCHAIR_TURN} cm circle (Malaysian Standard MS 1184). Check with the person's own chair.
+        at {WHEELCHAIR_WALKWAY.green} cm and a turn needs a {WHEELCHAIR_TURN} cm circle: the figures of the Malaysian accessibility standard MS 1184, as quoted by the Malaysian Institute of Architects (PAM). Check with the person's own chair.
       </p>
       <a className="small" href="https://www.access-board.gov/ada/guides/chapter-3-clear-floor-or-ground-space-and-turning-space/" target="_blank" rel="noreferrer">Wheelchair floor space and turning guide ↗</a>
     </div>
@@ -111,6 +113,44 @@ export function FengShuiCard({ findings }: { findings: Finding[] }) {
           </details>
         ))}
       </details>
+    </div>
+  );
+}
+
+/** Asks for the room's direction when it isn't set: the sun and the qibla both need it. */
+function NeedsDirection({ what }: { what: string }) {
+  const own = useHasRoom();
+  return (
+    <p className="small">
+      {what} needs to know which way the room faces.{' '}
+      {own ? <a href="#/room">Set it in Edit room</a> : 'Create your room and set it there.'} (7 · Which way the room faces): one compass reading, facing the far wall.
+    </p>
+  );
+}
+
+export function QiblaCard({ room, result, placed }: { room: Room; result: MuatResult; placed: Placed | null }) {
+  const own = useHasRoom(), setRoomPrayer = useApp((s) => s.setRoomPrayer);
+  const s = useMemo(() => suggestedPrayer(room, placed), [room, placed]);
+  const state = room.prayer ? (result.prayer?.state ?? 'unknown') : s?.spot ? (s.roomy ? 'yes' : 'close') : 'no';
+  return (
+    <div className="panel layer-card">
+      <CardHead id="qibla" />
+      {!s ? <NeedsDirection what="The qibla" /> : (
+        <>
+          <ul className="seglist">
+            <li className="seg row between"><span>Qibla from {s.from}</span><span className="badge plain">{s.qibla}° {compassWords(s.qibla)}</span></li>
+            <li className="seg row between"><span>A clear spot to pray</span><StateBadge state={state} text={state === 'yes' ? 'Clear spot' : state === 'close' ? 'Tight spot' : state === 'no' ? 'No clear spot' : 'Not set'} /></li>
+          </ul>
+          <p className="small">Facing the far wall from the door wall, the qibla is {fromDoorWall(s.angle)}.</p>
+          {room.placeholder && <p className="small muted">The example room's direction is made up: its window wall faces west.</p>}
+          {own && !room.prayer && s.spot && (
+            <p><button className="btn" onClick={() => setRoomPrayer({ ...newPrayer(), heading: roomHeading(room), headingHow: 'typed' })}>Keep this spot clear</button></p>
+          )}
+          {own && !room.prayer && <p className="small muted">Kept, the checks say when new furniture would take the spot. The bearing is from Kuala Lumpur; choose your city in Edit room.</p>}
+          {own && room.prayer && <p className="small muted">The checks keep this spot clear. Change the city or the mat in <a href="#/room">Edit room</a>.</p>}
+          <p className="small muted">The app finds floor space facing the direction set; it doesn't rule on the qibla. Phone compasses are thrown off by metal and wiring: check the arrow against a qibla sign or a nearby surau.</p>
+        </>
+      )}
     </div>
   );
 }
