@@ -76,6 +76,15 @@ function Parametric({ kind, l, w, h, colour = '#c8c3ba', ghost }: FurnitureProps
       </group>
     );
   }
+  if (kind === 'bed' && h < 35) {
+    // A mattress on its own: one quilted block with a darker band.
+    return (
+      <group>
+        <Part p={[0, h * 0.15, 0]} s={[l, h * 0.3, w]} c="#8e8e93" o={o} />
+        <Part p={[0, h * 0.65, 0]} s={[l, h * 0.7, w]} c="#f4f1ea" o={o} />
+      </group>
+    );
+  }
   if (kind === 'bed') {
     return (
       <group>
