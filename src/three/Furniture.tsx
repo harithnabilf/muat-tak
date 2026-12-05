@@ -97,7 +97,8 @@ function Parametric({ kind, l, w, h, colour = '#c8c3ba', ghost }: FurnitureProps
 }
 
 function Glb({ url, l, w, h, onProportions }: FurnitureProps & { url: string }) {
-  const { scene } = useGLTF(url);
+  // No Draco: its decoder loads from a CDN. Models are meshopt-compressed, decoded locally.
+  const { scene } = useGLTF(url, false, true);
   const obj = useMemo(() => scene.clone(true), [scene]);
   useLayoutEffect(() => {
     obj.position.set(0, 0, 0);

@@ -5,6 +5,8 @@ import { worstState } from './solver/types';
 import { allListings, useApp, useOptions, useRoom, useRoute, type View } from './store';
 import { KindIcon, StateBadge } from './ui/bits';
 import { Workspace } from './ui/Workspace';
+import { Demo } from './ui/Demo';
+import { ModelsPage } from './ui/Models';
 
 function useHash(): string {
   const [h, setH] = useState(window.location.hash);
@@ -45,9 +47,13 @@ export default function App() {
   const listing = listings.find((l) => l.id === listingId) ?? listings[0];
   const route = useRoute(), room = useRoom(), opt = useOptions();
 
-  if (hash.startsWith('#/models')) {
-    return <div className="app"><div style={{ padding: 40 }}>Models gallery coming.</div></div>;
-  }
+  useEffect(() => {
+    const m = hash.match(/^#\/(lepas|muat|berbaloi)(?:\/([\w-]+))?/);
+    if (m) { setView(m[1] as View); if (m[2] && listings.some((l) => l.id === m[2])) setListing(m[2]); }
+  }, [hash]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (hash.startsWith('#/models')) return <ModelsPage listings={listings} />;
+  if (hash.startsWith('#/demo')) return <Demo listings={listings} route={route} room={room} opt={opt} />;
 
   return (
     <div className="app">
