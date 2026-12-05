@@ -224,23 +224,32 @@ function Parametric({ kind, l, w, h, colour = '#c8c3ba', ghost }: FurnitureProps
 function Glb({ url, l, w, h, onProportions }: FurnitureProps & { url: string }) {
   // No Draco: its decoder loads from a CDN. Models are meshopt-compressed, decoded locally.
   const { scene } = useGLTF(url, false, true);
-  const obj = useMemo(() => scene.clone(true), [scene]);
+  // Measure the model once, before it is placed in the room, so its box is in its own space
+  // (measuring after it is attached would fold in where the item stands in the room).
+  const { obj, size, centre, minY } = useMemo(() => {
+    const o = scene.clone(true);
+    o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1);
+    o.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(o);
+    o.traverse((c) => {
+      const m = c as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.castShadow = true; m.receiveShadow = true;
+      // Hi3D's GLB has no normals, so it would render faceted; smooth normals are computed once here.
+      if (!m.geometry.attributes.normal) {
+        m.geometry.computeVertexNormals();
+        for (const mat of ([] as THREE.Material[]).concat(m.material)) { (mat as THREE.MeshStandardMaterial).flatShading = false; mat.needsUpdate = true; }
+      }
+    });
+    return { obj: o, size: box.getSize(new THREE.Vector3()), centre: box.getCenter(new THREE.Vector3()), minY: box.min.y };
+  }, [scene]);
   useLayoutEffect(() => {
-    obj.position.set(0, 0, 0);
-    obj.scale.setScalar(1);
-    obj.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(obj);
-    const size = box.getSize(new THREE.Vector3());
-    // Uniform scale so the model sits inside the true box; then report how its proportions compare.
+    // Uniform scale so the model sits inside the true box, centred on it and standing on the floor.
     const s = Math.min(l / size.x, h / size.y, w / size.z);
     obj.scale.setScalar(s);
-    obj.updateMatrixWorld(true);
-    const b2 = new THREE.Box3().setFromObject(obj);
-    const c = b2.getCenter(new THREE.Vector3());
-    obj.position.set(-c.x, -b2.min.y, -c.z);
-    obj.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    obj.position.set(-centre.x * s, -minY * s, -centre.z * s);
     onProportions?.({ l: (size.x * s) / l, w: (size.z * s) / w, h: (size.y * s) / h });
-  }, [obj, l, w, h, onProportions]);
+  }, [obj, size, centre, minY, l, w, h, onProportions]);
   return <primitive object={obj} />;
 }
 
