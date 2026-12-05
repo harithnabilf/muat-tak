@@ -2,7 +2,7 @@
 // it as the visual. Until a Hi3D model arrives, a stand-in is built from real parts (legs, cushions,
 // doors, a quilted top) at the listing's dimensions, with wood, fabric and metal surfaces.
 import { Edges, RoundedBox, useGLTF } from '@react-three/drei';
-import { Suspense, useLayoutEffect, useMemo } from 'react';
+import { Component, Suspense, useLayoutEffect, useMemo, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { cardboard, quilt, weave, woodGrain } from './look';
 
@@ -244,14 +244,23 @@ function Glb({ url, l, w, h, onProportions }: FurnitureProps & { url: string }) 
   return <primitive object={obj} />;
 }
 
+/** If a model file fails to load, show the stand-in instead of breaking the whole 3D view. */
+class ModelFallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
 export function Furniture(props: FurnitureProps) {
   const { l, w, h, showBox = true, boxColour = '#1d1d1f', glb } = props;
   return (
     <group>
       {glb ? (
-        <Suspense fallback={<Parametric {...props} ghost />}>
-          <Glb {...props} url={glb} />
-        </Suspense>
+        <ModelFallback fallback={<Parametric {...props} />}>
+          <Suspense fallback={<Parametric {...props} ghost />}>
+            <Glb {...props} url={glb} />
+          </Suspense>
+        </ModelFallback>
       ) : (
         <Parametric {...props} />
       )}
