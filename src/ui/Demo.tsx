@@ -55,7 +55,7 @@ function DemoStep({ step, n, total, listing, room, opt }: { step: StepId; n: num
       };
       case 'pick': {
         const miss = listing.missing.length ? ` Not stated by the seller: ${listing.missing.map((m) => m.field.toLowerCase()).join(', ')}.` : '';
-        return { text: `${listing.titleEn}, ${listing.price.value !== null ? (listing.currency === 'CNY' ? `¥${listing.price.value}` : fmtRM(listing.price.value)) : 'price unknown'}`, sub: `A real ${listing.platform === 'ikea' ? 'IKEA Malaysia' : listing.platform} listing. Assembled ${[a.l.value, a.w.value, a.h.value].map((x) => (x === null ? '?' : Math.round(x))).join(' × ')} cm.${miss}` };
+        return { text: `${listing.titleEn}, ${listing.price.value !== null ? (listing.currency === 'CNY' ? `¥${listing.price.value}` : fmtRM(listing.price.value)) : 'price unknown'}`, sub: `A real ${listing.platform === 'ikea' ? 'IKEA Malaysia' : listing.platform[0].toUpperCase() + listing.platform.slice(1)} listing. Assembled ${[a.l.value, a.w.value, a.h.value].map((x) => (x === null ? '?' : Math.round(x))).join(' × ')} cm.${miss}` };
       }
       case 'muat': {
         const nw = v.muat.narrowest;
