@@ -126,14 +126,14 @@ export function AddListing({ onClose }: { onClose: () => void }) {
               <div className="row" style={{ gap: 10, marginTop: 8 }}>
                 <button className="btn primary" disabled={busy || (!images.length && !text.trim())} onClick={read}>{busy ? 'Reading…' : 'Read listing'}</button>
               </div>
-              <p className="small muted" style={{ margin: '6px 0 0' }}>Screenshots are read online. Crop out your address and phone number first.</p>
+              <p className="small muted" style={{ margin: '6px 0 0' }}>Screenshots and text are sent online to be read. Crop out your address and phone number first.</p>
               {err && <p className="small" style={{ color: 'var(--no)' }}>{err}</p>}
             </>
           )}
         </section>
 
         <section className="sheet-sec">
-          <h3>2. Check the details</h3>
+          <h3>2. Check against the listing</h3>
           {problems.length > 0 && <ul className="problems small">{problems.map((p, i) => <li key={i}>{p}</li>)}</ul>}
           <div className="grid2">
             <label className="field wide"><span className="small muted">Name</span><input value={d.titleEn} onChange={(e) => set({ titleEn: e.target.value })} placeholder="e.g. 3-seat fabric sofa" /></label>

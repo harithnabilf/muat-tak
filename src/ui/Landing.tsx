@@ -205,7 +205,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <div className="col-12 col-lg-7 col-xl-6">
             <span className="tag" data-reveal>Measure with your phone</span>
             <h2 data-reveal>Any phone. <em>No</em> tape needed.</h2>
-            <p className="l-sub" data-reveal>Every length is marked with how it was measured, so a wrong corner shows at once.</p>
+            <p className="l-sub" data-reveal>Type it or tap it. The plan redraws as you go, so a wrong corner shows at once.</p>
             <ul className="l-methods">
               {[
                 ['Camera', 'Chrome on Android: tap two points on the floor.'],

@@ -56,7 +56,7 @@ function Num({ label, value, src, edited, onChange, min, max }: {
           <input inputMode="decimal" value={shown} aria-label={`${label}, in cm`} aria-invalid={!!err}
             onFocus={() => setErr('')} onChange={(e) => setText(e.target.value)} onBlur={(e) => commit(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && commit((e.target as HTMLInputElement).value)} />
           <span className="unit">cm</span>
-          {src === 'typical' && !edited && <span className="src placeholder" title="A typical height. Measure it.">example<span className="vh">: a typical height, measure it</span></span>}
+          {src === 'typical' && !edited && <span className="src placeholder" title="An example height. Measure it.">example<span className="vh">: an example height, measure it</span></span>}
         </span>
       </label>
       {err && <div className="small" style={{ color: 'var(--no)' }}>{err}</div>}
@@ -174,6 +174,7 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
               onChange={(v) => { setR((x) => refit(x, { width: v })); mark('width'); }} />
             <Num label="Side wall, corner to corner" value={r.depth} src={source.depth} edited={edited.has('depth')} min={100} max={1500}
               onChange={(v) => { setR((x) => refit(x, { depth: v })); mark('depth'); }} />
+            <div className="small muted">Plans are often rounded{source.depth === 'drawing' && !edited.has('depth') ? ', and the side wall was worked out from the drawing' : ''}. Check tight spots with a tape.</div>
           </section>
 
           <section className="panel">
@@ -192,6 +193,7 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
                   </div>
                   {d.swingsIn && <button type="button" className="btn small-btn" onClick={() => updDoor(d.id, { hinge: d.hinge === 'start' ? 'end' : 'start' })}>Flip hinge side</button>}
                 </div>
+                <div className="small muted">Check which way it opens: plans often leave it out.</div>
               </div>
             ))}
           </section>

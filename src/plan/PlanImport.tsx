@@ -252,7 +252,7 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
           {live && (
             <label className="plan-ai-opt small">
               <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} />
-              <span><strong>Find the room for me.</strong> The image is read online and isn't stored.</span>
+              <span><strong>Find the room for me.</strong> The image is sent to an online service to be read. We don't keep it.</span>
             </label>
           )}
         </div>
@@ -307,7 +307,7 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
                     {ai.reading.rooms.map((rm, i) => <button key={i} aria-pressed={ai.room === i} onClick={() => { showRoom(ai.reading, i); setAi({ ...ai, room: i }); }}>{rm.name}</button>)}
                   </div>
                 )}
-                {seedNotes.map((t) => <div key={t} className="plan-note">{t}</div>)}
+                {[...new Set([...seedNotes, ...ai.reading.notes])].map((t) => <div key={t} className="plan-note">{t}</div>)}
               </div>
             )}
             {ai.state === 'failed' && <div className="plan-ai small"><div className="plan-note">{ai.why}</div></div>}

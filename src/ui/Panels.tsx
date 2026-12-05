@@ -77,7 +77,7 @@ export function MuatList({ r, thresholds = WALKWAY_DEFAULTS }: { r: MuatResult; 
         ))}
       </ul>
       <div className="small muted" style={{ marginTop: 8 }}>
-        Walkways: {thresholds.green} cm or more is clear, under {thresholds.amber} cm is blocked.
+        Walkways: {thresholds.green} cm or more is clear, {thresholds.amber}–{thresholds.green} cm is tight, under {thresholds.amber} cm is blocked.
       </div>
     </>
   );
@@ -109,7 +109,7 @@ export function CostCard({ c, listing }: { c: CostResult; listing: Listing }) {
       </table>
       {c.isSubtotal && <div className="small" style={{ marginTop: 8, color: 'var(--close)' }}>Not yet known: {c.unknownLabels.join(', ')}.</div>}
       {c.warnings.map((w) => <div key={w} className="small" style={{ marginTop: 8, color: 'var(--no)' }}>{w}</div>)}
-      {listing.platform === 'lazada' && LISTING_IDS.has(listing.id) && <div className="small muted" style={{ marginTop: 8 }}>Delivery quoted for Kuala Lumpur.</div>}
+      {listing.platform === 'lazada' && LISTING_IDS.has(listing.id) && <div className="small muted" style={{ marginTop: 8 }}>Delivery quoted for Kuala Lumpur. Elsewhere may cost more.</div>}
       {listing.platform === 'ikea' && (
         <div className="row wrap" style={{ marginTop: 12 }}>
           <span className="small muted">Your IKEA delivery zone:</span>
