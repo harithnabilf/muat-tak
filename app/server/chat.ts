@@ -320,7 +320,9 @@ export class ChatCore {
           .filter((m: { supportedGenerationMethods?: string[] }) => m.supportedGenerationMethods?.includes('generateContent'))
           .map((m: { name: string }) => m.name.replace(/^models\//, ''))
           .filter((n: string) => !/tts|image|audio|live|embed|omni|preview|customtools/.test(n));
-        return pickModels(names, [/^gemini-flash-lite-latest$/, /^gemini-[\d.]+-flash-lite$/, /^gemini-flash-latest$/], 4);
+        // Flash-Lite answers in about a second. Gemma 4's small mixture-of-experts model comes next: about 3 s, but
+        // its free quota is far larger (14,400 a day against Flash-Lite's 500), so a busy demo day never runs dry.
+        return pickModels(names, [/^gemini-flash-lite-latest$/, /^gemma-\d+-\d+b-a\d+b-it$/, /^gemini-[\d.]+-flash-lite$/, /^gemini-flash-latest$/], 4);
       })
       .catch((e) => { this.log(`chat: could not list Gemini models (${(e as Error).message.slice(0, 80)})`); this.list = null; return []; });
     return this.list;
