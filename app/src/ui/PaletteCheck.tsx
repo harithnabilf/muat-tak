@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Listing, Room } from '../data/types';
 import { compareFinish, readColour, type Swatch } from '../muat/palette';
+import { StateBadge } from './bits';
 
 const presets: Record<string, Swatch[]> = {
   'Warm neutrals': [{ name: 'Ivory', hex: '#ede5d6' }, { name: 'Oak', hex: '#ba946a' }, { name: 'Walnut', hex: '#765643' }],
@@ -19,21 +20,37 @@ export function PaletteCheck({ room, listing }: { room: Room; listing: Listing }
   const palette = presets[scheme] ?? [...roomColours.values()];
   const finish = finishes[listing.id] ?? readColour(listing.colour);
   const result = compareFinish(finish ?? '', palette);
-  return <section style={{ marginTop: 16 }}>
+  return <section className="check">
     <h3>Colour match</h3>
-    <label>Room palette <select value={scheme} onChange={e => setScheme(e.target.value)}>
-      {['Room furniture', ...Object.keys(presets)].map(name => <option key={name}>{name}</option>)}
-    </select></label>
-    <p><label>{finish ? 'Furniture finish' : 'Choose the furniture finish to check'}{' '}
-      <input type="color" value={finish ?? '#808080'} onChange={e => setFinishes({ ...finishes, [listing.id]: e.target.value })} />
-    </label>{!finish && <button type="button" onClick={() => setFinishes({ ...finishes, [listing.id]: '#808080' })}>Use grey</button>}</p>
+    <ul className="seglist">
+      <li className="seg row between">
+        <label htmlFor="palette-scheme">Room palette</label>
+        <select id="palette-scheme" className="select" value={scheme} onChange={e => setScheme(e.target.value)}>
+          {['Room furniture', ...Object.keys(presets)].map(name => <option key={name}>{name}</option>)}
+        </select>
+      </li>
+      <li className="seg row between">
+        <label htmlFor="palette-finish">{finish ? 'Furniture finish' : 'Furniture finish (choose one)'}</label>
+        <span className="row">
+          {!finish && <button type="button" className="link" onClick={() => setFinishes({ ...finishes, [listing.id]: '#808080' })}>Use grey</button>}
+          <input id="palette-finish" className="swatch-in" type="color" value={finish ?? '#808080'} onChange={e => setFinishes({ ...finishes, [listing.id]: e.target.value })} />
+        </span>
+      </li>
+      {result && (
+        <li className="seg row between">
+          <span>Against your room</span>
+          <StateBadge state={result.matches ? 'yes' : 'close'} text={result.matches ? 'Goes with it' : 'Stands out'} />
+        </li>
+      )}
+    </ul>
     <div aria-live="polite">
-      {!palette.length && <p>No room furniture colours recorded. Choose a palette above.</p>}
-      {result && <p>{result.matches ? 'This finish is close to your room palette.' :
-        'This finish stands out from your room palette. For a closer match, look for one of these finishes:'}</p>}
-      {result && !result.matches && <ul>{result.suggestions.map(s => <li key={s.hex}>
-        <span aria-hidden="true" style={{ display: 'inline-block', width: 14, height: 14, background: s.hex, border: '1px solid #888', borderRadius: 3 }} /> {s.name} · {s.hex.toUpperCase()}
-      </li>)}</ul>}
+      {!palette.length && <p className="footnote">This room's furniture has no colours recorded. Choose a palette above.</p>}
+      {result && !result.matches && <>
+        <p className="footnote">For a closer match, look for one of these finishes:</p>
+        <ul className="swatches">{result.suggestions.map(s => <li key={s.hex}>
+          <span aria-hidden="true" className="sw" style={{ background: s.hex }} />{s.name}
+        </li>)}</ul>
+      </>}
     </div>
   </section>;
 }

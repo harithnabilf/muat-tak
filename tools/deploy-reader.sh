@@ -39,7 +39,7 @@ echo "3/5 upload with secrets, a rate limit and the share store"
 # Python builds the metadata so keys never pass through the command line.
 python - "$WORK/meta.json" <<'EOF'
 import json, os, sys
-b = [{"type": "ratelimit", "name": "LIMIT", "namespace_id": "4071", "simple": {"limit": 6, "period": 60}}]
+b = [{"type": "ratelimit", "name": "LIMIT", "namespace_id": "4071", "simple": {"limit": 15, "period": 60}}]
 for k in ("GEMINI_API_KEY", "MISTRAL_API_KEY", "OPENROUTER_API_KEY"):
     if os.environ.get(k): b.append({"type": "secret_text", "name": k, "text": os.environ[k]})
 if os.environ.get("SHARES_NS"): b.append({"type": "kv_namespace", "name": "SHARES", "namespace_id": os.environ["SHARES_NS"]})
