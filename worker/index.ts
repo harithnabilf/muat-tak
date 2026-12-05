@@ -3,6 +3,7 @@
 // Worker secrets: they are never in this repo and never reach the browser.
 //   GET  /api/health  -> { ok, providers }
 //   POST /api/read    -> { raw, provider, model, cached }   body: { images?: dataURL[], text?, url? }
+//   POST /api/plan    -> { raw, provider, model, cached }   body: { image: dataURL }   (a floor plan)
 // Deploy with tools/deploy-reader.sh (from the repo root).
 import { type AnswerCache, HttpError, type ReadOutput, ReaderCore } from '../server/core.ts';
 
@@ -54,15 +55,17 @@ export default {
     reader ??= new ReaderCore(env as Record<string, string | undefined>, memoryCache, (m) => console.log(m));
     try {
       if (path === '/api/health' && req.method === 'GET') return send(200, { ok: reader.providerNames.length > 0, providers: reader.providerNames }, h);
-      if (path === '/api/read' && req.method === 'POST') {
+      if ((path === '/api/read' || path === '/api/plan') && req.method === 'POST') {
+        const plan = path === '/api/plan';
+        const tooBig = plan ? 'The plan image is too large (8 MB). Try a smaller image.' : 'Screenshots too large (8 MB in all). Try fewer or smaller screenshots.';
         if (!h['access-control-allow-origin']) throw new HttpError(403, 'This reader only answers the Muat Tak? site.');
-        if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY) throw new HttpError(413, 'Screenshots too large (8 MB in all). Try fewer or smaller screenshots.');
+        if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY) throw new HttpError(413, tooBig);
         const ip = req.headers.get('cf-connecting-ip') ?? 'unknown';
-        if (!(await allowed(env, ip))) throw new HttpError(429, 'Too many listings read from here just now. Wait a minute, or type the numbers in below.');
+        if (!(await allowed(env, ip))) throw new HttpError(429, plan ? 'Too many plans read from here just now. Wait a minute, or place the dots yourself.' : 'Too many listings read from here just now. Wait a minute, or type the numbers in below.');
         const text = await req.text();
-        if (text.length > MAX_BODY) throw new HttpError(413, 'Screenshots too large (8 MB in all). Try fewer or smaller screenshots.');
+        if (text.length > MAX_BODY) throw new HttpError(413, tooBig);
         const body = JSON.parse(text);
-        return send(200, await reader.read({ images: body.images, text: body.text, url: body.url }), h);
+        return send(200, plan ? await reader.readPlan(body.image) : await reader.read({ images: body.images, text: body.text, url: body.url }), h);
       }
       return send(404, { error: 'Not found' }, h);
     } catch (e) {

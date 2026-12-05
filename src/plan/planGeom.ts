@@ -6,7 +6,7 @@
 // anticlockwise (0 door wall, 1 right, 2 far, 3 left), seen from above with the door wall at the
 // bottom, as in the plan view. A plan image is also seen from above, so the mapping must not mirror it:
 // the corners are put in clockwise screen order and sent to the room's corners in the same order.
-import type { Room } from '../data/types';
+import type { FixedItem, FixedKind, Room } from '../data/types';
 import { apply, homography, isConvex, orderCorners, wOf, type P } from '../photo/plane';
 
 export type LengthUnit = 'mm' | 'cm' | 'm' | 'ft';
@@ -65,21 +65,52 @@ export function sideFromDrawing(q: P[], doorEdge: number, doorWallCm: number): n
 }
 
 export interface Opening { a: P; b: P }
+/** A door as read from a plan: which end the leaf is hinged at and whether it opens into the room, when the plan draws it. */
+export interface PlanDoor extends Opening { hinge?: 'a' | 'b' | null; swingsIn?: boolean | null }
+/** A piece of furniture drawn on the plan: the four corners of its outline in the image, any order. */
+export interface PlanPiece { kind: FixedKind; label: string; quad: P[] }
 
+type Wall = 0 | 1 | 2 | 3;
 export interface PlanRoom {
   width: number;
   depth: number;
-  doors: { wall: 0 | 1 | 2 | 3; offset: number; width: number }[];
-  windows: { wall: 0 | 1 | 2 | 3; offset: number; width: number }[];
+  doors: { wall: Wall; offset: number; width: number; hinge?: 'start' | 'end'; swingsIn?: boolean }[];
+  windows: { wall: Wall; offset: number; width: number }[];
+  /** Furniture drawn on the plan, placed and sized from the drawing (so only as good as the drawing's scale). */
+  fixed?: Pick<FixedItem, 'kind' | 'label' | 'x' | 'y' | 'l' | 'w' | 'rot'>[];
+  /** Pieces on the plan that could not be placed (drawn outside the traced room, or too small or large to be furniture). */
+  skipped?: string[];
 }
 
 export type PlanResult = { ok: true; room: PlanRoom; doorEdge: number } | { ok: false; problem: string; doorEdge: number | null };
+
+/** Furniture this close to a wall on the drawing (cm) is taken to stand against it. */
+const SNAP = 6;
+
+/**
+ * A piece's outline (already in room cm) as a piece standing in the room: turned in 90° steps, its long
+ * side is its front and faces the side with more free floor. Null when it can't be furniture in this room.
+ */
+export function pieceFromRect(r: { x0: number; y0: number; x1: number; y1: number }, W: number, D: number): Pick<FixedItem, 'x' | 'y' | 'l' | 'w' | 'rot'> | null {
+  const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
+  if (cx < 0 || cx > W || cy < 0 || cy > D) return null;
+  // An outline drawn past a wall ends at the wall. Whole centimetres, so its edges are whole too.
+  const cx0 = Math.max(0, r.x0), cy0 = Math.max(0, r.y0);
+  const sx = Math.round(Math.min(W, r.x1) - cx0), sy = Math.round(Math.min(D, r.y1) - cy0);
+  // Stand it against a wall it touches or nearly touches, keeping its size.
+  const x0 = cx0 < SNAP ? 0 : W - (cx0 + sx) < SNAP ? W - sx : Math.round(cx0);
+  const y0 = cy0 < SNAP ? 0 : D - (cy0 + sy) < SNAP ? D - sy : Math.round(cy0);
+  if (Math.min(sx, sy) < 10 || Math.max(sx, sy) > 400) return null;
+  const x = x0 + sx / 2, y = y0 + sy / 2;
+  if (sx >= sy) return { x, y, l: sx, w: sy, rot: D - (y0 + sy) >= y0 ? 0 : 180 };
+  return { x, y, l: sy, w: sx, rot: W - (x0 + sx) >= x0 ? 270 : 90 };
+}
 
 /**
  * Map the traced plan to a room. `corners` in any order; `roomDoor` decides which edge is the door
  * wall. `side` may be null when the drawing is square on (then its proportions give the side wall).
  */
-export function planToRoom(corners: P[], roomDoor: Opening, doorWall: number | null, side: number | null, others: { doors: Opening[]; windows: Opening[] }, toScale = true): PlanResult {
+export function planToRoom(corners: P[], roomDoor: PlanDoor, doorWall: number | null, side: number | null, others: { doors: PlanDoor[]; windows: Opening[]; furniture?: PlanPiece[] }, toScale = true): PlanResult {
   const q = orderCorners(corners);
   if (!isConvex(q)) return { ok: false, problem: 'Put each blue dot on a different corner of the room.', doorEdge: null };
   const k = nearestEdge(q, roomDoor.a, roomDoor.b);
@@ -109,19 +140,33 @@ export function planToRoom(corners: P[], roomDoor: Opening, doorWall: number | n
     const ta = Math.max(0, Math.min(L, along(w, pa))), tb = Math.max(0, Math.min(L, along(w, pb)));
     const width = round(Math.abs(tb - ta));
     if (width < 1) return null;
-    return { wall: w, offset: round(Math.min(ta, tb)), width };
+    return { wall: w, offset: round(Math.min(ta, tb)), width, ta, tb };
+  };
+  // A door also carries what the plan draws of its leaf: the hinge end and the side it opens to.
+  const placeDoor = (o: PlanDoor, forceWall?: number): PlanRoom['doors'][number] | null => {
+    const x = place(o, forceWall);
+    if (!x) return null;
+    return {
+      wall: x.wall, offset: x.offset, width: x.width,
+      ...(o.hinge ? { hinge: (o.hinge === 'a') === (x.ta <= x.tb) ? 'start' as const : 'end' as const } : {}),
+      ...(typeof o.swingsIn === 'boolean' ? { swingsIn: o.swingsIn } : {}),
+    };
+  };
+  const placeWindow = (o: Opening): PlanRoom['windows'][number] | null => {
+    const x = place(o);
+    return x && { wall: x.wall, offset: x.offset, width: x.width };
   };
 
-  const main = place(roomDoor, 0);
+  const main = placeDoor(roomDoor, 0);
   if (!main) return { ok: false, problem: 'Spread the two orange dots across the room door, one at each side of the opening.', doorEdge: k };
   const doors = [main], windows: PlanRoom['windows'] = [];
   for (const [i, d] of others.doors.entries()) {
-    const x = place(d);
+    const x = placeDoor(d);
     if (!x) return { ok: false, problem: `Door ${i + 2}: spread its two dots onto the sides of its opening.`, doorEdge: k };
     doors.push(x);
   }
   for (const [i, d] of others.windows.entries()) {
-    const x = place(d);
+    const x = placeWindow(d);
     if (!x) return { ok: false, problem: `Window ${i + 1}: spread its two dots onto its ends.`, doorEdge: k };
     windows.push(x);
   }
@@ -131,17 +176,45 @@ export function planToRoom(corners: P[], roomDoor: Opening, doorWall: number | n
   const badWin = windows.findIndex((w) => w.width < 20 || w.width > 800);
   if (badWin >= 0) return { ok: false, problem: `Window ${badWin + 1} reads ${Math.round(windows[badWin].width)} cm wide. Put its two dots on its ends.`, doorEdge: k };
   if (D < 100 || D > 1500) return { ok: false, problem: `That makes the side wall ${Math.round(D)} cm. Check the corners, or type the side wall's length.`, doorEdge: k };
-  return { ok: true, room: { width: W, depth: D, doors, windows }, doorEdge: k };
+  // Furniture: each outline goes through the same mapping; its box in the room is the piece.
+  const fixed: NonNullable<PlanRoom['fixed']> = [], skipped: string[] = [];
+  for (const f of others.furniture ?? []) {
+    const pts = f.quad.map((p) => apply(h, p, side0));
+    const xs = pts.map((p) => p?.[0] ?? NaN), ys = pts.map((p) => p?.[1] ?? NaN);
+    const piece = pts.length >= 3 && [...xs, ...ys].every(Number.isFinite)
+      ? pieceFromRect({ x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }, W, D) : null;
+    if (piece) fixed.push({ kind: f.kind, label: f.label, ...piece }); else skipped.push(f.label);
+  }
+  return { ok: true, room: { width: W, depth: D, doors, windows, ...(others.furniture ? { fixed, skipped } : {}) }, doorEdge: k };
 }
+
+/** Typical height and standing room for a piece read from a plan (a plan shows neither), and its colour. */
+export const PIECE_DEFAULTS: Record<FixedKind, { h: number; access: number; colour: string }> = {
+  bed: { h: 45, access: 55, colour: '#d9d4ca' },
+  wardrobe: { h: 180, access: 60, colour: '#c8b9a2' },
+  desk: { h: 75, access: 70, colour: '#cfc8bb' },
+  sofa: { h: 80, access: 55, colour: '#b9bcc4' },
+  bookcase: { h: 180, access: 55, colour: '#c8b9a2' },
+  drawers: { h: 80, access: 60, colour: '#c8b9a2' },
+  chair: { h: 90, access: 30, colour: '#8e8e93' },
+  tv: { h: 50, access: 40, colour: '#c8b9a2' },
+  other: { h: 80, access: 40, colour: '#cfc8bb' },
+};
 
 /** The traced plan as a room, for the preview. */
 export function previewRoom(p: PlanRoom, idPrefix = ''): Room {
   return {
     id: 'plan-preview', name: 'From the plan', source: '', placeholder: false,
     width: p.width, depth: p.depth, ceiling: null, floor: null, hasLift: null,
-    doors: p.doors.map((d, i) => ({ id: `${idPrefix}d${i}`, label: i === 0 ? 'Room door' : `Door ${i + 1}`, ...d, hinge: 'end', swingsIn: true })),
+    doors: p.doors.map((d, i) => ({ id: `${idPrefix}d${i}`, label: i === 0 ? 'Room door' : `Door ${i + 1}`, ...d, hinge: d.hinge ?? 'end', swingsIn: d.swingsIn ?? true })),
     windows: p.windows.map((w, i) => ({ id: `${idPrefix}w${i}`, ...w, sill: null, bearing: null })),
-    fixed: [],
+    fixed: (p.fixed ?? []).map((f, i) => {
+      const t = PIECE_DEFAULTS[f.kind];
+      return {
+        id: `${idPrefix}f${i}`, ...f, h: t.h, accessDepth: t.access, colour: t.colour,
+        ...(f.kind === 'wardrobe' ? { frontDoors: { count: f.l < 55 ? 1 : f.l < 130 ? 2 : 3, width: f.l / (f.l < 55 ? 1 : f.l < 130 ? 2 : 3) } } : {}),
+      };
+    }),
   };
 }
 
