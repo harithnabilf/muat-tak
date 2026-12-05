@@ -102,7 +102,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
               onMove={(x, y) => setPos(listing.id, { x, y, rot: v.placed!.rot })} onMoveFixed={onMoveFixed} selected={selected} onSelect={setPicked}
               onProportions={setProportions} itemRef={itemRef} />
             <div className="stage-bar">
-              <button className="btn" onClick={turn} aria-label={`Turn the ${(fixedSel?.label ?? v.placed?.label ?? 'item').toLowerCase()} 90 degrees`} title="Turn 90° (R)">{fixedSel ? `Turn ${fixedSel.label.toLowerCase()}` : 'Turn 90°'}</button>
+              <button className="btn" onClick={turn} aria-label={`Turn the ${(fixedSel?.label ?? v.placed?.label ?? 'item').toLowerCase()} 90 degrees`} title="Turn the selected piece 90° (R)">Turn 90°</button>
               <button className="btn primary" onClick={() => { const b = v.base && findBestSpot(room, v.base); if (b) setPos(listing.id, { x: b.placed.x, y: b.placed.y, rot: b.placed.rot }); }}>Find best spot</button>
               {v.placed && <QuickLookButton target={itemRef} version={`${listing.id}:${v.placed.l}x${v.placed.w}x${v.placed.h}:${listing.colour ?? ''}:${listing.model?.glb ?? ''}`} />}
             </div>
