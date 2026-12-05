@@ -10,6 +10,7 @@ import { PlanImport } from '../plan/PlanImport';
 import { previewRoom, type PlanRoom } from '../plan/planGeom';
 import { evaluateRoom, findBestSpot, footprint } from '../muat/roomChecks';
 import { useApp } from '../store';
+import { CenteredPage } from './bits';
 import { PlanSvg, wallStart } from './PlanSvg';
 import { decodeRoom, encodeRoom, exampleKeys, measuredSummary, roomFacts } from '../data/roomShare';
 
@@ -250,8 +251,9 @@ export function RoomEditor() {
         <div className="center" style={{ fontWeight: 600 }}>Your room</div>
         <div className="right"><button className="btn primary" disabled={!room} onClick={save}>Save room</button></div>
       </header>
-      <div className="editor-body">
-        <div className="editor-plan">
+      {/* 12-column grid: plan above the steps on phones, 5 + 7 on tablets, 7 + 5 on laptops, 8 + 4 from 1200 px */}
+      <div className="editor-body grid-row g-0">
+        <div className="editor-plan col-12 col-md-5 col-lg-7 col-xl-8">
           {room ? (
             <PlanSvg room={room} item={null} result={preview} width={400} selected={sel} onSelect={setSel} marker={marker}
               onMoveFixed={(id, x, y) => updFixed(id, { x, y })} />
@@ -265,7 +267,7 @@ export function RoomEditor() {
           {issues.map((t) => <div key={t} className="small" style={{ color: 'var(--close)', textAlign: 'center' }}>{t}</div>)}
         </div>
 
-        <div className="editor-steps">
+        <div className="editor-steps col-12 col-md-7 col-lg-5 col-xl-4">
           <button className="btn plan-btn" onClick={() => setPlanOpen(true)}>Start from a floor plan</button>
           {note && <div className="panel small" role="status" style={{ background: 'var(--yes-bg)' }}>{note}</div>}
           {planOpen && <PlanImport onImport={importPlan} onClose={() => setPlanOpen(false)} />}
@@ -385,10 +387,9 @@ export function RoomEditor() {
 export function SharedRoom({ code }: { code: string }) {
   const setRoom = useApp((s) => s.setRoom), saved = useApp((s) => s.room);
   const room = useMemo(() => decodeRoom(code), [code]);
-  if (!room) return <div className="welcome"><div className="welcome-card"><h1>This room link is broken</h1><p className="muted">Send it again from the phone that measured it.</p><a className="btn" href="#/">Back</a></div></div>;
+  if (!room) return <CenteredPage><h1>This room link is broken</h1><p className="muted">Send it again from the phone that measured it.</p><a className="btn" href="#/">Back</a></CenteredPage>;
   return (
-    <div className="welcome">
-      <div className="welcome-card">
+    <CenteredPage>
         <h1>A room was sent to you</h1>
         <div style={{ maxWidth: 420, margin: '12px auto' }}><PlanSvg room={room} item={null} result={null} width={420} /></div>
         {roomFacts(room).map((f) => <div key={f} className="small">{f}</div>)}
@@ -396,15 +397,13 @@ export function SharedRoom({ code }: { code: string }) {
           <button className="btn primary large" onClick={() => { if (saved && !confirm('Replace the room saved on this device with this one?')) return; setRoom(room); window.location.hash = '#/muat'; }}>Use this room</button>
           <a className="btn large" href="#/">Not now</a>
         </div>
-      </div>
-    </div>
+    </CenteredPage>
   );
 }
 
 export function Welcome() {
   return (
-    <div className="welcome">
-      <div className="welcome-card">
+    <CenteredPage>
         <div className="eyebrow">Muat Tak?</div>
         <h1>Will it fit your room?</h1>
         <p className="lead">Measure your room once. Then see any furniture listing in it at its true size, with the delivery cost to your floor, before you pay.</p>
@@ -418,8 +417,7 @@ export function Welcome() {
           <a className="btn large" href="#/example">Look around with an example room</a>
         </div>
         <div className="small muted" style={{ marginTop: 12 }}>The example room uses typical numbers, not measurements.</div>
-      </div>
-    </div>
+    </CenteredPage>
   );
 }
 

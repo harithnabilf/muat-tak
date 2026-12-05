@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Listing } from './data/types';
 import { allListings, useApp, useOptions, useRoom, type View } from './store';
-import { KindIcon, fmtRM } from './ui/bits';
 import { AddListing } from './ui/AddListing';
 import { Catalogue } from './ui/Catalogue';
 import { CATALOG } from './data/catalog';
@@ -13,6 +11,7 @@ import { RoomEditor, SharedRoom } from './ui/RoomEditor';
 import { AccountButton, SignIn } from './ui/SignIn';
 import { Logo } from './ui/brand';
 import { Landing } from './ui/Landing';
+import { Rail } from './ui/Rail';
 
 function useHash(): string {
   const [h, setH] = useState(window.location.hash);
@@ -22,22 +21,6 @@ function useHash(): string {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   return h;
-}
-
-function Chip({ l, active, onClick }: { l: Listing; active: boolean; onClick: () => void }) {
-  const a = l.assembled;
-  const size = [a.l.value, a.w.value, a.h.value].map((x) => (x === null ? '?' : Math.round(x))).join(' × ');
-  const price = l.price.value === null ? 'price unknown' : l.currency === 'CNY' ? `¥${l.price.value}` : fmtRM(l.price.value);
-  return (
-    <button className="chip" aria-pressed={active} onClick={onClick}>
-      <div className="thumb"><KindIcon kind={l.kind} /></div>
-      <div>
-        <div className="t1">{l.titleEn}</div>
-        <div className="t2">{l.platform === 'ikea' ? 'IKEA' : l.platform[0].toUpperCase() + l.platform.slice(1)} · {price}</div>
-        <div className="t2">{size} cm</div>
-      </div>
-    </button>
-  );
 }
 
 const VIEWS: { v: View; word: string; gloss: string }[] = [
@@ -89,17 +72,7 @@ export default function App() {
           <AccountButton />
         </div>
       </header>
-      <div className="rail" role="list">
-        <button className="chip add browse" onClick={() => setBrowsingAt(hash)}>
-          <div className="thumb" aria-hidden="true"><KindIcon kind="drawers" /></div>
-          <div><div className="t1">Browse {CATALOG.length} more</div><div className="t2">Lazada catalogue: which fit your room</div></div>
-        </button>
-        {rail.map((l) => <Chip key={l.id} l={l} active={l.id === listing.id} onClick={() => setListing(l.id)} />)}
-        <button className="chip add" onClick={() => setAddingAt(hash)} aria-label="Add a listing">
-          <div className="thumb" aria-hidden="true">+</div>
-          <div><div className="t1">Add a listing</div><div className="t2">Screenshot or type it in</div></div>
-        </button>
-      </div>
+      <Rail items={rail} activeId={listing.id} onPick={setListing} onBrowse={() => setBrowsingAt(hash)} onAdd={() => setAddingAt(hash)} catalogCount={CATALOG.length} />
       {adding && <AddListing onClose={() => setAddingAt(null)} />}
       {browsing && <Catalogue onClose={() => setBrowsingAt(null)} />}
       <Workspace listing={listing} room={room} opt={opt} />

@@ -1,7 +1,7 @@
 // The rented room in 3D at true scale (cm). Tap a piece to select it, drag it on the floor (5 cm grid,
 // inside the walls, the same rules as the plan); door swings and the narrowest walkways are recomputed
 // on every move by the deterministic checks in muat/roomChecks.
-import { Html, Line, OrbitControls } from '@react-three/drei';
+import { Line, OrbitControls } from '@react-three/drei';
 import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -9,6 +9,7 @@ import type { FixedItem, Room } from '../data/types';
 import { placeOnFloor } from '../muat/place';
 import { footprint, itemDoorSwings, roomDoorSwings, type MuatResult, type Placed, type Swing } from '../muat/roomChecks';
 import { Furniture } from './Furniture';
+import { Label3D } from './Label3D';
 import { planks, StudioLight } from './look';
 
 const V = (x: number, y: number, h = 0) => new THREE.Vector3(x, h, -y);
@@ -46,7 +47,7 @@ function SwingArc({ s, maxAngle }: { s: Swing; maxAngle: number }) {
         <meshStandardMaterial color={blocked ? '#ffb3ad' : '#f2efe9'} transparent opacity={s.owner ? 0 : 0.9} />
       </mesh>
       {blocked && (
-        <Html center position={[leafEnd.x, 20, leafEnd.z]}><div className="label3d red">{s.owner ? 'Door' : 'Room door'} opens only {maxAngle}°</div></Html>
+        <Label3D position={[leafEnd.x, 20, leafEnd.z]} className="label3d red">{s.owner ? 'Door' : 'Room door'} opens only {maxAngle}°</Label3D>
       )}
     </group>
   );
@@ -101,7 +102,7 @@ function Walls({ room }: { room: Room }) {
         return (
           <group key={win.id}>
             <mesh position={[cx, H + 4, -cy]} rotation-y={Math.atan2(ty, tx)}><boxGeometry args={[win.width, 8, 8]} /><meshStandardMaterial color="#9fd0ff" transparent opacity={0.8} /></mesh>
-            <Html center position={[cx, H + 24, -cy]}><div className="label3d">Window</div></Html>
+            <Label3D position={[cx, H + 24, -cy]} className="label3d">Window</Label3D>
           </group>
         );
       })}
@@ -121,9 +122,7 @@ function WalkwayMark({ pinch, width, state, target, rects, room }: { pinch: { x:
   return (
     <group>
       <Line points={[a, b]} color={col} lineWidth={3} />
-      <Html center position={[(a.x + b.x) / 2, 14, (a.z + b.z) / 2]}>
-        <div className={`label3d ${state === 'red' ? 'red' : state === 'amber' ? 'amber' : 'green'}`}>{width} cm to {target.replace(/^the /, '')}</div>
-      </Html>
+      <Label3D position={[(a.x + b.x) / 2, 14, (a.z + b.z) / 2]} className={`label3d ${state === 'red' ? 'red' : state === 'amber' ? 'amber' : 'green'}`}>{width} cm to {target.replace(/^the /, '')}</Label3D>
     </group>
   );
 }
@@ -261,7 +260,7 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
           <group key={f.id} position={[f.x, 0, -f.y]} rotation-y={rotY(f.rot)} onPointerDown={onDown(f.id)} {...hoverProps(f.id)}>
             <Furniture kind={f.kind} l={f.l} w={f.w} h={f.h} colour={f.colour} boxColour={sel ? SELECT_BLUE : '#86868b'} />
             {sel && <SelectRing l={f.l} w={f.w} />}
-            <Html center position={[0, f.h + 16, 0]}><div className={`label3d ${sel ? 'sel' : ''}`}>{f.label}</div></Html>
+            <Label3D position={[0, f.h + 16, 0]} className={`label3d ${sel ? 'sel' : ''}`}>{f.label}</Label3D>
           </group>
         );
       })}
@@ -272,9 +271,7 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
             <Furniture kind={itemKind} l={item.l} w={item.w} h={item.h} colour={itemColour} glb={itemGlb} boxColour={bad ? '#d70015' : selected === NEW_ITEM ? SELECT_BLUE : '#1d1d1f'} onProportions={onProportions} />
           </group>
           {selected === NEW_ITEM && <SelectRing l={item.l} w={item.w} />}
-          <Html center position={[0, item.h + 22, 0]}>
-            <div className={`label3d ${bad ? 'red' : selected === NEW_ITEM ? 'sel' : ''}`}>{item.label} · {Math.round(item.l)} × {Math.round(item.w)} cm</div>
-          </Html>
+          <Label3D position={[0, item.h + 22, 0]} className={`label3d ${bad ? 'red' : selected === NEW_ITEM ? 'sel' : ''}`}>{item.label} · {Math.round(item.l)} × {Math.round(item.w)} cm</Label3D>
         </group>
       )}
       {result.walkways.filter((w) => w.pinch && w.width !== null && (w === result.narrowest || w.state !== 'green')).map((w) => (

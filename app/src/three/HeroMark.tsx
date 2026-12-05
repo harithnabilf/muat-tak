@@ -1,9 +1,11 @@
 // The stair-check mark in 3D for the landing hero: the tick that climbs three stairs, extruded in
-// Ink, with the golden-brown box dropping onto the landing. Drag to turn it, move the pointer to tilt
-// it, tap the box to make it hop. Scrolling the hero away turns and lifts the whole mark.
+// Ink, with the golden-brown box dropping onto the landing. Drag to turn it all the way round (it stays
+// where you leave it), move the pointer to tilt it, tap the box to make it hop. With the keyboard:
+// arrow keys turn it, Enter or Space makes the box hop. Scrolling the hero away turns and lifts the
+// whole mark.
 import { ContactShadows, Environment, Lightformer, PresentationControls, RoundedBox } from '@react-three/drei';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 import { reducedMotion } from '../ui/scroll';
 
@@ -40,7 +42,10 @@ function strokeShape(): THREE.Shape {
 
 const easeOutBack = (t: number) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 
-function Mark({ scroll }: { scroll: MutableRefObject<number> }) {
+/** Keyboard input for the mark: where to turn it (radians) and how many hops were asked for. */
+type Keys = { yaw: number; pitch: number; hops: number };
+
+function Mark({ scroll, keys }: { scroll: MutableRefObject<number>; keys: MutableRefObject<Keys> }) {
   const geo = useMemo(() => {
     const g = new THREE.ExtrudeGeometry(strokeShape(), { depth: 7.5, bevelEnabled: true, bevelThickness: 0.9, bevelSize: 0.7, bevelSegments: 4, curveSegments: 24 });
     g.translate(0, 0, -3.75);
@@ -48,10 +53,12 @@ function Mark({ scroll }: { scroll: MutableRefObject<number> }) {
   }, []);
   const root = useRef<THREE.Group>(null);
   const tilt = useRef<THREE.Group>(null);
+  const turn = useRef<THREE.Group>(null);
   const box = useRef<THREE.Group>(null);
   const t0 = useRef<number | null>(null);
   const hop = useRef(-10);
   const tapped = useRef(false);
+  const hopsSeen = useRef(0);
   const [hover, setHover] = useState(false);
   const still = reducedMotion();
 
@@ -63,7 +70,13 @@ function Mark({ scroll }: { scroll: MutableRefObject<number> }) {
     // Keep the whole mark in frame on narrow (portrait) canvases.
     const aspect = state.size.width / Math.max(1, state.size.height);
     state.camera.position.z = aspect < 1.05 ? 124 / Math.max(0.55, aspect) : 118;
+    if (keys.current.hops !== hopsSeen.current) { hopsSeen.current = keys.current.hops; tapped.current = true; }
     if (tapped.current) { tapped.current = false; hop.current = t; }
+    // Arrow-key turns ease in, like a drag.
+    if (turn.current) {
+      turn.current.rotation.y = still ? keys.current.yaw : THREE.MathUtils.damp(turn.current.rotation.y, keys.current.yaw, 8, dt);
+      turn.current.rotation.x = still ? keys.current.pitch : THREE.MathUtils.damp(turn.current.rotation.x, keys.current.pitch, 8, dt);
+    }
     // Intro: the mark swings in (0.9 s), then the box drops onto the landing with one bounce.
     const k = Math.min(1, age / 0.9);
     if (root.current) {
@@ -95,13 +108,14 @@ function Mark({ scroll }: { scroll: MutableRefObject<number> }) {
 
   return (
     <group ref={tilt}>
+      <group ref={turn}>
       <group ref={root}>
         <mesh geometry={geo} castShadow receiveShadow>
           <meshPhysicalMaterial color="#141414" roughness={0.32} metalness={0.1} clearcoat={1} clearcoatRoughness={0.2} />
         </mesh>
         <group
           ref={box}
-          onClick={(e) => { e.stopPropagation(); tapped.current = true; }}
+          onClick={(e) => { e.stopPropagation(); if (e.delta < 8) tapped.current = true; /* a drag that ends on the box is not a tap */ }}
           onPointerOver={() => { setHover(true); document.body.style.cursor = 'pointer'; }}
           onPointerOut={() => { setHover(false); document.body.style.cursor = ''; }}
         >
@@ -110,11 +124,23 @@ function Mark({ scroll }: { scroll: MutableRefObject<number> }) {
           </RoundedBox>
         </group>
       </group>
+      </group>
     </group>
   );
 }
 
 export function HeroMark({ scroll, active = true }: { scroll: MutableRefObject<number>; active?: boolean }) {
+  const keys = useRef<Keys>({ yaw: 0, pitch: 0, hops: 0 });
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const k = keys.current, step = Math.PI / 8;
+    if (e.key === 'ArrowLeft') k.yaw -= step;
+    else if (e.key === 'ArrowRight') k.yaw += step;
+    else if (e.key === 'ArrowUp') k.pitch = Math.max(-0.35, k.pitch - step / 2);
+    else if (e.key === 'ArrowDown') k.pitch = Math.min(0.5, k.pitch + step / 2);
+    else if (e.key === 'Enter' || e.key === ' ') k.hops += 1;
+    else return;
+    e.preventDefault();
+  };
   return (
     <Canvas
       className="hero-canvas"
@@ -123,7 +149,11 @@ export function HeroMark({ scroll, active = true }: { scroll: MutableRefObject<n
       dpr={[1, 2]}
       camera={{ position: [0, 6, 118], fov: 32 }}
       gl={{ alpha: true, antialias: true }}
-      aria-label="The Muat Tak? stair-check mark in 3D. Drag to turn it; tap the box."
+      tabIndex={0}
+      role="application"
+      aria-roledescription="3D logo"
+      aria-label="The Muat Tak? stair-check mark in 3D. Drag or use the arrow keys to turn it; press Enter or tap the box to make it hop."
+      onKeyDown={onKey}
     >
       <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={2.2} position={[0, 80, 40]} rotation-x={Math.PI / 2} scale={[160, 160, 1]} />
@@ -133,8 +163,9 @@ export function HeroMark({ scroll, active = true }: { scroll: MutableRefObject<n
       </Environment>
       <ambientLight intensity={0.25} />
       <directionalLight position={[-30, 60, 50]} intensity={1.4} castShadow shadow-mapSize={[1024, 1024]} />
-      <PresentationControls global={false} cursor snap speed={1.4} polar={[-0.3, 0.4]} azimuth={[-0.9, 0.9]}>
-        <Mark scroll={scroll} />
+      {/* No azimuth limit and no snap: it turns all the way round and stays where it is left. */}
+      <PresentationControls global={false} cursor speed={1.6} polar={[-0.35, 0.5]}>
+        <Mark scroll={scroll} keys={keys} />
       </PresentationControls>
       <ContactShadows position={[0, -30, 0]} opacity={0.32} scale={130} blur={2.6} far={60} color="#1e2a38" />
     </Canvas>
