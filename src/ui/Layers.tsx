@@ -80,11 +80,14 @@ export function WheelchairCard({ room, result }: { room: Room; result: MuatResul
         )}
       </ul>
       <p className="small" aria-live="polite">{mobilityTip(narrowest, room.doors.length > 0)}</p>
-      <p className="small muted">
-        Green floor: the chair gets there on a way {WHEELCHAIR_WALKWAY.green} cm wide; amber: {WHEELCHAIR_WALKWAY.amber}–{WHEELCHAIR_WALKWAY.green} cm. Walkways are checked
-        at {WHEELCHAIR_WALKWAY.green} cm and a turn needs a {WHEELCHAIR_TURN} cm circle: the figures of the Malaysian accessibility standard MS 1184, as quoted by the Malaysian Institute of Architects (PAM). Check with the person's own chair.
-      </p>
-      <a className="small" href="https://www.access-board.gov/ada/guides/chapter-3-clear-floor-or-ground-space-and-turning-space/" target="_blank" rel="noreferrer">Wheelchair floor space and turning guide ↗</a>
+      <p className="footnote">Green floor: the chair gets there on a way {WHEELCHAIR_WALKWAY.green} cm wide; amber: {WHEELCHAIR_WALKWAY.amber}–{WHEELCHAIR_WALKWAY.green} cm.</p>
+      <details className="disclose">
+        <summary>About this check</summary>
+        <p className="footnote">
+          Walkways are checked at {WHEELCHAIR_WALKWAY.green} cm and a turn needs a {WHEELCHAIR_TURN} cm circle: the figures of the Malaysian accessibility standard MS 1184, as quoted by the Malaysian Institute of Architects (PAM). Check with the person's own chair.{' '}
+          <a href="https://www.access-board.gov/ada/guides/chapter-3-clear-floor-or-ground-space-and-turning-space/" target="_blank" rel="noreferrer">Wheelchair floor space and turning guide ↗</a>
+        </p>
+      </details>
     </div>
   );
 }
@@ -102,9 +105,9 @@ export function FengShuiCard({ findings }: { findings: Finding[] }) {
             </li>
           ))}
         </ul>
-      ) : <p className="small">Nothing to point out in this layout.</p>}
-      <p className="small muted">A cultural tradition, not a prediction.</p>
-      <details className="small">
+      ) : <p>Nothing to point out in this layout.</p>}
+      <p className="footnote">A cultural tradition, not a prediction.</p>
+      <details className="disclose">
         <summary>Check your room · 常见风水自查 ({fengShuiGuide.length})</summary>
         {fengShuiGuide.map((rule) => (
           <details key={rule.title} style={{ margin: '10px 0' }}>
@@ -144,13 +147,16 @@ export function QiblaCard({ room, result, placed }: { room: Room; result: MuatRe
             <li className="seg row between"><span>A clear spot to pray</span><StateBadge state={state} text={state === 'yes' ? 'Clear spot' : state === 'close' ? 'Tight spot' : state === 'no' ? 'No clear spot' : 'Not set'} /></li>
           </ul>
           <p className="small">Facing the far wall from the door wall, the qibla is {fromDoorWall(s.angle)}.</p>
-          {room.placeholder && <p className="small muted">The example room's direction is made up: its window wall faces west.</p>}
+          {room.placeholder && <p className="footnote">The example room's direction is made up: its window wall faces west.</p>}
           {own && !room.prayer && s.spot && (
             <p><button className="btn" onClick={() => setRoomPrayer({ ...newPrayer(), heading: roomHeading(room), headingHow: 'typed' })}>Keep this spot clear</button></p>
           )}
-          {own && !room.prayer && <p className="small muted">Kept, the checks say when new furniture would take the spot. The bearing is from Kuala Lumpur; choose your city in Edit room.</p>}
-          {own && room.prayer && <p className="small muted">The checks keep this spot clear. Change the city or the mat in <a href="#/room">Edit room</a>.</p>}
-          <p className="small muted">The app finds floor space facing the direction set; it doesn't rule on the qibla. Phone compasses are thrown off by metal and wiring: check the arrow against a qibla sign or a nearby surau.</p>
+          {own && room.prayer && <p className="footnote">The checks keep this spot clear. Change the city or the mat in <a href="#/room">Edit room</a>.</p>}
+          <details className="disclose">
+            <summary>About this check</summary>
+            {own && !room.prayer && <p className="footnote">Kept, the checks say when new furniture would take the spot. The bearing is from Kuala Lumpur; choose your city in Edit room.</p>}
+            <p className="footnote">The app finds floor space facing the direction set; it doesn't rule on the qibla. Phone compasses are thrown off by metal and wiring: check the arrow against a qibla sign or a nearby surau.</p>
+          </details>
         </>
       )}
     </div>
@@ -182,15 +188,19 @@ export function SunCard({ room, sun, hot, day, onCool }: {
             <p className="small"><strong>In the afternoon sun:</strong> {hot.join(', ')}. Keep the bed, the desk and anything that fades out of the orange, or shade that window.</p>
           ) : sun.windows.some((w) => w.afternoon) ? <p className="small">Nothing stands in the afternoon sun.</p> : null}
           {onCool && <p><button className="btn" onClick={onCool}>Find a spot out of the afternoon sun</button></p>}
-          <p className="small muted">
-            Orange: where the sun reaches through the windows in the afternoon, from when it crosses to the west until 6:30 pm, the hottest part of the day; yellow: the morning.
-            Malaysia's passive design guideline (BSEEP) advises windows facing north and south and as few as possible facing east and west,
-            where the low sun shines straight in. Blinds, curtains or an awning on those keep the room cooler.
-          </p>
-          <p className="small muted">
-            The sun's path over {place.name} on {date}{room.placeholder ? ", in the example room's made-up direction" : ''}. Windows are taken
-            as {WINDOW_SILL}–{WINDOW_HEAD} cm above the floor where not measured, and furniture in the way doesn't cast its shade here.
-          </p>
+          <p className="footnote">Orange: the afternoon sun on the floor, the hottest part of the day. Yellow: the morning.</p>
+          <details className="disclose">
+            <summary>About this check</summary>
+            <p className="footnote">
+              Orange is where the sun reaches through the windows from when it crosses to the west until 6:30 pm.
+              Malaysia's passive design guideline (BSEEP) advises windows facing north and south and as few as possible facing east and west,
+              where the low sun shines straight in. Blinds, curtains or an awning on those keep the room cooler.
+            </p>
+            <p className="footnote">
+              The sun's path over {place.name} on {date}{room.placeholder ? ", in the example room's made-up direction" : ''}. Windows are taken
+              as {WINDOW_SILL}–{WINDOW_HEAD} cm above the floor where not measured, and furniture in the way doesn't cast its shade here.
+            </p>
+          </details>
         </>
       )}
     </div>

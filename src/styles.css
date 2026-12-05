@@ -644,3 +644,175 @@ details.panel.more[open] > summary { margin-bottom: 4px; }
 }
 /* Labels on the 3D room stay inside it (a compass letter past a wall can fall off the canvas). */
 .stage { overflow: hidden; }
+
+/* =====================================================================================
+   Apple pass (6 Dec 2026). The workspace follows apple.com's buy pages: the thing itself large on the left,
+   a white column on the right with the product's name first, then the choices as plain bordered cards, section
+   headings like "Model. Which is best for you?", and help tucked behind a grey "+" card. Greys are Apple's.
+   Everything here is appended so the rules above stay as they were; form controls are scoped to .side.
+   ===================================================================================== */
+:root {
+  --bg: #f5f5f7;
+  --ink: #1d1d1f;
+  --ink-2: #6e6e73;
+  --ink-3: #86868b;
+  --line: #d2d2d7;
+  --line-2: #e8e8ed;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+/* Top bar: the logo, then a quiet text link and one pill, like Apple's global nav. */
+.app > .topbar { grid-template-columns: minmax(0, 1fr) auto; height: 56px; padding: 0 24px; background: rgba(255, 255, 255, 0.82); border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+.topbar .right { gap: 6px; }
+.nav-link { color: var(--ink); font-size: 14px; padding: 8px 12px; border-radius: 980px; opacity: 0.85; transition: opacity 0.2s var(--ease), background 0.2s var(--ease); }
+.nav-link:hover { opacity: 1; text-decoration: none; background: rgba(0, 0, 0, 0.05); }
+.nav-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Listing rail: the product strip at the top of apple.com/iphone, each item's picture over its name and price. */
+.app > .rail-wrap { background: #fff; border-bottom: 1px solid var(--line-2); }
+.rail-wrap .rail { position: relative; gap: 2px; padding: 10px 20px 10px; align-items: stretch; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.rail-wrap .chip, .rail-wrap .chip[class*='cat-'] {
+  flex: 0 0 112px; width: 112px; min-width: 0; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px;
+  padding: 8px 6px 9px; border: 0; border-radius: 14px; background: transparent; box-shadow: none; text-align: center;
+}
+.rail-wrap .chip[class]:hover { background: rgba(0, 0, 0, 0.04); border: 0; box-shadow: none; transform: none; }
+.rail-wrap .chip[class][aria-pressed='true'] { background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.rail-wrap .chip .thumb, .rail-wrap .chip[class*='cat-'] .thumb, .rail-wrap .chip[class] .thumb.pic {
+  width: 64px; height: 50px; border-radius: 0; background: transparent; flex: none; margin-bottom: 6px;
+}
+.rail-wrap .chip .thumb.pic img { width: 100%; height: 100%; object-fit: contain; }
+.rail-wrap .chip[class] .t1 { font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rail-wrap .chip .t2 { font-size: 12px; line-height: 1.3; color: var(--ink-2); }
+.rail-wrap .chip.action .thumb { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; }
+.rail-wrap .chip.ask-chip .thumb { background: var(--cg); color: #fff; }
+.rail-wrap .chip .thumb.plus { border: 1.5px dashed var(--line); color: var(--ink-2); font-size: 26px; font-weight: 300; line-height: 1; }
+.rail-wrap .chip.action .thumb.pic.pair { border-radius: 0; }
+.rail-sep { flex: none; width: 1px; margin: 12px 10px; background: var(--line-2); }
+
+/* The example-room note: a small frosted label, not a warning. */
+.placeholder-banner { color: var(--ink); font-weight: 500; background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(0, 0, 0, 0.06); border-radius: 12px; padding: 8px 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06); }
+.placeholder-banner a { color: var(--accent-ink); }
+
+/* Right column: white, roomy, the product's name first. */
+.side, .main > .side { background: #fff; padding: 28px 32px 48px; }
+.product { margin-bottom: 22px; }
+.product .eyebrow { font-size: 14px; font-weight: 600; color: var(--gold); }
+.product-title { font-size: 28px; line-height: 1.14; font-weight: 600; letter-spacing: -0.025em; margin: 4px 0 0; }
+.product-sub { font-size: 14px; color: var(--ink-2); margin-top: 6px; line-height: 1.35; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 18px 0 0; }
+.facts div { min-width: 0; }
+.facts dt { font-size: 12px; color: var(--ink-2); }
+.facts dd { margin: 3px 0 0; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; }
+.product .missing { margin-top: 12px; color: var(--close); }
+.product-links { display: flex; gap: 18px; margin-top: 14px; font-size: 14px; }
+.product-links:empty { display: none; }
+.warn { color: var(--close); }
+
+/* Disclosure rows: a link-coloured summary with a chevron that turns. */
+details.disclose { margin-top: 12px; font-size: 14px; }
+details.disclose > summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--accent-ink); list-style: none; min-height: 28px; }
+details.disclose > summary::-webkit-details-marker { display: none; }
+details.disclose > summary::after { content: ''; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.2s var(--ease); }
+details.disclose[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+.box-row { padding: 8px 0; border-top: 1px solid var(--line-2); font-size: 13px; gap: 12px; }
+.box-row:first-of-type { margin-top: 6px; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+summary:focus { outline: none; }
+summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 8px; }
+
+/* The two verdicts: plain bordered option cards, the chosen one outlined in black. */
+.side .tiles { gap: 12px; margin-bottom: 32px; }
+.side .tile { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: none; animation: none; }
+.side .tile:hover { transform: none; border-color: var(--ink-3); }
+.side .tile[aria-pressed='true'] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.side .tile .word { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 10px; }
+.side .tile .word .gloss { display: inline; margin: 0; font-size: 14px; font-weight: 400; color: var(--ink-2); letter-spacing: 0; }
+.side .tile .tile-sub { font-size: 17px; margin-top: 8px; }
+
+/* Sections in the column: no card around them, a large heading, rows grouped on light grey. */
+.side .panel { background: transparent; border: 0; box-shadow: none; padding: 0; margin: 0 0 36px; border-radius: 0; }
+.side .sec-h, .side .layer-head h2 { font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; color: var(--ink-2); margin: 0 0 14px; text-transform: none; }
+.side .sec-h strong { color: var(--ink); font-weight: 600; }
+.side .layer-head h2 { color: var(--ink); }
+.side .layer-head { margin-bottom: 14px; }
+.side .layer-icon { width: 28px; height: 28px; border-radius: 8px; }
+.side .reasons p { margin: 0 0 8px; font-size: 15px; line-height: 1.4; }
+.side .panel .seglist { background: var(--bg); border-radius: 14px; padding: 0 16px; }
+.side .seg { padding: 12px 0; font-size: 15px; gap: 12px; border-top-color: #e3e3e8; }
+.side .seg .name { font-size: 15px; }
+.side .seg .detail { font-size: 13px; }
+.side .layer-card p { font-size: 15px; line-height: 1.45; }
+.side .layer-card p.small { font-size: 14px; }
+.footnote { font-size: 12px; line-height: 1.5; color: var(--ink-2); margin: 12px 0 0; }
+.side .layer-card p.footnote, .side .panel p.footnote { font-size: 12px; }
+.side details.disclose p { margin: 8px 0 0; }
+
+/* More checks: Apple's grey "Need help choosing?" card with a + that opens it. */
+.side details.panel.more { background: var(--bg); border-radius: 18px; margin: 0 0 20px; }
+.side details.panel.more > summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; cursor: pointer; list-style: none;
+  padding: 16px 20px; font-size: 15px; font-weight: 600; text-transform: none; letter-spacing: -0.01em; color: var(--ink); margin: 0;
+}
+.side details.panel.more > summary::-webkit-details-marker { display: none; }
+.side details.panel.more > summary::after {
+  content: '+'; grid-column: 2; grid-row: 1 / span 2; width: 24px; height: 24px; border: 1.5px solid var(--ink); border-radius: 50%;
+  display: grid; place-items: center; font-size: 17px; font-weight: 400; line-height: 1;
+}
+.side details.panel.more[open] > summary::after { content: '−'; }
+.more-sub { grid-column: 1; font-size: 13px; font-weight: 400; color: var(--ink-2); margin-top: 2px; }
+.side details.panel.more > .check { padding: 0 20px 18px; }
+.check h3 { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 4px 0 8px; letter-spacing: 0; }
+.check + .check { margin-top: 10px; }
+.side .panel.more .seglist { background: #fff; }
+.side .check label { cursor: pointer; }
+.swatches { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; }
+.swatches li { display: inline-flex; align-items: center; gap: 6px; }
+.swatches .sw { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
+
+/* Form controls in the column. */
+.side .select {
+  appearance: none; -webkit-appearance: none; font: inherit; font-size: 14px; color: var(--ink); min-height: 34px; max-width: 60%;
+  padding: 6px 30px 6px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236e6e73' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;
+}
+.side .select:focus-visible, .side .swatch-in:focus-visible, .side .switch:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.side .swatch-in { appearance: none; -webkit-appearance: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
+.side .swatch-in::-webkit-color-swatch-wrapper { padding: 0; }
+.side .swatch-in::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.side .swatch-in::-moz-color-swatch { border: 0; border-radius: 50%; }
+/* An on/off switch, as on iPhone. */
+.side .switch {
+  appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 46px; height: 28px; margin: 0; border-radius: 99px;
+  background: #e3e3e8; cursor: pointer; transition: background 0.2s var(--ease);
+}
+.side .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); transition: transform 0.2s var(--ease); }
+.side .switch:checked { background: var(--yes); }
+.side .switch:checked::after { transform: translateX(18px); }
+
+/* Berbaloi */
+.side .cost { font-size: 15px; }
+.side .cost td { padding: 11px 0; }
+.side .cost tr.total td { font-size: 17px; }
+
+/* Phones and tablets: the column sits under the room. */
+@media (max-width: 991.98px) {
+  .side, .main > .side { padding: 24px 20px 40px; border-left: 0; border-top: 1px solid var(--line-2); }
+}
+@media (max-width: 575.98px) {
+  .app > .topbar { grid-template-columns: minmax(0, 1fr) auto; height: auto; min-height: 52px; padding: 8px 12px; row-gap: 0; }
+  .app > .topbar .right { flex-wrap: nowrap; justify-content: flex-end; gap: 2px; }
+  .nav-link { padding: 8px; font-size: 13px; }
+  .rail-wrap .rail { padding: 8px 10px; }
+  .rail-wrap .chip, .rail-wrap .chip[class*='cat-'] { flex-basis: 100px; width: 100px; }
+  .product-title { font-size: 24px; }
+  .side .sec-h, .side .layer-head h2 { font-size: 20px; }
+}
+
+/* Room editor: the 12-column grid zeroes its columns' side padding (g-0), which left the plan and the steps
+   touching the window's edges. These put the padding back. */
+.editor-body > .editor-plan { padding: 24px; }
+.editor-body > .editor-steps { padding: 20px 24px 60px; }
+@media (max-width: 767.98px) {
+  .editor-body > .editor-plan { padding: 10px 12px; }
+  .editor-body > .editor-steps { padding: 14px 12px 80px; }
+}
