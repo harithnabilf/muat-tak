@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { GOOGLE_CLIENT_ID, loadGoogle, signOut, useAuth, userFromCredential, type GoogleUser } from '../auth/google';
+import { CenteredPage } from './bits';
 import './signin.css';
 
 function Avatar({ user, size }: { user: GoogleUser; size: number }) {
@@ -67,8 +68,7 @@ export function SignIn() {
 
   if (user) {
     return (
-      <div className="welcome signin">
-        <div className="welcome-card signin-card">
+      <CenteredPage narrow className="signin" cardClass="signin-card">
           <Avatar user={user} size={72} />
           <h1>{user.givenName ? `Hi, ${user.givenName}` : 'Signed in'}</h1>
           <p className="lead">You’re signed in with Google{user.email ? <> as <strong>{user.email}</strong></> : null}.</p>
@@ -80,21 +80,18 @@ export function SignIn() {
             Your rooms and listings are kept in this browser, not uploaded.{' '}
             <button className="link" onClick={() => signOut(true)}>Remove your Google account from Muat Tak</button>
           </p>
-        </div>
-      </div>
+      </CenteredPage>
     );
   }
 
   return (
-    <div className="welcome signin">
-      <div className="welcome-card signin-card">
+    <CenteredPage narrow className="signin" cardClass="signin-card">
         <div className="eyebrow">Muat Tak?</div>
         <h1>Sign in</h1>
         <p className="lead">Sign in to put your name on this device’s rooms and saved listings. You can use everything without an account.</p>
         <GoogleButton onUser={setUser} />
         <a className="btn large plain" href="#/">Continue without signing in</a>
         <p className="small muted signin-fine">Muat Tak only reads your name, email and photo from Google. Nothing is posted to your account.</p>
-      </div>
-    </div>
+    </CenteredPage>
   );
 }

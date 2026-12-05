@@ -1,28 +1,62 @@
 // /models: the Hi3D creations, each scaled to the listing's true size inside its dimension box.
-import { Html, OrbitControls } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef, type KeyboardEvent } from 'react';
+import * as THREE from 'three';
 import { HI3D_MODELS, HI3D_WORKFLOW } from '../data/models';
 import type { Listing } from '../data/types';
 import { Furniture } from '../three/Furniture';
+import { Label3D } from '../three/Label3D';
 import { StudioLight } from '../three/look';
 import { Logo } from './brand';
+import { reducedMotion } from './scroll';
 import './models.css';
 
 function Viewer({ l, glb }: { l: Listing; glb?: string }) {
   const L = l.assembled.l.value ?? 100, W = l.assembled.w.value ?? 60, H = l.assembled.h.value ?? 80;
   const [prop, setProp] = useState<{ l: number; w: number; h: number } | null>(null);
+  // The wheel zooms only after a click inside the viewer, so scrolling the page past it still scrolls.
+  const [zoom, setZoom] = useState(false);
+  const ctrl = useRef<ComponentRef<typeof OrbitControls>>(null);
   const r = Math.max(L, W, H);
   const off = prop && (Math.abs(prop.l - 1) > 0.12 || Math.abs(prop.w - 1) > 0.12 || Math.abs(prop.h - 1) > 0.12);
+  const size = `${Math.round(L)} × ${Math.round(W)} × ${l.assembled.h.value === null ? '?' : Math.round(H)} cm`;
+
+  // Keyboard: arrow keys turn the model, + and - zoom, Escape lets the wheel scroll the page again.
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const c = ctrl.current;
+    if (!c) return;
+    const cam = c.object, v = cam.position.clone().sub(c.target);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') v.applyAxisAngle(new THREE.Vector3(0, 1, 0), (e.key === 'ArrowLeft' ? -1 : 1) * (Math.PI / 12));
+    else if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_') v.setLength(Math.min(r * 4, Math.max(r * 0.8, v.length() * (e.key === '-' || e.key === '_' ? 1.15 : 0.87))));
+    else if (e.key === 'Escape') { setZoom(false); return; }
+    else return;
+    e.preventDefault();
+    c.autoRotate = false;
+    cam.position.copy(c.target).add(v);
+    c.update();
+  };
+
   return (
-    <div className="viewer">
+    <div
+      className={`viewer${zoom ? ' zoom' : ''}`}
+      tabIndex={0}
+      role="application"
+      aria-roledescription="3D viewer"
+      aria-label={`${l.titleEn} in 3D, ${size}. Arrow keys turn it; plus and minus zoom.`}
+      onPointerDown={() => setZoom(true)}
+      onPointerLeave={() => setZoom(false)}
+      onBlur={() => setZoom(false)}
+      onKeyDown={onKey}
+    >
       <Canvas shadows="soft" camera={{ position: [r * 1.3, r * 0.9, r * 1.5], fov: 35, near: 1, far: 5000 }} dpr={[1, 2]}>
         <StudioLight span={r} />
         <mesh rotation-x={-Math.PI / 2} receiveShadow><circleGeometry args={[r * 1.2, 48]} /><meshStandardMaterial color="#e9e6e0" /></mesh>
         <Furniture kind={l.kind} l={L} w={W} h={H} colour={l.colour} glb={glb} onProportions={setProp} />
-        <Html position={[0, H + 14, 0]} center><div className="label3d">{Math.round(L)} × {Math.round(W)} × {l.assembled.h.value === null ? '?' : Math.round(H)} cm</div></Html>
-        <OrbitControls autoRotate autoRotateSpeed={0.8} target={[0, H / 2, 0]} enablePan={false} />
+        <Label3D position={[0, H + 14, 0]}>{size}</Label3D>
+        <OrbitControls ref={ctrl} autoRotate={!reducedMotion()} autoRotateSpeed={0.8} target={[0, H / 2, 0]} enablePan={false} enableZoom={zoom} minDistance={r * 0.8} maxDistance={r * 4} />
       </Canvas>
+      <div className="viewer-hint small" aria-hidden="true">{zoom ? 'Scroll to zoom' : 'Drag to turn · click to zoom'}</div>
       {prop && (
         <div className={`viewer-note small${off ? ' off' : ''}`}>
           {off ? `The model's proportions disagree with the size chart (w ${Math.round(prop.l * 100)}%, d ${Math.round(prop.w * 100)}%, h ${Math.round(prop.h * 100)}%). Check the variant.` : 'Model proportions match the size chart within 12%.'}

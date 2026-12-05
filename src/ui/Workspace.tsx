@@ -105,8 +105,9 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   const mismatch = proportions && (Math.abs(proportions.l - 1) > 0.12 || Math.abs(proportions.w - 1) > 0.12 || Math.abs(proportions.h - 1) > 0.12);
 
   return (
-    <div className="main">
-      <div className="stage">
+    // 12-column grid: stage and panel stacked on phones and tablets, 7 + 5 on laptops, 8 + 4 from 1200 px.
+    <div className="main grid-row g-0">
+      <div className="stage col-12 col-lg-7 col-xl-8">
         {v.placed ? (
           <>
             <RoomBanner room={room} />
@@ -123,7 +124,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
           <div style={{ display: 'grid', placeItems: 'center', height: '100%' }} className="muted">This listing doesn't give the assembled width and depth, so room fit is unknown.</div>
         )}
       </div>
-      <aside className="side">
+      <aside className="side col-12 col-lg-5 col-xl-4">
         <div className="tiles two">
           <Tile word="Muat" gloss="fits" state={v.muatState} active={view === 'muat'} onClick={() => setView('muat')} />
           <Tile word="Berbaloi" gloss="worth it" state={null} badge={v.cost && costText ? <CostBadge subtotal={v.cost.isSubtotal} text={costText} /> : undefined} sub={costSub} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
