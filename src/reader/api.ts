@@ -43,11 +43,11 @@ export async function readListing(input: { images: string[]; text: string; url: 
   try {
     r = await fetch(`${base}/api/read`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
   } catch {
-    throw new Error('Could not reach the listing reader. Check your connection, or type the numbers in below.');
+    throw new Error("Couldn't connect. Check your connection, or type the details below.");
   }
-  if (r.status === 502 || r.status === 503) throw new Error('The AI reader is busy or out of free reads for today. Try again later, or type the numbers in below.');
-  const j = await r.json().catch(() => ({ error: `The reader answered ${r.status}` }));
-  if (!r.ok) throw new Error(j.error ?? `The reader answered ${r.status}`);
+  if (r.status === 502 || r.status === 503) throw new Error("Couldn't read it just now. Try again later, or type the details below.");
+  const j = await r.json().catch(() => ({ error: `Something went wrong (error ${r.status}).` }));
+  if (!r.ok) throw new Error(j.error ?? `Something went wrong (error ${r.status}).`);
   return j as ReadResult;
 }
 
@@ -70,12 +70,12 @@ export async function readPlan(image: string): Promise<ReadResult> {
     // A read takes 3 to 11 s; a minute means the reader is stuck trying busy models.
     r = await fetch(`${base}/api/plan`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ image }), signal: AbortSignal.timeout(60000) });
   } catch (e) {
-    throw new Error((e as Error).name === 'TimeoutError' ? 'The plan reader took too long to answer.' : 'Could not reach the plan reader. Check your connection.');
+    throw new Error((e as Error).name === 'TimeoutError' ? 'Reading the plan took too long.' : "Couldn't connect. Check your connection.");
   }
-  if (r.status === 404) throw new Error("This reader can't read plans yet.");
-  if (r.status === 502 || r.status === 503) throw new Error("The AI reader couldn't read this plan just now (it may be busy or out of free reads for today).");
-  const j = await r.json().catch(() => ({ error: `The reader answered ${r.status}` }));
-  if (!r.ok) throw new Error(j.error ?? `The reader answered ${r.status}`);
+  if (r.status === 404) throw new Error("Plans can't be read here yet.");
+  if (r.status === 502 || r.status === 503) throw new Error("This plan couldn't be read just now.");
+  const j = await r.json().catch(() => ({ error: `Something went wrong (error ${r.status}).` }));
+  if (!r.ok) throw new Error(j.error ?? `Something went wrong (error ${r.status}).`);
   return j as ReadResult;
 }
 

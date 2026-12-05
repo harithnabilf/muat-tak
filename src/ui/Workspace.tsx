@@ -48,7 +48,7 @@ export function RoomBanner({ room }: { room: Room }) {
   if (!room.placeholder) return null;
   return (
     <div className="placeholder-banner">
-      EXAMPLE room: typical numbers, not measured. <a href="#/room">Create your own room</a> to check a real fit.
+      Example room. <a href="#/room">Create your room</a> to check a real fit.
     </div>
   );
 }
@@ -59,9 +59,10 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   const setPos = useApp((s) => s.setPos), moveFixed = useApp((s) => s.moveFixed);
   const v = useVerdicts(listing, room, opt);
   const beds = room.fixed.filter(f => f.kind === 'bed');
-  const newBed = listing.kind === 'bed' && v.placed && !listing.model && v.placed.h >= 35 ? [v.placed] : [];
+  // The tips use the item's true-size box, so they apply whether or not the listing has a Hi3D model.
+  const newBed = listing.kind === 'bed' && v.placed && v.placed.h >= 35 ? [v.placed] : [];
   const desks = room.fixed.filter(f => f.kind === 'desk');
-  const newDesk = listing.kind === 'desk' && v.placed && !listing.model ? [v.placed] : [];
+  const newDesk = listing.kind === 'desk' && v.placed ? [v.placed] : [];
   const tips = fengShui ? [
     ...[...beds, ...newBed].flatMap(bed => bedTips(room, bed)),
     ...[...desks, ...newDesk].flatMap(desk => deskTips(room, desk)),
@@ -146,10 +147,9 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
               <input type="checkbox" checked={fengShui} onChange={e => setFengShui(e.target.checked)} /> Chinese Feng Shui (风水) tips
             </label>
             {fengShui && <div className="small" aria-live="polite">
-              <p>Explore traditional placement preferences for beds, desks and room openings.</p>
               {tips.length ? <ul>{tips.map((tip, index) => <li key={index}>{tip}</li>)}</ul>
-                : <p>No suggestions for the current layout. Tips use the beds, desks and openings shown.</p>}
-              <p>Traditional interpretations vary by school. These suggestions express cultural preferences and do not predict health, luck or wealth.</p>
+                : <p>No tips for this layout.</p>}
+              <p className="muted">A cultural tradition, not a prediction.</p>
               <details><summary>Check your room · 常见风水自查 ({fengShuiGuide.length})</summary>
                 {fengShuiGuide.map(rule => <details key={rule.title} style={{ margin: '10px 0' }}>
                   <summary>{rule.title}</summary><p>{rule.question}</p><p>{rule.meaning}</p><p>{rule.action}</p>
@@ -158,8 +158,8 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
                 </details>)}
               </details>
             </div>}
-            {mismatch && proportions && <div className="small" style={{ marginTop: 8, color: 'var(--close)' }}>The 3D model's proportions disagree with the size chart (width {Math.round(proportions.l * 100)}%, depth {Math.round(proportions.w * 100)}%, height {Math.round(proportions.h * 100)}% of stated). Check the variant.</div>}
-            <div className="small muted" style={{ marginTop: 8 }}>Drag any piece in the room to move it; Turn turns the selected one (R on a keyboard). Room fit uses the assembled size the listing states and the room you measured.</div>
+            {mismatch && proportions && <div className="small" style={{ marginTop: 8, color: 'var(--close)' }}>The 3D model's shape doesn't match the listed size. Check you picked the right variant.</div>}
+            <div className="small muted" style={{ marginTop: 8 }}>Drag any piece to move it.</div>
           </div>
         )}
         {view === 'berbaloi' && v.cost && <CostCard c={v.cost} listing={listing} />}

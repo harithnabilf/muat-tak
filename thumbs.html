@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- Renders one rail thumbnail at a time for scripts/render-thumbs.mjs. Dev server only: the build
+     takes index.html alone, so this page and src/thumbs.tsx never ship. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Rail thumbnails</title>
+    <style>html, body, #root { margin: 0; background: transparent; }</style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/thumbs.tsx"></script>
+  </body>
+</html>

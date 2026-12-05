@@ -10,6 +10,7 @@ import type { FixedItem, Room } from '../data/types';
 import { followOnFloor, placeOnFloor } from '../muat/place';
 import { footprint, itemDoorSwings, roomDoorSwings, type MuatResult, type Placed, type Swing } from '../muat/roomChecks';
 import { Furniture } from './Furniture';
+import { PrayerMat } from './PrayerMat';
 import { Label3D } from './Label3D';
 import { planks, StudioLight } from './look';
 
@@ -350,6 +351,12 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
         );
       })}
       {swings.map((s) => <SwingArc key={s.id} s={s} maxAngle={result.swings.find((r) => r.swing.id === s.id)?.maxAngle ?? 90} />)}
+      {result.prayer?.spot && (
+        <group>
+          <PrayerMat spot={result.prayer.spot} tight={result.prayer.state === 'close'} />
+          <Label3D position={[result.prayer.spot.x, 14, -result.prayer.spot.y]} className={`label3d ${result.prayer.state === 'close' ? 'amber' : 'green'}`}>Prayer spot · faces the qibla you set</Label3D>
+        </group>
+      )}
       {item && (
         <group ref={groupRef(NEW_ITEM)} position={[item.x, 0, -item.y]} rotation-y={rotY(item.rot)} onPointerDown={onDown(NEW_ITEM)} {...hoverProps(NEW_ITEM)}>
           <group ref={itemRef}>
