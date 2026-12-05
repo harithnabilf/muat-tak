@@ -1,8 +1,8 @@
 // See a listing standing in your own room at its true size, on iPhone and iPad: AR Quick Look, which
 // Safari opens straight from a link to a USDZ file (no app to install). The furniture shown in the 3D
 // view is exported to USDZ in metres, and pinch-to-resize is turned off (#allowsContentScaling=0) so it
-// stays at the listing's size. Android uses the WebXR camera instead; this is only offered where Quick
-// Look is available (an <a rel="ar"> link is supported).
+// stays at the listing's size. It is only offered where Quick Look is available (an <a rel="ar"> link
+// is supported).
 import * as THREE from 'three';
 
 let supported: boolean | null = null;

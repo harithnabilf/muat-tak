@@ -1,10 +1,26 @@
 // Moving a room between devices (a share link) and describing it in plain sentences.
 import { FIXED_KINDS, type MeasuredHow, type Room } from './types';
 
-const HOW: [MeasuredHow, string][] = [['camera', 'with the phone camera'], ['measure-app', "with Apple's Measure app"], ['photo', 'from a photo with an A4 sheet'], ['plan', 'from a floor plan']];
-export const MEASURED_HOW: readonly MeasuredHow[] = ['camera', 'measure-app', 'photo', 'plan', 'typed'];
+const HOW: [MeasuredHow, string][] = [['plan', 'from a floor plan']];
+export const MEASURED_HOW: readonly MeasuredHow[] = ['plan', 'typed'];
+/** Camera measuring (the Android camera, Apple's Measure app, a photo with an A4 sheet) was removed as
+ * not accurate enough. Lengths a room saved with it are the user's own numbers, so they count as typed. */
+const RETIRED_HOW: readonly unknown[] = ['camera', 'measure-app', 'photo'];
 
-/** "2 lengths with the phone camera, 1 from a photo with an A4 sheet", or '' when everything was typed. */
+/** How each length was measured, from storage or a link: known methods kept, retired ones read as typed,
+ * anything else dropped (so a hand-edited link can't break the labels). */
+export function currentMarks(measured: unknown): Record<string, MeasuredHow> {
+  const out: Record<string, MeasuredHow> = {};
+  if (!isObj(measured)) return out;
+  for (const [k, v] of Object.entries(measured)) {
+    if (!str(k)) continue;
+    if ((MEASURED_HOW as readonly unknown[]).includes(v)) out[k] = v as MeasuredHow;
+    else if (RETIRED_HOW.includes(v)) out[k] = 'typed';
+  }
+  return out;
+}
+
+/** "2 lengths from a floor plan", or '' when everything was typed. */
 export function measuredSummary(measured: Room['measured']): string {
   const vals = Object.values(measured ?? {});
   return HOW.map(([k, words]) => [vals.filter((v) => v === k).length, words] as const)
@@ -62,8 +78,7 @@ export function validRoom(raw: unknown): Room | null {
     if (f.colour !== undefined && !str(f.colour, 40)) return null;
     if (f.frontDoors !== undefined && !(isObj(f.frontDoors) && num(f.frontDoors.width, 1, 400) && Number.isInteger(f.frontDoors.count) && num(f.frontDoors.count, 1, 6))) return null;
   }
-  // Keep only known measuring methods, so a hand-edited link can't break the labels.
-  const measured = Object.fromEntries(Object.entries(isObj(r.measured) ? r.measured : {}).filter(([k, v]) => str(k) && (MEASURED_HOW as readonly unknown[]).includes(v))) as Record<string, MeasuredHow>;
+  const measured = currentMarks(r.measured);
   return {
     ...(r as unknown as Room),
     id: str(r.id) ? r.id : 'my-room', name: str(r.name) ? r.name : 'Your room', source: str(r.source, 400) ? r.source : '',
