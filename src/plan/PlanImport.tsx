@@ -15,6 +15,7 @@ import { PlanSvg } from '../ui/PlanSvg';
 import { PlanConfirm, type ConfirmedPlan } from './PlanConfirm';
 import { parseLength, planToRoom, previewRoom, type LengthUnit, type PlanDoor, type PlanRoom } from './planGeom';
 import { normalisePlan, seedFromReading, type PlanReading } from './planRead';
+import { snapToDrawing, type Gray } from './planSnap';
 import { SAMPLE_PLAN } from './samplePlan';
 
 type Extra = PlanDoor & { id: string; kind: 'door' | 'window' };
@@ -23,11 +24,31 @@ interface Furn { id: string; kind: FixedKind; label: string; a: P; b: P }
 type Ai =
   | { state: 'idle' }
   | { state: 'reading' }
-  | { state: 'done'; reading: PlanReading; room: number; by: string }
+  | { state: 'done'; reading: PlanReading; room: number; by: string; lined: number[] }
   | { state: 'failed'; why: string };
 
 const UNITS: [LengthUnit, string][] = [['mm', 'mm'], ['cm', 'cm'], ['m', 'm'], ['ft', 'ft & in']];
 const ORANGE = '#ff9f0a', TEAL = '#30b0c7', BLUE = '#0a84ff', PURPLE = '#bf5af2';
+
+/** The image on screen as brightness, for lining the reading up with the drawing's own lines. */
+async function grayOf(url: string, w: number, h: number): Promise<Gray | null> {
+  try {
+    const img = new Image();
+    await new Promise<void>((ok, bad) => { img.onload = () => ok(); img.onerror = () => bad(new Error('unreadable')); img.src = url; });
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true })!;
+    g.drawImage(img, 0, 0, w, h);
+    const rgba = g.getImageData(0, 0, w, h).data;
+    c.width = c.height = 0;
+    const data = new Uint8Array(w * h);
+    for (let i = 0; i < data.length; i++) data[i] = (rgba[i * 4] * 77 + rgba[i * 4 + 1] * 150 + rgba[i * 4 + 2] * 29) >> 8;
+    return { w, h, data };
+  } catch {
+    return null; // the reading is still used as the reader gave it
+  }
+}
+
 let nextId = 0;
 const newId = () => `${Date.now().toString(36)}${(nextId++).toString(36)}`;
 
@@ -110,10 +131,15 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
         got = { raw: r.raw, by: `${r.provider} ${r.model}${r.cached ? ', from cache' : ''}` };
       }
       if (mine !== job.current) return;
-      const reading = normalisePlan(got.raw, { w: photo.w, h: photo.h });
-      if (reading.problem) { setAi({ state: 'failed', why: reading.problem }); return; }
+      const read = normalisePlan(got.raw, { w: photo.w, h: photo.h });
+      if (read.problem) { setAi({ state: 'failed', why: read.problem }); return; }
+      // The reader finds things; the drawing's own lines say exactly where they are (planSnap, no AI).
+      const gray = await grayOf(photo.url, photo.w, photo.h);
+      if (mine !== job.current) return;
+      const snapped = read.rooms.map((r) => (gray ? snapToDrawing(r, gray) : { room: r, walls: 0, openings: 0, furniture: 0 }));
+      const reading = { ...read, rooms: snapped.map((x) => x.room) };
       showRoom(reading, 0);
-      setAi({ state: 'done', reading, room: 0, by: got.by });
+      setAi({ state: 'done', reading, room: 0, by: got.by, lined: snapped.map((x) => x.walls + x.openings + x.furniture) });
     } catch (e) {
       if (mine === job.current) setAi({ state: 'failed', why: `${(e as Error).message} Place the dots yourself: drag them onto the room's corners and door.` });
     }
@@ -291,7 +317,7 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
                   </div>
                 )}
                 {[...seedNotes, ...ai.reading.notes].map((t) => <div key={t} className="plan-note">{t}</div>)}
-                <div className="muted">Read by {ai.by}.</div>
+                <div className="muted">Read by {ai.by}.{ai.lined[ai.room] > 0 && ' Walls, openings and furniture were then lined up with the lines of the drawing itself (by code, not AI).'}</div>
               </div>
             )}
             {ai.state === 'failed' && <div className="plan-ai small"><div className="plan-note">{ai.why}</div></div>}

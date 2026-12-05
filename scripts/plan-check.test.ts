@@ -5,11 +5,13 @@
 //   PLAN_CHECK_DIR=../validation/plan-inputs PLAN_CHECK_MODEL=gemini-flash-lite-latest PLAN_CHECK_OUT=../validation/plan-check-run.md npx vitest run scripts/plan-check
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { footprint } from '../src/muat/roomChecks';
 import type { P } from '../src/photo/plane';
 import { parseLength, planToRoom, type PlanRoom } from '../src/plan/planGeom';
 import { normalisePlan, seedFromReading, type ReadRoom } from '../src/plan/planRead';
+import { snapToDrawing, type Gray } from '../src/plan/planSnap';
 import { loadEnv, Reader } from '../server/reader.ts';
 
 const DIR = process.env.PLAN_CHECK_DIR;
@@ -18,6 +20,30 @@ interface TruthRoom {
   name: string; acrossCm: number; downCm: number; corners: P[];
   doors: { a: P; b: P; hinge: 'a' | 'b'; swingsIn: boolean }[]; windows: { a: P; b: P }[];
   furniture: { kind: string; label: string; quad: P[] }[];
+}
+
+/** A PNG (8-bit grey, RGB or RGBA, not interlaced: what the test plans are) as brightness. */
+function grayPng(buf: Buffer): Gray {
+  let at = 8, w = 0, h = 0, ch = 3;
+  const idat: Buffer[] = [];
+  while (at < buf.length) {
+    const len = buf.readUInt32BE(at), type = buf.toString('latin1', at + 4, at + 8), body = buf.subarray(at + 8, at + 8 + len);
+    if (type === 'IHDR') { w = body.readUInt32BE(0); h = body.readUInt32BE(4); ch = ({ 0: 1, 2: 3, 4: 2, 6: 4 } as Record<number, number>)[body[9]]; if (body[8] !== 8 || !ch || body[12]) throw new Error('unsupported PNG'); }
+    if (type === 'IDAT') idat.push(body);
+    at += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(idat)), row = w * ch, px = new Uint8Array(row * h), data = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (row + 1)];
+    for (let i = 0; i < row; i++) {
+      const v = raw[y * (row + 1) + 1 + i];
+      const a = i >= ch ? px[y * row + i - ch] : 0, b = y ? px[(y - 1) * row + i] : 0, c = y && i >= ch ? px[(y - 1) * row + i - ch] : 0;
+      const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+      px[y * row + i] = (v + (f === 0 ? 0 : f === 1 ? a : f === 2 ? b : f === 3 ? (a + b) >> 1 : pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+    }
+  }
+  for (let i = 0; i < w * h; i++) data[i] = ch < 3 ? px[i * ch] : Math.round(0.299 * px[i * ch] + 0.587 * px[i * ch + 1] + 0.114 * px[i * ch + 2]);
+  return { w, h, data };
 }
 
 function toRoom(r: ReadRoom): { room: PlanRoom | null; problem: string; notes: string[] } {
@@ -48,8 +74,13 @@ describe.skipIf(!DIR)('plan reader accuracy on plans drawn from known rooms', ()
       const t0 = Date.now();
       const out = await reader.readPlan(`data:image/png;base64,${readFileSync(join(dir, f)).toString('base64')}`);
       const secs = out.cached ? 'cached' : `${Math.round((Date.now() - t0) / 1000)} s`;
-      const reading = normalisePlan(out.raw, truth.image);
+      const read = normalisePlan(out.raw, truth.image);
+      // PLAN_CHECK_SNAP=0 scores the reader alone, without moving things onto the drawing's lines.
+      const gray = process.env.PLAN_CHECK_SNAP === '0' ? null : grayPng(readFileSync(join(dir, f)));
+      const moved: string[] = [];
+      const reading = { ...read, rooms: read.rooms.map((r) => { if (!gray) return r; const s = snapToDrawing(r, gray); moved.push(`${r.name}: ${s.walls} walls, ${s.openings} openings, ${s.furniture} pieces`); return s.room; }) };
       detail.push(`### ${f} (${out.provider} ${out.model}, ${secs})`, '', reading.problem ?? `Rooms read: ${reading.rooms.map((r) => r.name).join(', ')}. Notes: ${reading.notes.join(' | ') || 'none'}`, '');
+      if (moved.length) detail.push(`Moved onto the drawing's lines: ${moved.join('; ')}`, '');
       for (const tr of truth.rooms) {
         const want = toRoom({
           name: tr.name, rectangle: true, corners: tr.corners,
