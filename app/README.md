@@ -16,6 +16,8 @@ Every verdict has five possible states: **yes**, **yes with handling** (for exam
 
 Entry for the ATOX × TAMAPUSC Malaysia AI Hackathon 2026 (Kuala Lumpur, 5–6 December 2026), Hi3D Special Track.
 
+**Try it:** https://harithnabilf.github.io/muat-tak/ (guided demo: https://harithnabilf.github.io/muat-tak/#/demo)
+
 ## Run it
 
 ```bash
@@ -25,7 +27,7 @@ npm test           # solver, room and cost unit tests
 npm run build      # static build in dist/, works offline from any static server
 ```
 
-The app works fully offline on saved listings. Live features (reading a listing screenshot) light up only when the `/api` proxy answers; see `server/`.
+The app works fully offline on saved listings. Reading a new listing from a screenshot needs a server-side proxy that holds the API keys; it is being added and is not on the public site.
 
 - `#/demo` runs the guided demo (space or arrow keys).
 - `#/models` shows the Hi3D models at true scale.
@@ -40,14 +42,14 @@ The app works fully offline on saved listings. Live features (reading a listing 
 
 | Job | Done by |
 |---|---|
-| Read a listing screenshot (any language) into sizes, boxes, price and what is missing | Vision LLM through a server-side proxy (Gemini free tier, with fallbacks) |
+| Read a listing screenshot (any language) into sizes, boxes, price and what is missing | Vision LLM through a server-side proxy (in progress) |
 | Turn a product photo into a 3D model | Hi3D |
-| Draft the question to the seller in the listing's language | LLM, with deterministic templates offline |
+| Draft the question to the seller in the listing's language | Deterministic templates (LLM drafting in progress) |
 | Decide Lepas, Muat and Berbaloi | Deterministic code, no LLM |
 
 Data sources: IKEA Malaysia product pages and delivery page (read 5 December 2026), Bank Negara Malaysia exchange rate API. Listings are saved copies, not live scraping. The route and room marked PLACEHOLDER are typical values, not measurements.
 
-The code was written during the hackathon with an AI coding assistant (Claude Code). 3D models were generated with Hi3D.
+The code was written during the hackathon with an AI coding assistant (Claude Code). Furniture is drawn as parametric stand-ins built from the listed sizes until the team's Hi3D models are added; the Models page labels which is which.
 
 ## Limitations
 
