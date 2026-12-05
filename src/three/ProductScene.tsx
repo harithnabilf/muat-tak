@@ -1,5 +1,6 @@
 // The listing at true scale: the assembled item next to the boxes it ships in.
-import { Html, OrbitControls } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
+import { Html } from './Html';
 import { Canvas } from '@react-three/fiber';
 import type { Listing } from '../data/types';
 import { Furniture } from './Furniture';
