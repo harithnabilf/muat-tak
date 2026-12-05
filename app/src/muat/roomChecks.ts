@@ -315,11 +315,17 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
   // The widest way in that the doorways allow on their own (in the room without the new item): a walkway
   // that wide is as wide as the door lets it be, so the new item, even when it is the one walked to,
   // isn't answerable for it. Matters with a wheelchair, where a 76 cm door is under what it needs.
+  // When something just inside the door (furniture, a wall corner) narrows the way in more than the door
+  // does, the walkway is still the room's, not the new item's, but it isn't the door's fault: it is said
+  // as a walkway the room already had, and moving that furniture would widen it.
   if (before) {
     let cap = -1;
     for (const c of starts) cap = Math.max(cap, before.clearance.clear[c]);
-    const doorWidth = Math.round((2 * cap) / CELL) * CELL;
-    for (const w of walkways) if (w.state !== 'green' && w.width !== null && w.width >= doorWidth) { w.existing = true; w.byDoor = true; }
+    const wayIn = Math.round((2 * cap) / CELL) * CELL;
+    // The way in is the widest of the doors' (cap is taken over them all), so it is set by the doors when it
+    // is about as wide as the widest door.
+    const setByDoor = room.doors.length > 0 && wayIn >= Math.max(...room.doors.map((d) => d.width)) - 2 * CELL;
+    for (const w of walkways) if (w.state !== 'green' && w.width !== null && w.width >= wayIn) { w.existing = true; if (setByDoor) w.byDoor = true; }
   }
   // The narrowest walkway the new item is answerable for (one the room already had is said separately).
   const narrowest = walkways.filter((w) => !w.existing).reduce<Walkway | null>((m, w) => (m === null || (w.width ?? -1) < (m.width ?? -1) ? w : m), null);

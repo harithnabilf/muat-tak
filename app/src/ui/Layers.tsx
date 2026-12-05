@@ -41,7 +41,7 @@ export function LayerBar() {
   const on = (id: LayerId) => (id === 'wheelchair' ? mobility : layers[id]);
   const flip = (id: LayerId) => (id === 'wheelchair' ? setHousehold('mobility', !mobility) : setLayer(id, !layers[id]));
   return (
-    <div className="layer-bar" role="toolbar" aria-label="Show on the room">
+    <div className="layer-bar" role="group" aria-label="Show on the room">
       {LAYER_IDS.map((id) => (
         <button key={id} aria-pressed={on(id)} onClick={() => flip(id)} title={HINTS[id]}>
           {ICONS[id]}
@@ -120,11 +120,12 @@ export function FengShuiCard({ findings }: { findings: Finding[] }) {
 
 /** Asks for the room's direction when it isn't set: the sun and the qibla both need it. */
 function NeedsDirection({ what }: { what: string }) {
-  const own = useHasRoom();
+  const own = useHasRoom(), anyRoom = useApp((s) => s.rooms.length > 0);
   return (
     <p className="small">
-      {what} needs to know which way the room faces.{' '}
-      {own ? <a href="#/room">Set it in Edit room</a> : 'Create your room and set it there.'} (7 · Which way the room faces): one compass reading, facing the far wall.
+      {what} needs to know which way the room faces: one compass reading, facing the far wall, in step 7 of{' '}
+      {own ? <a href="#/room">Edit room</a> : 'your room'}.
+      {!own && (anyRoom ? ' Pick one of your rooms from the room menu first.' : <> <a href="#/room?new">Create your room</a> first.</>)}
     </p>
   );
 }
@@ -182,7 +183,7 @@ export function SunCard({ room, sun, hot, day, onCool }: {
           ) : sun.windows.some((w) => w.afternoon) ? <p className="small">Nothing stands in the afternoon sun.</p> : null}
           {onCool && <p><button className="btn" onClick={onCool}>Find a spot out of the afternoon sun</button></p>}
           <p className="small muted">
-            Orange: where the sun reaches through the windows from noon to 6:30 pm, the hottest part of the day; yellow: the morning.
+            Orange: where the sun reaches through the windows in the afternoon, from when it crosses to the west until 6:30 pm, the hottest part of the day; yellow: the morning.
             Malaysia's passive design guideline (BSEEP) advises windows facing north and south and as few as possible facing east and west,
             where the low sun shines straight in. Blinds, curtains or an awning on those keep the room cooler.
           </p>

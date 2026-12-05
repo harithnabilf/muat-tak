@@ -114,6 +114,13 @@ describe('several rooms', () => {
     expect(s.positions.a).toBeUndefined();
     expect(s.positions.b.sofa).toEqual({ x: 2, y: 2, rot: 0 });
   });
+  it('a new name, direction or place to pray keeps where things were placed', () => {
+    useApp.setState({ rooms: [a, b], roomId: 'a', positions: { a: { sofa: { x: 1, y: 1, rot: 0 } } } });
+    useApp.getState().saveRoom({ ...structuredClone(a), name: 'Main bedroom', heading: 90 });
+    expect(useApp.getState().positions.a.sofa).toEqual({ x: 1, y: 1, rot: 0 });
+    useApp.getState().saveRoom({ ...a, fixed: a.fixed.map((f, i) => (i === 0 ? { ...f, x: f.x + 10 } : f)) });
+    expect(useApp.getState().positions.a).toBeUndefined();
+  });
   it('new rooms get their own id and the next free name', () => {
     expect(newRoomId([a, b])).not.toMatch(/^(a|b)$/);
     expect(nextRoomName([])).toBe('My room');

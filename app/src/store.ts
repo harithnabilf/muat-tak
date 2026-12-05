@@ -79,6 +79,12 @@ export function nextRoomName(rooms: Pick<Room, 'name'>[]): string {
 
 const without = <T,>(o: Record<string, T>, key: string): Record<string, T> => Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
 
+/** Same walls, doors, windows and furniture: what decides where a placed listing stands and whether it fits. */
+export function sameShape(a: Room, b: Room): boolean {
+  const shape = (r: Room) => JSON.stringify([r.width, r.depth, r.doors, r.windows, r.fixed]);
+  return shape(a) === shape(b);
+}
+
 type Saved = Pick<AppState, 'household' | 'layers' | 'listingId' | 'positions' | 'rooms' | 'roomId' | 'exampleMoves' | 'tolerance' | 'ikeaZone' | 'includeAssembly' | 'extraListings'>;
 
 /** Storage written before version 1 kept one room (`room`) and one set of placements for it. Bring it
@@ -119,10 +125,12 @@ export const useApp = create<AppState>()(
         const k = roomKey(s);
         return { positions: { ...s.positions, [k]: { ...(s.positions[k] ?? {}), [id]: p } } };
       }),
-      // A changed room invalidates where things were placed in it (and only in it).
+      // A room whose walls, doors, windows or furniture changed invalidates where things were placed in it
+      // (and only in it). A new name, direction or place to pray keeps them.
       saveRoom: (r) => set((s) => {
-        const had = s.rooms.some((x) => x.id === r.id);
-        return { rooms: had ? s.rooms.map((x) => (x.id === r.id ? r : x)) : [...s.rooms, r], roomId: r.id, positions: without(s.positions, r.id) };
+        const old = s.rooms.find((x) => x.id === r.id);
+        const keep = !!old && sameShape(old, r);
+        return { rooms: old ? s.rooms.map((x) => (x.id === r.id ? r : x)) : [...s.rooms, r], roomId: r.id, positions: keep ? s.positions : without(s.positions, r.id) };
       }),
       selectRoom: (id) => set((s) => ({ roomId: id !== null && s.rooms.some((r) => r.id === id) ? id : null })),
       deleteRoom: (id) => set((s) => {

@@ -76,16 +76,19 @@ function inside(p: Pt, poly: Pt[]): boolean {
   return true;
 }
 
-/** Morning (before noon, softer) and afternoon (from noon, the hot sun) on one day, every half hour,
- *  Malaysia time. */
-export function sunMoments(day: Date): { at: Date; afternoon: boolean }[] {
-  const out: { at: Date; afternoon: boolean }[] = [];
+/** Every half hour of daylight on one day, 7:00 to 18:30 Malaysia time. */
+export function sunMoments(day: Date): Date[] {
+  const out: Date[] = [];
   // Malaysia is UTC+8: midnight there, on the date it is there.
   const local = new Date(day.getTime() + 8 * 3600e3);
   const base = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) - 8 * 3600e3;
-  for (let m = 7 * 60; m <= 18 * 60 + 30; m += 30) out.push({ at: new Date(base + m * 60e3), afternoon: m >= 12 * 60 });
+  for (let m = 7 * 60; m <= 18 * 60 + 30; m += 30) out.push(new Date(base + m * 60e3));
   return out;
 }
+
+/** The hot afternoon sun: past the meridian, in the western half of the sky. In Kuala Lumpur that is from
+ *  about 13:00 (about 12:15 in Kota Kinabalu), not from 12:00 by the clock: the time zone runs ahead of the sun. */
+export const isAfternoon = (sun: { azimuth: number }) => sun.azimuth > 180;
 
 export interface SunWindow { id: string; index: number; facing: number; words: string; afternoon: boolean; morning: boolean }
 export interface SunResult {
@@ -94,13 +97,22 @@ export interface SunResult {
   windows: SunWindow[];
 }
 
+/** The last answer: furniture doesn't change it, so dragging a piece doesn't work it out again. */
+let lastSun: { key: string; out: SunResult | null } | null = null;
+
 /** The sun through every window over one day. */
 export function sunOver(room: Room, day: Date): SunResult | null {
+  const key = JSON.stringify([room.width, room.depth, room.windows, roomHeading(room), roomPlace(room).name, day.getTime()]);
+  if (lastSun?.key !== key) lastSun = { key, out: workSunOver(room, day) };
+  return lastSun.out;
+}
+
+function workSunOver(room: Room, day: Date): SunResult | null {
   if (roomHeading(room) === null) return null;
   const place = roomPlace(room);
   const nx = Math.round(room.width / CELL), ny = Math.round(room.depth / CELL);
   const tones = new Uint8Array(nx * ny);
-  const moments = sunMoments(day).map((m) => ({ ...m, sun: sunPosition(m.at, place.lat, place.lon) }));
+  const moments = sunMoments(day).map((at) => { const sun = sunPosition(at, place.lat, place.lon); return { sun, afternoon: isAfternoon(sun) }; });
   const windows: SunWindow[] = room.windows.map((w, index) => {
     let morning = false, afternoon = false;
     for (const m of moments) {

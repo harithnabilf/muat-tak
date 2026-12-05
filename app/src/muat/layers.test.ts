@@ -53,6 +53,21 @@ describe('walkways only as narrow as the door', () => {
     expect(r.state).toBe('yes');
     expect(r.existing.some((t) => t.includes('doorway lets through'))).toBe(true);
   });
+  it('are not blamed on the door when furniture just inside it narrows the way in', () => {
+    // A 100 cm door at x 100–200, and a tall cabinet just inside it (x 150–200, 100 cm deep) leaving a
+    // 50 cm way in: the cabinet sets that width, not the door.
+    const r = room({ fixed: [box('cabinet', 175, 50, 50, 100)] });
+    const res = evaluateRoom(r, { id: 'new', label: 'Chair', x: 60, y: 250, l: 40, w: 40, h: 80, rot: 180, accessDepth: 50 });
+    const own = res.walkways.find((w) => w.target === 'the new chair')!;
+    expect(own.state).not.toBe('green');
+    expect(own.existing).toBe(true);
+    expect(own.byDoor).toBeFalsy();
+    expect(res.existing.some((t) => t.includes('doorway'))).toBe(false);
+    // With the cabinet gone, the same width at a narrow door is the door's.
+    const door = evaluateRoom(room({ doors: [{ id: 'door', label: 'Room door', wall: 0, offset: 100, width: 50, hinge: 'start', swingsIn: false }] }),
+      { id: 'new', label: 'Chair', x: 60, y: 250, l: 40, w: 40, h: 80, rot: 180, accessDepth: 50 });
+    expect(door.walkways.find((w) => w.target === 'the new chair')!.byDoor).toBe(true);
+  });
   it('find best spot prefers a place that narrows nothing', () => {
     const best = findBestSpot(EXAMPLE_ROOM, { id: 'new', label: 'Desk', l: 120, w: 60, h: 73, accessDepth: 70 }, 10, WHEELCHAIR_WALKWAY)!;
     expect(best.result.state).not.toBe('no');
