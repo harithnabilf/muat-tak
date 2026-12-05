@@ -69,6 +69,12 @@ export function MuatList({ r, thresholds = WALKWAY_DEFAULTS }: { r: MuatResult; 
             <StateBadge state={w.state === 'green' ? 'yes' : w.state === 'amber' ? 'close' : 'no'} text={w.width === null ? 'Blocked' : `${w.width} cm`} />
           </li>
         ))}
+        {r.prayer && (
+          <li className="seg row between">
+            <span title={r.prayer.reason}>Place to pray, facing the qibla</span>
+            <StateBadge state={r.prayer.state} text={r.prayer.text} />
+          </li>
+        )}
         {r.swings.map((s) => (
           <li key={s.swing.id} className="seg row between">
             <span>{s.swing.label} swing</span>
@@ -76,6 +82,7 @@ export function MuatList({ r, thresholds = WALKWAY_DEFAULTS }: { r: MuatResult; 
           </li>
         ))}
       </ul>
+      {r.prayer && <div className="small" style={{ marginTop: 8, color: r.prayer.state === 'yes' ? 'var(--ink-2)' : r.prayer.state === 'unknown' ? 'var(--unk)' : r.prayer.state === 'close' ? 'var(--close)' : 'var(--no)' }}>{r.prayer.reason}</div>}
       <div className="small muted" style={{ marginTop: 8 }}>
         Walkway colours are our defaults, not a standard: {thresholds.green} cm or more is clear, {thresholds.amber}–{thresholds.green} cm is tight, under {thresholds.amber} cm blocks the way. Widths are measured on a 5 cm grid.
       </div>

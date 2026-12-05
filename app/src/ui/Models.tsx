@@ -1,5 +1,6 @@
 // /models: the Hi3D creations, each scaled to the listing's true size inside its dimension box.
-import { Html, OrbitControls } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
+import { Html } from '../three/Html';
 import { Canvas } from '@react-three/fiber';
 import { useState } from 'react';
 import { HI3D_MODELS, HI3D_WORKFLOW } from '../data/models';

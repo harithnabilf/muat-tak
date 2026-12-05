@@ -93,6 +93,25 @@ export interface FixedItem {
   colour?: string;
 }
 
+/** How the room's direction was found: the phone's compass, a reading typed from a compass app, or the
+ * qibla sign in the room (a hotel or surau arrow) matched on the plan. */
+export const HEADING_HOW = ['compass', 'typed', 'sign'] as const;
+export type HeadingHow = (typeof HEADING_HOW)[number];
+
+/** A place to pray in the room: which way the qibla is, and the prayer mat that needs a clear spot facing it. */
+export interface RoomPrayer {
+  /** Compass bearing, in degrees clockwise from north, of the way you face with your back to the door wall
+   * (wall 0, the bottom of the plan) looking straight at the far wall (along +y). null = not taken yet. */
+  heading: number | null;
+  headingHow: HeadingHow | null;
+  /** Bearing of the qibla (towards the Kaaba) from where the room is, degrees clockwise from north. */
+  qibla: number;
+  /** Where that bearing was worked out for, in words ("Kuala Lumpur", "your location"). Never coordinates. */
+  qiblaFrom: string;
+  /** The prayer mat (sejadah): w across, l from where you stand to where you prostrate, cm. */
+  mat: { w: number; l: number };
+}
+
 export interface Room {
   id: string;
   name: string;
@@ -115,4 +134,6 @@ export interface Room {
   doors: RoomDoor[];
   windows: RoomWindow[];
   fixed: FixedItem[];
+  /** Set when the person prays in this room: the checks then keep a clear spot facing the qibla. */
+  prayer?: RoomPrayer;
 }

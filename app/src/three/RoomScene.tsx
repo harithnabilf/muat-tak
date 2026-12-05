@@ -1,7 +1,8 @@
 // The rented room in 3D at true scale (cm). Tap a piece to select it, drag it on the floor (5 cm grid,
 // inside the walls, the same rules as the plan); door swings and the narrowest walkways are recomputed
 // on every move by the deterministic checks in muat/roomChecks.
-import { Html, Line, OrbitControls } from '@react-three/drei';
+import { Line, OrbitControls } from '@react-three/drei';
+import { Html } from './Html';
 import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -9,6 +10,7 @@ import type { FixedItem, Room } from '../data/types';
 import { placeOnFloor } from '../muat/place';
 import { footprint, itemDoorSwings, roomDoorSwings, type MuatResult, type Placed, type Swing } from '../muat/roomChecks';
 import { Furniture } from './Furniture';
+import { PrayerMat } from './PrayerMat';
 import { planks, StudioLight } from './look';
 
 const V = (x: number, y: number, h = 0) => new THREE.Vector3(x, h, -y);
@@ -266,6 +268,12 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
         );
       })}
       {swings.map((s) => <SwingArc key={s.id} s={s} maxAngle={result.swings.find((r) => r.swing.id === s.id)?.maxAngle ?? 90} />)}
+      {result.prayer?.spot && (
+        <group>
+          <PrayerMat spot={result.prayer.spot} tight={result.prayer.state === 'close'} />
+          <Html center position={[result.prayer.spot.x, 14, -result.prayer.spot.y]}><div className={`label3d ${result.prayer.state === 'close' ? 'amber' : 'green'}`}>Prayer spot · faces the qibla you set</div></Html>
+        </group>
+      )}
       {item && (
         <group position={[item.x, 0, -item.y]} rotation-y={rotY(item.rot)} onPointerDown={onDown(NEW_ITEM)} {...hoverProps(NEW_ITEM)}>
           <group ref={itemRef}>

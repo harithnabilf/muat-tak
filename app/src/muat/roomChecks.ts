@@ -3,6 +3,7 @@
 // footprint is an axis-aligned rectangle.
 import type { FixedItem, Room, RoomDoor } from '../data/types';
 import type { VerdictState } from '../verdict';
+import { checkPrayer, type PrayerResult } from './prayer';
 
 export interface Rect { x0: number; y0: number; x1: number; y1: number }
 export interface Placed {
@@ -132,6 +133,8 @@ export interface MuatResult {
   swings: SwingResult[];
   walkways: Walkway[];
   narrowest: Walkway | null;
+  /** The place to pray, when the room has one set (null otherwise). */
+  prayer: PrayerResult | null;
 }
 
 interface Grid { nx: number; ny: number; clear: Float32Array }
@@ -303,25 +306,37 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
     else if (w.state === 'red') { bump('no'); reasons.push(`Only ${w.width} cm of walkway to ${w.target}`); }
     else if (w.state === 'amber') { bump('close'); reasons.push(`Tight: ${w.width} cm of walkway to ${w.target}`); }
   }
+  // A room set up for prayer keeps a clear spot facing the qibla: the new item may not take it away.
+  // Said after what blocks the way, so the headline names the bigger problem first.
+  const blocksWay = (state as VerdictState) === 'no'; // bump() changes it, which TypeScript can't see
+  const prayer = checkPrayer(room, placed);
+  const prayerLost = !!prayer?.worsenedByItem && prayer.state === 'no';
+  if (prayer?.worsenedByItem) {
+    bump(prayerLost ? 'no' : 'close');
+    reasons.push(prayerLost ? 'It takes the only clear spot to pray facing the qibla' : 'Tight: it leaves only a tight spot to pray facing the qibla');
+  }
   const headline = state === 'yes' ? 'Fits, with room to walk'
     : state === 'close' ? 'Fits, but tight'
     : state === 'unknown' ? "Can't tell yet: a measurement is missing"
     : overlaps.length ? `Doesn't fit here: it overlaps ${overlaps.join(' and ')}`
     : tooTall ? "Doesn't fit under the ceiling"
+    : prayerLost && !blocksWay ? 'Fits, but leaves no space to pray'
     : 'Fits, but blocks the way';
   if (ceilingNote) reasons.push(ceilingNote);
   // Without a door there is no way in, so no walkway is reported (the reason above says why).
-  if (!room.doors.length) return { state, headline, reasons, overlaps, swings, walkways: [], narrowest: null };
-  return { state, headline, reasons, overlaps, swings, walkways, narrowest };
+  if (!room.doors.length) return { state, headline, reasons, overlaps, swings, walkways: [], narrowest: null, prayer };
+  return { state, headline, reasons, overlaps, swings, walkways, narrowest, prayer };
 }
 
 /** Score for "find best spot": narrowest walkway, with hard rules first. */
 function score(r: MuatResult): number {
   if (r.overlaps.length) return -1e6;
   const swingPenalty = r.swings.filter((s) => s.maxAngle < 90).length;
+  // Taking away the place to pray is worse than a narrower walkway, but not as bad as a blocked door.
+  const prayerPenalty = r.prayer?.worsenedByItem ? (r.prayer.state === 'no' ? 5e3 : 1e3) : 0;
   const blocked = r.walkways.filter((w) => w.width === null).length;
   const narrow = r.walkways.length ? Math.min(...r.walkways.map((w) => w.width ?? 0)) : 0;
-  return -1e4 * (swingPenalty + blocked) + narrow;
+  return -1e4 * (swingPenalty + blocked) - prayerPenalty + narrow;
 }
 
 /** Brute force over wall-backed positions and the four turns; keeps the one with the widest narrowest walkway. */
