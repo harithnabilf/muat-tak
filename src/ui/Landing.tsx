@@ -67,6 +67,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <a href="#/home" onClick={(e) => { e.preventDefault(); document.getElementById('verdicts')?.scrollIntoView({ behavior: 'smooth' }); }}>Verdicts</a>
           <a href="#/models">3D models</a>
           <a href="#/demo">Demo</a>
+          <a href="#/app">Get the app</a>
         </div>
         <div className="lnav-cta">
           <AccountButton />

@@ -33,6 +33,14 @@ The app works fully offline on saved listings, and anyone can add a listing by t
 - `#/example` looks around with an example room (typical numbers, not measured).
 - `#/demo` runs the guided demo (space or arrow keys).
 - `#/models` shows the 3D models at true scale, and says which are Hi3D and which are stand-ins.
+- `#/app` puts Muat Tak? in the phone's Share menu (below). `#/shared…` is where a shared screenshot opens.
+
+## Share a screenshot from your phone
+
+Take a screenshot of any listing, tap **Share**, pick **Muat Tak?**, and the app opens with "Add a listing" already reading it. Nothing to open first and no files to choose. If the screenshot was a floor plan, one tap sends it to the plan reader instead.
+
+- **Android.** Install the site from Chrome (`#/app` has an Install button when Chrome offers one; otherwise ⋮ → Add to Home screen → Install). Chrome turns it into a real installed app, and the web app manifest's `share_target` puts it in Android's share sheet. The share is posted to the app's service worker ([public/sw.js](public/sw.js)), which keeps the images in the site's Cache Storage on the phone and opens `#/shared`; they leave the phone only when the listing is read. The service worker caches nothing else, so a new deploy is never stale.
+- **iPhone.** iOS gives web pages no place in the share sheet (WebKit has not implemented Web Share Target as of iOS 27), and a native app can't be built or shipped for free. So the share sheet entry is an Apple Shortcut made once in the Shortcuts app, in five steps that `#/app` lists: Convert Image to JPEG (metadata off), Get Contents of URL (POST the image to the reader's `/api/share`), Open URLs. The reader keeps the screenshot in Workers KV for at most 15 minutes ([worker/share.ts](worker/share.ts)); Safari opens `#/shared/<id>`, the app fetches it, and deletes it when the sheet closes. Uploads are images only (checked by their bytes), at most four and 8 MB, and rate-limited per visitor; only the site can fetch or delete one. The shortcut opens Safari, so the app should be used in Safari, where the room is saved, not from a Home Screen icon (iOS keeps that storage apart).
 - **Browse 37 more** (first chip in the listing rail) opens the Lazada catalogue: filter by type and see which items have a clear spot against a wall in your room.
 
 ## How it decides
@@ -77,6 +85,7 @@ The code was written during the hackathon with an AI coding assistant (Claude Co
 - Photo measuring needs the A4 sheet flat on the same wall as the length, and the photo taken roughly square on.
 - Floor plan import is for one rectangular room at a time, from an image (PDFs: take a screenshot). The accuracy figures come from our own clean drawings; real listing plans and photos of paper plans have not been scored yet. Which way a door opens is often read wrong, so it is always asked. Furniture sizes come from the drawing and heights are typical until measured.
 - AR Quick Look was tested only by exporting the file on a desktop browser, not yet on a real iPhone.
+- Sharing to the app was tested in a desktop browser: a real multipart share sent to the service worker (Android's path), and real uploads to the share relay followed by opening them (iPhone's path). It has not yet been run from a phone's share sheet.
 - Getting the item through the building (stairs, lift, corridors) is not checked.
 - No real purchase or delivery was followed end to end.
 
