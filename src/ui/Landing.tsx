@@ -13,7 +13,7 @@ const StoryRoom = lazy(() => import('../three/StoryRoom').then((m) => ({ default
 
 // Key words in bold, so a skim still catches what each step needs and gives.
 const STORY: { n: string; t: string; d: ReactNode }[] = [
-  { n: '01', t: 'Measure once.', d: <><b>Two wall lengths, the ceiling, every door and window.</b> With the phone camera, Apple’s Measure app, a photo with an A4 sheet as the ruler, or a tape. The plan redraws as you type.</> },
+  { n: '01', t: 'Measure once.', d: <><b>Two wall lengths, the ceiling, every door and window.</b> With a tape measure, or from your floor plan. The plan redraws as you type.</> },
   { n: '02', t: 'Drop in any listing.', d: <><b>IKEA, Lazada, Shopee or Taobao.</b> Read from a screenshot or typed in, then placed in your room at its <b>true size</b>.</> },
   { n: '03', t: 'Get two verdicts.', d: <><b>Muat:</b> it clears the door swing and the walkway, and fits under the ceiling. <b>Berbaloi:</b> what it costs delivered to your floor, in MYR.</> },
 ];
@@ -67,6 +67,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <a href="#/home" onClick={(e) => { e.preventDefault(); document.getElementById('verdicts')?.scrollIntoView({ behavior: 'smooth' }); }}>Verdicts</a>
           <a href="#/models">3D models</a>
           <a href="#/demo">Demo</a>
+          <a href="#/app">Get the app</a>
         </div>
         <div className="lnav-cta">
           <AccountButton />
@@ -81,7 +82,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <div className="col-12 col-lg-7 col-xl-6"><div className="l-hero-copy">
             <span className="tag" data-reveal>Muat tak? · Will it fit?</span>
             <h1 data-reveal style={{ ['--d' as string]: '80ms' }}>Check the room before you <em>check out</em>.</h1>
-            <p className="lead" data-reveal style={{ ['--d' as string]: '160ms' }}>Measure your room once with your phone. Then see any furniture listing in it at its <b>true size</b>, with the <b>delivery cost to your floor</b>, before you pay.</p>
+            <p className="lead" data-reveal style={{ ['--d' as string]: '160ms' }}>Measure your room once. Then see any furniture listing in it at its <b>true size</b>, with the <b>delivery cost to your floor</b>, before you pay.</p>
             <div className="l-actions" data-reveal style={{ ['--d' as string]: '240ms' }}>
               <a className="btn primary large" href={primary.href}>{primary.text}</a>
               <a className="btn large" href="#/example">Look around an example room</a>
@@ -199,19 +200,17 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
         </div>
       </section>
 
-      {/* Measure with your phone: the phone floats and turns with the scroll */}
+      {/* Measuring your room: the phone floats and turns with the scroll */}
       <section className="l-sec l-sky" ref={phone}>
         <div className="l-wrap"><div className="grid-row gx-4 gy-5 align-items-center">
           <div className="col-12 col-lg-7 col-xl-6">
-            <span className="tag" data-reveal>Measure with your phone</span>
-            <h2 data-reveal>Any phone. <em>No</em> tape needed.</h2>
-            <p className="l-sub" data-reveal>Every length is marked with how it was measured, so a wrong corner shows at once.</p>
+            <span className="tag" data-reveal>Measure your room</span>
+            <h2 data-reveal>A tape, <em>or</em> your floor plan.</h2>
+            <p className="l-sub" data-reveal>Every length is marked with where it came from, so a wrong corner shows at once.</p>
             <ul className="l-methods">
               {[
-                ['Camera', 'Chrome on Android: tap two points on the floor.'],
-                ['Measure app', 'On iPhone, read it from Apple’s Measure app.'],
-                ['Photo + A4 sheet', 'Tape a sheet to the wall, take one photo.'],
-                ['Tape', 'Type it in. The plan redraws as you go.'],
+                ['Tape', 'Type each length in. The plan redraws as you go.'],
+                ['Floor plan', 'Upload it. AI reads the lengths, you check every one.'],
               ].map(([a, b], i) => (
                 <li key={a} data-reveal style={{ ['--d' as string]: `${i * 80}ms` }}><b>{a}</b><span>{b}</span></li>
               ))}
