@@ -7,6 +7,7 @@ import type { Finding } from '../muat/fengShui';
 import { fromDoorWall, roomHeading, suggestedPrayer } from '../muat/direction';
 import { mobilityTip } from '../muat/household';
 import { compassWords, newPrayer } from '../muat/prayer';
+import { roomPlace, WINDOW_HEAD, WINDOW_SILL, type SunResult } from '../muat/sun';
 import { doorWidths, turningSpace } from '../muat/layers';
 import { WHEELCHAIR_TURN, WHEELCHAIR_WALKWAY, type MuatResult, type Placed } from '../muat/roomChecks';
 import { useApp, useHasRoom, type Layers } from '../store';
@@ -32,7 +33,7 @@ const HINTS: Record<LayerId, string> = {
 };
 
 /** The layers this build offers, in order. */
-export const LAYER_IDS: LayerId[] = ['wheelchair', 'fengShui', 'qibla'];
+export const LAYER_IDS: LayerId[] = ['wheelchair', 'fengShui', 'sun', 'qibla'];
 
 export function LayerBar() {
   const mobility = useApp((s) => s.household.mobility), setHousehold = useApp((s) => s.setHousehold);
@@ -149,6 +150,46 @@ export function QiblaCard({ room, result, placed }: { room: Room; result: MuatRe
           {own && !room.prayer && <p className="small muted">Kept, the checks say when new furniture would take the spot. The bearing is from Kuala Lumpur; choose your city in Edit room.</p>}
           {own && room.prayer && <p className="small muted">The checks keep this spot clear. Change the city or the mat in <a href="#/room">Edit room</a>.</p>}
           <p className="small muted">The app finds floor space facing the direction set; it doesn't rule on the qibla. Phone compasses are thrown off by metal and wiring: check the arrow against a qibla sign or a nearby surau.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function SunCard({ room, sun, hot, day, onCool }: {
+  room: Room; sun: SunResult | null; hot: string[]; day: Date;
+  /** Moves the new item to the best spot out of the afternoon sun; given when the sun is on it. */
+  onCool?: () => void;
+}) {
+  const place = roomPlace(room);
+  const date = day.toLocaleDateString('en-MY', { day: 'numeric', month: 'long', timeZone: 'Asia/Kuala_Lumpur' });
+  return (
+    <div className="panel layer-card">
+      <CardHead id="sun" />
+      {!sun ? <NeedsDirection what="The sun" /> : (
+        <>
+          <ul className="seglist">
+            {sun.windows.map((w) => (
+              <li key={w.id} className="seg row between">
+                <span>Window {w.index + 1} faces {w.words}</span>
+                <StateBadge state={w.afternoon ? 'close' : 'yes'} text={w.afternoon ? 'Afternoon sun' : w.morning ? 'Morning sun' : 'Little direct sun'} />
+              </li>
+            ))}
+            {!room.windows.length && <li className="seg">No windows: no direct sun.</li>}
+          </ul>
+          {hot.length > 0 ? (
+            <p className="small"><strong>In the afternoon sun:</strong> {hot.join(', ')}. Keep the bed, the desk and anything that fades out of the orange, or shade that window.</p>
+          ) : sun.windows.some((w) => w.afternoon) ? <p className="small">Nothing stands in the afternoon sun.</p> : null}
+          {onCool && <p><button className="btn" onClick={onCool}>Find a spot out of the afternoon sun</button></p>}
+          <p className="small muted">
+            Orange: where the sun reaches through the windows from noon to 6:30 pm, the hottest part of the day; yellow: the morning.
+            Malaysia's passive design guideline (BSEEP) advises windows facing north and south and as few as possible facing east and west,
+            where the low sun shines straight in. Blinds, curtains or an awning on those keep the room cooler.
+          </p>
+          <p className="small muted">
+            The sun's path over {place.name} on {date}{room.placeholder ? ", in the example room's made-up direction" : ''}. Windows are taken
+            as {WINDOW_SILL}–{WINDOW_HEAD} cm above the floor where not measured, and furniture in the way doesn't cast its shade here.
+          </p>
         </>
       )}
     </div>
