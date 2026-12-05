@@ -40,8 +40,9 @@ const SRC_WORDS: Record<SourceStatus | MStatus, string> = {
   measured: 'measured',
 };
 
-export function Src({ status, title, text }: { status: SourceStatus | MStatus; title?: string; text?: string }) {
-  return <span className={`src ${status}`} title={title}>{text ?? SRC_WORDS[status]}</span>;
+export function Src({ status, title, text, source }: { status: SourceStatus | MStatus; title?: string; text?: string; source?: string }) {
+  const ai = status === 'stated' && source?.startsWith('Read by');
+  return <span className={`src ${status}${ai ? ' ai' : ''}`} title={title ?? source}>{text ?? (ai ? 'read by AI, check' : SRC_WORDS[status])}</span>;
 }
 
 export const fmtRM = (n: number) => `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;

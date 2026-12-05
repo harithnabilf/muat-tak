@@ -29,6 +29,7 @@ interface AppState {
   setZone: (z: 'A' | 'B' | 'C' | null) => void;
   setAssembly: (b: boolean) => void;
   addListing: (l: Listing) => void;
+  removeListing: (id: string) => void;
   sendItUp: () => void;
 }
 
@@ -57,6 +58,7 @@ export const useApp = create<AppState>()(
       setZone: (z) => set({ ikeaZone: z }),
       setAssembly: (b) => set({ includeAssembly: b }),
       addListing: (l) => set((s) => ({ extraListings: [...s.extraListings.filter((x) => x.id !== l.id), l], listingId: l.id })),
+      removeListing: (id) => set((s) => ({ extraListings: s.extraListings.filter((x) => x.id !== id), listingId: s.listingId === id ? 'ikea-klippan' : s.listingId })),
       sendItUp: () => set((s) => ({ sendCount: s.sendCount + 1 })),
     }),
     { name: 'muat-tak-v1', partialize: (s) => ({ listingId: s.listingId, positions: s.positions, routeEdits: s.routeEdits, tolerance: s.tolerance, ikeaZone: s.ikeaZone, includeAssembly: s.includeAssembly, extraListings: s.extraListings }) },
