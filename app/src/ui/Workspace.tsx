@@ -11,17 +11,20 @@ import { fengShuiGuide } from '../data/fengShuiGuide';
 import { turnOnFloor } from '../muat/place';
 import { evaluateRoom, findBestSpot, type Placed } from '../muat/roomChecks';
 import { NEW_ITEM, RoomScene } from '../three/RoomScene';
-import { useApp, type Pos } from '../store';
+import { roomKey, useApp, usePositions, type Pos } from '../store';
 import type { Options, VerdictState } from '../verdict';
 import { CostBadge, StateBadge, fmtRM } from './bits';
 import { CostCard, ListingCard, MuatList } from './Panels';
 
+/** Where a listing was placed in the room being looked at, read when it is needed (not on every render). */
+const savedPos = (id: string) => { const s = useApp.getState(); return s.positions[roomKey(s)]?.[id]; };
+
 /** Everything the verdicts need for one listing, computed deterministically. */
 export function useVerdicts(listing: Listing | undefined, room: Room, opt: Options) {
-  const positions = useApp((s) => s.positions);
+  const positions = usePositions();
   const zone = useApp((s) => s.ikeaZone), asm = useApp((s) => s.includeAssembly);
   const base = useMemo(() => (listing ? itemOf(listing) : null), [listing]);
-  const saved: Pos | undefined = listing ? positions[listing.id] : undefined;
+  const saved: Pos | undefined = listing ? positions?.[listing.id] : undefined;
   // The best-spot search tries ~100 spots (a third of a second, more on a phone): only run it when the
   // item has no spot of its own, or every step of dragging the room's furniture would wait for it.
   const needAuto = !saved;
@@ -79,7 +82,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   // Moving the room's furniture must not move the new item: if it sits on the automatic best spot,
   // pin it there first (that spot is worked out from the room and would change as the room does).
   const pin = () => {
-    if (v.placed && !useApp.getState().positions[listing.id]) setPos(listing.id, { x: v.placed.x, y: v.placed.y, rot: v.placed.rot });
+    if (v.placed && !savedPos(listing.id)) setPos(listing.id, { x: v.placed.x, y: v.placed.y, rot: v.placed.rot });
   };
   const onMoveFixed = (id: string, x: number, y: number) => {
     const f = room.fixed.find((g) => g.id === id);

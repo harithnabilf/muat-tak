@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_ROOM } from '../data/fixtures';
-import { useApp, withMoves } from '../store';
+import { activeRoom, EXAMPLE_KEY, migrateSaved, newRoomId, nextRoomName, useApp, withMoves } from '../store';
 import { followOnFloor, placeOnFloor, turnOnFloor } from './place';
 
 const room = { width: 300, depth: 340 };
@@ -55,21 +55,88 @@ describe('turnOnFloor', () => {
 });
 
 describe('moving room furniture', () => {
+  const mine = { ...EXAMPLE_ROOM, id: 'mine', placeholder: false };
   it('moves a piece in the user room without forgetting where the new item was placed', () => {
-    useApp.setState({ room: { ...EXAMPLE_ROOM, placeholder: false }, positions: { sofa: { x: 100, y: 100, rot: 0 } }, exampleMoves: {} });
+    useApp.setState({ rooms: [mine], roomId: 'mine', positions: { mine: { sofa: { x: 100, y: 100, rot: 0 } } }, exampleMoves: {} });
     useApp.getState().moveFixed('bed', { x: 150, y: 245, rot: 270 });
     const s = useApp.getState();
-    expect(s.room!.fixed.find((f) => f.id === 'bed')).toMatchObject({ x: 150, y: 245, rot: 270 });
-    expect(s.positions.sofa).toEqual({ x: 100, y: 100, rot: 0 });
+    expect(activeRoom(s)!.fixed.find((f) => f.id === 'bed')).toMatchObject({ x: 150, y: 245, rot: 270 });
+    expect(s.positions.mine.sofa).toEqual({ x: 100, y: 100, rot: 0 });
   });
   it('keeps moves in the example room apart, so it never becomes the user room', () => {
-    useApp.setState({ room: null, positions: {}, exampleMoves: {} });
+    useApp.setState({ rooms: [mine], roomId: null, positions: {}, exampleMoves: {} });
     useApp.getState().moveFixed('wardrobe', { x: 100, y: 30, rot: 0 });
     const s = useApp.getState();
-    expect(s.room).toBeNull();
+    expect(activeRoom(s)).toBeNull();
+    expect(s.rooms[0].fixed).toEqual(EXAMPLE_ROOM.fixed);
     const moved = withMoves(EXAMPLE_ROOM, s.exampleMoves);
     expect(moved.fixed.find((f) => f.id === 'wardrobe')).toMatchObject({ x: 100, y: 30, rot: 0 });
     expect(moved.fixed.find((f) => f.id === 'bed')).toEqual(EXAMPLE_ROOM.fixed[0]);
     expect(EXAMPLE_ROOM.fixed[1].x).toBe(272.5);
+  });
+});
+
+describe('several rooms', () => {
+  const a = { ...EXAMPLE_ROOM, id: 'a', name: 'Bedroom', placeholder: false };
+  const b = { ...EXAMPLE_ROOM, id: 'b', name: 'Living room', placeholder: false, width: 400 };
+  it('keeps where a listing was placed in each room apart', () => {
+    useApp.setState({ rooms: [], roomId: null, positions: {}, exampleMoves: {} });
+    useApp.getState().saveRoom(a);
+    useApp.getState().setPos('sofa', { x: 100, y: 50, rot: 0 });
+    useApp.getState().saveRoom(b);
+    expect(useApp.getState().roomId).toBe('b');
+    useApp.getState().setPos('sofa', { x: 300, y: 50, rot: 90 });
+    const s = useApp.getState();
+    expect(s.rooms.map((r) => r.name)).toEqual(['Bedroom', 'Living room']);
+    expect(s.positions.a.sofa).toEqual({ x: 100, y: 50, rot: 0 });
+    expect(s.positions.b.sofa).toEqual({ x: 300, y: 50, rot: 90 });
+  });
+  it('switches rooms, falls back to the example for an unknown one, and moves on when the active room is deleted', () => {
+    useApp.getState().selectRoom('a');
+    expect(activeRoom(useApp.getState())?.name).toBe('Bedroom');
+    useApp.getState().selectRoom('gone');
+    expect(useApp.getState().roomId).toBeNull();
+    useApp.getState().selectRoom('a');
+    useApp.getState().deleteRoom('a');
+    const s = useApp.getState();
+    expect(s.rooms.map((r) => r.id)).toEqual(['b']);
+    expect(s.roomId).toBe('b');
+    expect(s.positions.a).toBeUndefined();
+    useApp.getState().deleteRoom('b');
+    expect(useApp.getState().roomId).toBeNull();
+  });
+  it('saving an edited room replaces it and forgets where things were placed in it only', () => {
+    useApp.setState({ rooms: [a, b], roomId: 'a', positions: { a: { sofa: { x: 1, y: 1, rot: 0 } }, b: { sofa: { x: 2, y: 2, rot: 0 } } } });
+    useApp.getState().saveRoom({ ...a, width: 320 });
+    const s = useApp.getState();
+    expect(s.rooms).toHaveLength(2);
+    expect(s.rooms[0].width).toBe(320);
+    expect(s.positions.a).toBeUndefined();
+    expect(s.positions.b.sofa).toEqual({ x: 2, y: 2, rot: 0 });
+  });
+  it('new rooms get their own id and the next free name', () => {
+    expect(newRoomId([a, b])).not.toMatch(/^(a|b)$/);
+    expect(nextRoomName([])).toBe('My room');
+    expect(nextRoomName([a, b])).toBe('Room 3');
+    expect(nextRoomName([a, { ...b, name: 'Room 3' }])).toBe('Room 4');
+  });
+});
+
+describe('a room saved before there could be several', () => {
+  it('becomes the first of your rooms, with what was placed in it', () => {
+    const old = { room: { ...EXAMPLE_ROOM, id: 'my-room', name: 'Your room', placeholder: false }, positions: { sofa: { x: 10, y: 20, rot: 90 } }, tolerance: 3, listingId: 'x' };
+    const m = migrateSaved(old, 0);
+    expect(m.rooms).toHaveLength(1);
+    expect(m.roomId).toBe('my-room');
+    expect(m.positions).toEqual({ 'my-room': { sofa: { x: 10, y: 20, rot: 90 } } });
+    expect(m.tolerance).toBe(3);
+    expect('room' in m).toBe(false);
+  });
+  it('without a room, what was placed stays with the example room', () => {
+    const m = migrateSaved({ room: null, positions: { sofa: { x: 10, y: 20, rot: 0 } } }, 0);
+    expect(m.rooms).toEqual([]);
+    expect(m.roomId).toBeNull();
+    expect(m.positions).toEqual({ [EXAMPLE_KEY]: { sofa: { x: 10, y: 20, rot: 0 } } });
+    expect(migrateSaved(undefined, 0)).toMatchObject({ rooms: [], roomId: null, positions: {} });
   });
 });

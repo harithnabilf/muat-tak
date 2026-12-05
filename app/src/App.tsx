@@ -11,6 +11,7 @@ import { RoomEditor, SharedRoom } from './ui/RoomEditor';
 import { AccountButton, SignIn } from './ui/SignIn';
 import { Logo } from './ui/brand';
 import { Rail } from './ui/Rail';
+import { RoomMenu } from './ui/RoomMenu';
 import { GetApp } from './share/GetApp';
 import { SharedIn } from './share/SharedIn';
 
@@ -32,7 +33,7 @@ const VIEWS: { v: View; word: string; gloss: string }[] = [
 export default function App() {
   const hash = useHash();
   const { listingId, setListing, view, setView, extraListings } = useApp();
-  const hasRoom = useApp((s) => s.room !== null);
+  const hasRooms = useApp((s) => s.rooms.length > 0);
   const listings = allListings(extraListings);
   const listing = listings.find((l) => l.id === listingId) ?? listings[0];
   const room = useRoom(), opt = useOptions();
@@ -53,7 +54,7 @@ export default function App() {
   if (hash.startsWith('#/signin')) return <SignIn />;
   if (hash.startsWith('#/models')) return <ModelsPage listings={listings} />;
   if (hash.startsWith('#/room/')) return <SharedRoom code={hash.slice('#/room/'.length)} />;
-  if (hash.startsWith('#/room')) return <RoomEditor />;
+  if (hash.startsWith('#/room')) return <RoomEditor key={hash.includes('?new') ? 'new' : 'edit'} />;
   if (hash.startsWith('#/app')) return <GetApp />;
   // Everything else opens the app itself: your room, or the example room until you make one.
   const sharing = hash.startsWith('#/shared'); // screenshots sent from the phone's Share menu
@@ -68,7 +69,7 @@ export default function App() {
           ))}
         </nav>
         <div className="right">
-          <a className={hasRoom ? 'btn' : 'btn primary'} href="#/room">{hasRoom ? 'Your room' : 'Create your room'}</a>
+          {hasRooms ? <RoomMenu /> : <a className="btn primary" href="#/room">Create your room</a>}
           <a className="btn" href="#/models">3D models</a>
           <AccountButton />
         </div>
