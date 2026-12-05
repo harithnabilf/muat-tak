@@ -38,7 +38,7 @@ const EXAMPLES = [
   'A wardrobe under RM300 for my small room',
   'A grey sofa for 3 that isn’t too deep',
   'Meja belajar murah yang muat bilik saya',
-  'I’m on the 4th floor with no lift',
+  'A chest of drawers, 4th floor, no lift',
 ];
 
 // The catalogue sheet's words: they hold for the example room as well as the person's own.

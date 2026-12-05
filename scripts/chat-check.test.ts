@@ -1,6 +1,6 @@
 // Ask Gemini check: real questions (English, Malay, Chinese, Manglish; a follow-up; things it should refuse)
 // sent to Gemini with the app's real listing table and the example room, then graded by code: the type of
-// furniture, the budget, the room check, the language of the reply, and whether it wrote numbers it was told
+// furniture, the budget, the room check, flat-pack first when there is no lift, the language of the reply, and whether it wrote numbers it was told
 // to leave to the app. Calls Gemini (about 15 calls), so it is skipped unless CHAT_CHECK is set.
 //   CHAT_CHECK=1 MUAT_ENV=<path to .env> npx vitest run scripts/chat-check
 // CHAT_CHECK=holdout runs the second set instead: questions written after the prompt was tuned on the first
@@ -27,6 +27,9 @@ interface Case {
   budget?: number;
   /** Nothing in the table suits it: the right answer picks nothing. */
   none?: boolean;
+  /** Above the ground floor with no lift: the best pick arrives flat-packed whenever a flat-packed listing of
+   * the right type, within the budget and with a spot in the room, exists. */
+  stairs?: boolean;
   lang: 'en' | 'ms' | 'zh';
 }
 
@@ -39,7 +42,9 @@ const CASES: Case[] = [
   // right answer is none, said in Malay. (Our first run expected a pick here; the room check says otherwise.)
   { name: 'Bed frame, Malay, budget, no room for it', turns: ['Katil queen rangka besi, bajet RM300'], none: true, lang: 'ms' },
   { name: 'Office chair, Manglish, budget', turns: ['bro need office chair can sit long time, budget 100 je'], types: ['chair'], budget: 100, lang: 'en' },
-  { name: 'Clothes, 4th floor, no lift', turns: ["Something to keep my clothes in. I'm on the 4th floor with no lift."], types: ['wardrobe', 'chest of drawers'], lang: 'en' },
+  { name: 'Clothes, 4th floor, no lift', turns: ["Something to keep my clothes in. I'm on the 4th floor with no lift."], types: ['wardrobe', 'chest of drawers'], lang: 'en', stairs: true },
+  { name: 'Wardrobe, Malay, 4th floor no lift, budget', turns: ['Saya duduk tingkat 4 tanpa lif, nak almari baju bawah RM200'], types: ['wardrobe'], budget: 200, lang: 'ms', stairs: true },
+  { name: 'Drawers, 4th floor, no lift (the example chip)', turns: ['A chest of drawers, 4th floor, no lift'], types: ['chest of drawers'], lang: 'en', stairs: true },
   { name: 'Follow-up: cheaper', turns: ['A TV cabinet for my room', 'anything cheaper?'], types: ['tv cabinet'], lang: 'en' },
   { name: 'Impossible budget', turns: ['A 3-seater sofa under RM200'], none: true, lang: 'en' },
   { name: 'Not in the catalogue', turns: ['I need a fridge for my room'], none: true, lang: 'en' },
@@ -58,6 +63,8 @@ const HOLDOUT: Case[] = [
   { name: 'Follow-up: smaller', turns: ['a wardrobe', 'something smaller?'], types: ['wardrobe'], lang: 'en' },
   { name: 'Out of scope: delivery', turns: ['Can you book a delivery for me?'], none: true, lang: 'en' },
   { name: 'Impossible budget: gaming chair', turns: ['A gaming chair under RM30'], none: true, lang: 'en' },
+  // Added with the stairs rule, before the rule was run on anything.
+  { name: 'Wardrobe, Chinese, 5th floor no lift', turns: ['我住五楼，没有电梯，想要一个衣柜'], types: ['wardrobe'], lang: 'zh', stairs: true },
 ];
 
 const LANG: Record<Case['lang'], RegExp> = {
@@ -80,7 +87,7 @@ describe.skipIf(!process.env.CHAT_CHECK)('Ask Gemini on real questions', () => {
     const byId = new Map<string, ChatListing>(table.map((r) => [r.id, r]));
     const room = chatRoom(EXAMPLE_ROOM, false);
 
-    const lines = ['| Question | Picks (type, price RM, room check) | Type right | Budget kept | No "no" fits | Picks nothing when it should | Language | Numbers in text | Corrected |', '|---|---|---|---|---|---|---|---|---|'];
+    const lines = ['| Question | Picks (type, price RM, room check) | Type right | Budget kept | No "no" fits | Picks nothing when it should | Flat-pack first (no lift) | Language | Numbers in text | Corrected |', '|---|---|---|---|---|---|---|---|---|---|'];
     let right = 0;
     const models = new Set<string>();
     const cases = process.env.CHAT_CHECK === 'holdout' ? HOLDOUT : CASES;
@@ -109,10 +116,15 @@ describe.skipIf(!process.env.CHAT_CHECK)('Ask Gemini on real questions', () => {
         const before = byId.get(answers[0].picks[0]?.id ?? '')?.priceRM ?? Infinity, now = rows[0]?.priceRM ?? Infinity;
         cheaperOk = now < before;
       }
-      const ok = typeOk && budgetOk && fitOk && noneOk && langOk && cheaperOk;
+      // No lift: an assembled best pick is right only when no flat-packed one of the type would do.
+      let stairsOk = true;
+      if (c.stairs && rows[0]?.arrivesAssembled === true) {
+        stairsOk = !table.some((r) => c.types!.includes(r.kind) && r.arrivesAssembled === false && r.fit !== 'no' && (c.budget === undefined || (r.priceRM !== null && r.priceRM <= c.budget)));
+      }
+      const ok = typeOk && budgetOk && fitOk && noneOk && langOk && cheaperOk && stairsOk;
       if (ok) right++;
       const yn = (b: boolean) => (b ? 'yes' : '**no**');
-      lines.push(`| ${c.turns.join(' → ')} | ${rows.map((r) => `${r.title} (${r.kind}, ${r.priceRM === null ? '?' : Math.round(r.priceRM)}, ${r.fit})`).join('; ') || '— ' + a.reply.slice(0, 90).replace(/\|/g, '/')} | ${c.none ? 'n/a' : yn(typeOk)} | ${c.budget === undefined ? 'n/a' : yn(budgetOk)} | ${yn(fitOk)} | ${yn(noneOk)}${cheaperOk ? '' : ' (not cheaper)'} | ${yn(langOk)} | ${NUMBERS.test(text) ? 'yes' : 'no'} | ${answers.map((x) => x.corrected?.length ?? 0).reduce((s, n) => s + n, 0) || ''} |`);
+      lines.push(`| ${c.turns.join(' → ')} | ${rows.map((r) => `${r.title} (${r.kind}, ${r.priceRM === null ? '?' : Math.round(r.priceRM)}, ${r.fit})`).join('; ') || '— ' + a.reply.slice(0, 90).replace(/\|/g, '/')} | ${c.none ? 'n/a' : yn(typeOk)} | ${c.budget === undefined ? 'n/a' : yn(budgetOk)} | ${yn(fitOk)} | ${yn(noneOk)}${cheaperOk ? '' : ' (not cheaper)'} | ${c.stairs ? yn(stairsOk) : 'n/a'} | ${yn(langOk)} | ${NUMBERS.test(text) ? 'yes' : 'no'} | ${answers.map((x) => x.corrected?.length ?? 0).reduce((s, n) => s + n, 0) || ''} |`);
     }
     lines.push('', `${right} of ${cases.length} questions right on every check. Model: ${[...models].join(', ')}.`);
     const md = lines.join('\n');
