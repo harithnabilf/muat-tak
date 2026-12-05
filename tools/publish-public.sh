@@ -1,6 +1,6 @@
 #!/bin/sh
 # Publish app/ to the public repo harithnabilf/muat-tak and its GitHub Pages site.
-# Always use this script: it rewrites commit emails to the GitHub no-reply address and
+# Always use this script: it publishes only the last commit, never uncommitted files; it rewrites commit emails to the GitHub no-reply address and
 # refuses to push if the build or the history contains anything that looks like a key or a contact detail.
 # Usage (from the repo root): sh tools/publish-public.sh
 set -eu
@@ -19,17 +19,22 @@ if [ -f "$PROFILE" ]; then
   [ -n "$OWN_DIGITS" ] && BAD="$BAD|$OWN_DIGITS"
 fi
 
-echo "1/5 tests and build"
-npm --prefix app test >/dev/null
-npm --prefix app run build >/dev/null
+# Everything below works on a throwaway clone of the last commit, so uncommitted work in this
+# folder (other sessions' edits included) never reaches the site or the public repo.
+CLONE="${TMPDIR:-/tmp}/muat-tak-split-$$"
+trap 'rm -rf "$CLONE" "$TMP"' EXIT
+rm -rf "$CLONE" && git clone -q --no-local "$ROOT" "$CLONE"
+SHA=$(git -C "$CLONE" rev-parse --short HEAD)
+echo "Publishing commit $SHA"
+
+echo "1/5 install, test and build that commit"
+( cd "$CLONE/app" && npm ci --prefer-offline --no-audit --no-fund >/dev/null && npm test >/dev/null && npm run build >/dev/null )
 
 echo "2/5 scan the build"
-if grep -rEl "$BAD" app/dist; then echo "Refusing: the build contains a key or a contact detail." >&2; exit 1; fi
+if grep -rEl "$BAD" "$CLONE/app/dist"; then echo "Refusing: the build contains a key or a contact detail." >&2; exit 1; fi
 
-echo "3/5 split app/ and rewrite commit emails (in a throwaway clone, so this working tree is never touched)"
-# Only committed work is published. The clone is rewritten; this repo's branches are not.
-CLONE="${TMPDIR:-/tmp}/muat-tak-split-$$"
-rm -rf "$CLONE" && git clone -q --no-local "$ROOT" "$CLONE"
+echo "3/5 split app/ and rewrite commit emails"
+# The clone is rewritten; this repo's branches are not.
 (
   cd "$CLONE"
   git subtree split --prefix app -b muat-tak-public >/dev/null
@@ -40,12 +45,10 @@ rm -rf "$CLONE" && git clone -q --no-local "$ROOT" "$CLONE"
   echo "4/5 push main"
   git push -f "$REPO" muat-tak-public:main
 )
-rm -rf "$CLONE"
 
 echo "5/5 push the site to gh-pages"
-rm -rf "$TMP" && cp -r app/dist "$TMP" && touch "$TMP/.nojekyll"
+rm -rf "$TMP" && cp -r "$CLONE/app/dist" "$TMP" && touch "$TMP/.nojekyll"
 ( cd "$TMP" && git init -q -b gh-pages && git add -A \
-  && git -c user.name="Harith Nabil" -c user.email="$NOREPLY" commit -q -m "Deploy $(git -C "$ROOT" rev-parse --short HEAD)" \
+  && git -c user.name="Harith Nabil" -c user.email="$NOREPLY" commit -q -m "Deploy $SHA" \
   && git push -q -f "$REPO" gh-pages )
-rm -rf "$TMP"
-echo "Done: https://harithnabilf.github.io/muat-tak/ (Pages takes about a minute)"
+echo "Done: commit $SHA at https://harithnabilf.github.io/muat-tak/ (Pages takes about a minute)"
