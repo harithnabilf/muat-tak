@@ -155,7 +155,7 @@ function SelectRing({ l, w }: { l: number; w: number }) {
   );
 }
 
-interface Drag { id: string; pointerId: number; touch: boolean; grab: [number, number]; at: [number, number]; moved: boolean; released: boolean }
+interface Drag { id: string; pointerId: number; from: [number, number]; touch: boolean; grab: [number, number]; at: [number, number]; moved: boolean; released: boolean }
 /** Where the pointer wants the piece: drawn at `draw` (smooth), lands on `land` (the 5 cm grid). */
 type Pull = { draw: [number, number]; land: [number, number] };
 
@@ -186,7 +186,9 @@ function DragRig({ drag, groups, pull, onLand, onEnd }: {
     // A quick tap can be over before this effect runs: the press is then just a selection.
     if (drag.released) { cb.current.onEnd(); return; }
     const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
-    let pending: [number, number] | null = null, sent: [number, number] | null = null;
+    // `sent` is the spot the room was last told of, starting where the piece stood. Moves are compared
+    // with it, not with the room's props: a slow render can leave those a step behind what was sent.
+    let pending: [number, number] | null = null, sent: [number, number] = drag.from;
     let sentAt = -Infinity, cost = 0, timer = 0;
     const send = () => {
       timer = 0;
@@ -214,29 +216,32 @@ function DragRig({ drag, groups, pull, onLand, onEnd }: {
       const p = cb.current.pull(drag, hit.x, -hit.z);
       if (!p) return;
       live.current = { id: drag.id, draw: p.draw };
-      if (sent && p.land[0] === sent[0] && p.land[1] === sent[1]) { pending = null; return; }
+      if (p.land[0] === sent[0] && p.land[1] === sent[1]) { pending = null; return; }
       pending = p.land;
       const wait = Math.max(CHECK_EVERY_MS, 2 * cost) - (performance.now() - sentAt);
       if (wait <= 0) { window.clearTimeout(timer); send(); }
       else if (!timer) timer = window.setTimeout(send, wait);
     };
-    const end = (ev: PointerEvent) => {
-      if (ev.pointerId !== drag.pointerId) return;
+    // Land the piece: tell the room the last spot, and put the piece on it. If that spot is the one last
+    // sent, the room's props don't change and nothing else would move the piece off where it was drawn.
+    // Also runs when this drag is cut short (another finger presses another piece, the view closes).
+    const settle = () => {
       window.clearTimeout(timer);
       send();
-      // Settle on the spot it landed on now: if that is the spot last sent, the room's props don't change
-      // and nothing else would move the piece off where it was drawn.
-      const l = live.current, land = sent;
-      if (l && land) groups.current.get(l.id)?.position.set(land[0], 0, -land[1]);
+      const l = live.current;
+      if (l) groups.current.get(l.id)?.position.set(sent[0], 0, -sent[1]);
       live.current = null;
+    };
+    const end = (ev: PointerEvent) => {
+      if (ev.pointerId !== drag.pointerId) return;
+      settle();
       cb.current.onEnd();
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
     return () => {
-      window.clearTimeout(timer);
-      live.current = null;
+      settle();
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
@@ -283,7 +288,7 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
     const p = e.ray.intersectPlane(FLOOR, new THREE.Vector3());
     if (!p) return;
     if (orbit.current) orbit.current.enabled = false; // before the camera sees this press move
-    const d: Drag = { id, pointerId: e.pointerId, touch: e.pointerType === 'touch', grab: [p.x - it.x, -p.z - it.y], at: [e.clientX, e.clientY], moved: false, released: false };
+    const d: Drag = { id, pointerId: e.pointerId, from: [it.x, it.y], touch: e.pointerType === 'touch', grab: [p.x - it.x, -p.z - it.y], at: [e.clientX, e.clientY], moved: false, released: false };
     // The rig starts listening only after the next render; a tap on a slow phone can end before that.
     // Without this the piece would stay stuck to the next pointer and the camera stay locked.
     const up = (ev: PointerEvent) => {
@@ -304,7 +309,7 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
   };
   const onLand = (id: string, x: number, y: number) => {
     const it = pieceOf(id);
-    if (!it || (x === it.x && y === it.y)) return;
+    if (!it) return; // the rig only sends a spot that differs from the one it sent before
     if (id === NEW_ITEM) onMove?.(x, y);
     else onMoveFixed?.(id, x, y);
   };
