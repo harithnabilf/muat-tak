@@ -1,7 +1,8 @@
 // A precise top-down plan of the room: the Muat Pass, print, and the room editor (with drag).
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import type { Room } from '../data/types';
 import { footprint, itemDoorSwings, roomDoorSwings, type MuatResult, type Placed } from '../muat/roomChecks';
+import { dirOf, matCorners, qiblaInRoom } from '../muat/prayer';
 
 const WALL_T: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 export function wallStart(room: Pick<Room, 'width' | 'depth'>, wall: number): [number, number] {
@@ -35,6 +36,9 @@ export function PlanSvg({ room, item, result, width = 420, selected, onSelect, o
   const rect = (r: { x0: number; y0: number; x1: number; y1: number }) => ({ x: X(r.x0), y: Y(r.y1), width: (r.x1 - r.x0) * scale, height: (r.y1 - r.y0) * scale });
   const swings = [...roomDoorSwings(room), ...room.fixed.flatMap(itemDoorSwings)];
   const svg = useRef<SVGSVGElement>(null);
+  // Marker ids unique to this plan: a page can show several, and a hidden one's markers don't draw.
+  const uid = useId().replace(/:/g, '');
+  const head = (tight: boolean) => `url(#${uid}-qibla${tight ? '-tight' : ''})`;
   const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
 
   const toPlan = (e: React.PointerEvent): [number, number] => {
@@ -57,6 +61,13 @@ export function PlanSvg({ room, item, result, width = 420, selected, onSelect, o
     <svg ref={svg} viewBox={`0 0 ${width} ${H}`} width="100%" role="img" aria-label="Room plan" style={{ touchAction: onMoveFixed ? 'none' : undefined, userSelect: 'none' }}
       onPointerMove={onMove} onPointerUp={() => { drag.current = null; }} onPointerLeave={() => { drag.current = null; }}
       onPointerDown={(e) => { if (e.target === svg.current) onSelect?.(null); }}>
+      <defs>
+        {[[`${uid}-qibla`, '#1d7d3a'], [`${uid}-qibla-tight`, '#9a5b00']].map(([id, c]) => (
+          <marker key={id} id={id} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill={c} />
+          </marker>
+        ))}
+      </defs>
       <rect x={X(0)} y={Y(room.depth)} width={room.width * scale} height={room.depth * scale} fill="#faf8f4" stroke="#1d1d1f" strokeWidth={3} />
       {room.windows.map((w) => {
         const [a, b] = alongWall(room, w.wall, w.offset, w.width);
@@ -80,6 +91,19 @@ export function PlanSvg({ room, item, result, width = 420, selected, onSelect, o
         const [a, b] = alongWall(room, d.wall, d.offset, d.width);
         return <text key={`${d.id}-out`} x={X((a[0] + b[0]) / 2)} y={Y((a[1] + b[1]) / 2) + (d.wall === 0 ? 14 : -6)} textAnchor="middle" fontSize={10} fill="#6e6e73">opens out</text>;
       })}
+      {result?.prayer?.spot && (() => {
+        // The prayer mat on its clear spot, the arrow from its back to its front (towards the qibla).
+        const sp = result.prayer.spot, tight = result.prayer.state === 'close';
+        const c = matCorners(sp.x, sp.y, sp.angle, sp.w, sp.l);
+        const [ux, uy] = dirOf(sp.angle), a = sp.l * 0.32;
+        const col = tight ? '#9a5b00' : '#1d7d3a';
+        return (
+          <g pointerEvents="none" aria-label="Prayer mat facing the qibla">
+            <polygon points={c.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')} fill={tight ? 'rgba(199,119,0,0.14)' : 'rgba(29,125,58,0.13)'} stroke={col} strokeWidth={1.5} />
+            <line x1={X(sp.x - ux * a)} y1={Y(sp.y - uy * a)} x2={X(sp.x + ux * a)} y2={Y(sp.y + uy * a)} stroke={col} strokeWidth={2} markerEnd={head(tight)} />
+          </g>
+        );
+      })()}
       {room.fixed.map((f) => {
         const r = rect(footprint(f));
         const sel = selected === f.id;
@@ -115,6 +139,20 @@ export function PlanSvg({ room, item, result, width = 420, selected, onSelect, o
           <text x={X(w.pinch!.x)} y={Y(w.pinch!.y) + 4} textAnchor="middle" fontSize={11} fontWeight={600} fill="#1d1d1f">{w.width}</text>
         </g>
       ))}
+      {room.prayer && (() => {
+        // Which way the qibla is, in the top corner, whether or not a mat fits.
+        const ang = qiblaInRoom(room.prayer);
+        const cx = width - 20, cy = 16, r = 11;
+        if (ang === null) return <text x={width - 6} y={20} textAnchor="end" fontSize={10} fill="#6e6e73">Qibla not set</text>;
+        const [ux, uy] = dirOf(ang);
+        return (
+          <g pointerEvents="none" aria-label={`Qibla direction, ${Math.round(ang)} degrees clockwise from facing the far wall`}>
+            <circle cx={cx} cy={cy} r={r} fill="#fff" stroke="#c7c7cc" />
+            <line x1={cx - ux * (r - 3)} y1={cy + uy * (r - 3)} x2={cx + ux * (r - 4)} y2={cy - uy * (r - 4)} stroke="#1d7d3a" strokeWidth={2} markerEnd={head(false)} />
+            <text x={cx - r - 4} y={cy + 4} textAnchor="end" fontSize={10} fontWeight={600} fill="#1d7d3a">Qibla</text>
+          </g>
+        );
+      })()}
       {marker && <circle cx={X(marker[0])} cy={Y(marker[1])} r={7} fill="#a0701f" stroke="#fff" strokeWidth={2} pointerEvents="none" />}
       <text x={X(room.width / 2)} y={H - 8} textAnchor="middle" fontSize={11} fill="#6e6e73">{Math.round(room.width)} cm</text>
       <text x={12} y={Y(room.depth / 2)} fontSize={11} fill="#6e6e73" transform={`rotate(-90 12 ${Y(room.depth / 2)})`} textAnchor="middle">{Math.round(room.depth)} cm</text>

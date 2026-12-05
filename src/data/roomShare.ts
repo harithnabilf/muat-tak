@@ -1,5 +1,5 @@
 // Moving a room between devices (a share link) and describing it in plain sentences.
-import { FIXED_KINDS, type MeasuredHow, type Room } from './types';
+import { FIXED_KINDS, HEADING_HOW, type MeasuredHow, type Room, type RoomPrayer } from './types';
 
 const HOW: [MeasuredHow, string][] = [['plan', 'from a floor plan']];
 export const MEASURED_HOW: readonly MeasuredHow[] = ['plan', 'typed'];
@@ -78,12 +78,21 @@ export function validRoom(raw: unknown): Room | null {
     if (f.colour !== undefined && !str(f.colour, 40)) return null;
     if (f.frontDoors !== undefined && !(isObj(f.frontDoors) && num(f.frontDoors.width, 1, 400) && Number.isInteger(f.frontDoors.count) && num(f.frontDoors.count, 1, 6))) return null;
   }
+  // The place to pray, when set: angles in a turn, the mat inside the editor's ranges.
+  let prayer: RoomPrayer | undefined;
+  if (r.prayer !== undefined && r.prayer !== null) {
+    const p = r.prayer;
+    if (!isObj(p) || !numOrNull(p.heading ?? null, 0, 360) || !num(p.qibla, 0, 360) || !str(p.qiblaFrom, 80)) return null;
+    if (!(p.headingHow === null || p.headingHow === undefined || (HEADING_HOW as readonly unknown[]).includes(p.headingHow))) return null;
+    if (!isObj(p.mat) || !num(p.mat.w, 40, 200) || !num(p.mat.l, 60, 300)) return null;
+    prayer = { heading: (p.heading ?? null) as number | null, headingHow: (p.headingHow ?? null) as RoomPrayer['headingHow'], qibla: p.qibla, qiblaFrom: p.qiblaFrom, mat: { w: p.mat.w, l: p.mat.l } };
+  }
   const measured = currentMarks(r.measured);
   return {
     ...(r as unknown as Room),
     id: str(r.id) ? r.id : 'my-room', name: str(r.name) ? r.name : 'Your room', source: str(r.source, 400) ? r.source : '',
     ceiling: (r.ceiling ?? null) as number | null, floor: (r.floor ?? null) as number | null, hasLift: (r.hasLift ?? null) as boolean | null,
-    measured, placeholder: false, schema: r.schema === 2 ? 2 : undefined,
+    measured, placeholder: false, schema: r.schema === 2 ? 2 : undefined, prayer,
   };
 }
 
@@ -116,6 +125,7 @@ export function roomFacts(r: Room): string[] {
     `Walls ${Math.round(r.width)} × ${Math.round(r.depth)} cm; ceiling ${r.ceiling === null ? 'not measured' : `${Math.round(r.ceiling)} cm`}.`,
     `${r.doors.length} door${r.doors.length === 1 ? '' : 's'}, ${r.windows.length} window${r.windows.length === 1 ? '' : 's'}.`,
     fixed.length ? `Already in it: ${fixed.join(', ')}.` : 'Nothing else in it yet.',
+    ...(r.prayer ? [r.prayer.heading === null ? 'A place to pray: the qibla direction is not set yet.' : `A place to pray: the qibla is set ${r.prayer.headingHow === 'compass' ? "with the phone's compass" : r.prayer.headingHow === 'sign' ? 'from a qibla sign in the room' : 'from a compass reading'}.`] : []),
     r.floor === null || r.hasLift === null ? 'Floor and lift not entered.' : `${r.floor === 0 ? 'Ground floor' : `Floor ${r.floor}`}, ${r.hasLift ? 'with a lift' : 'no lift'}.`,
     ...(r.placeholder ? [] : [lengthsLine(r, how)]),
   ];
