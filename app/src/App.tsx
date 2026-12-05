@@ -12,6 +12,8 @@ import { AccountButton, SignIn } from './ui/SignIn';
 import { Logo } from './ui/brand';
 import { Landing } from './ui/Landing';
 import { Rail } from './ui/Rail';
+import { GetApp } from './share/GetApp';
+import { SharedIn } from './share/SharedIn';
 
 function useHash(): string {
   const [h, setH] = useState(window.location.hash);
@@ -54,7 +56,9 @@ export default function App() {
   if (hash.startsWith('#/demo')) return <Demo listing={listing} room={room} opt={opt} />;
   if (hash.startsWith('#/room/')) return <SharedRoom code={hash.slice('#/room/'.length)} />;
   if (hash.startsWith('#/room')) return <RoomEditor />;
-  if (!hasRoom && !hash.startsWith('#/example') && !hash.match(/^#\/(muat|berbaloi)/)) return <Landing hasRoom={false} />;
+  if (hash.startsWith('#/app')) return <GetApp />;
+  const sharing = hash.startsWith('#/shared'); // screenshots sent from the phone's Share menu
+  if (!hasRoom && !sharing && !hash.startsWith('#/example') && !hash.match(/^#\/(muat|berbaloi)/)) return <Landing hasRoom={false} />;
 
   return (
     <div className="app">
@@ -75,6 +79,7 @@ export default function App() {
       <Rail items={rail} activeId={listing.id} onPick={setListing} onBrowse={() => setBrowsingAt(hash)} onAdd={() => setAddingAt(hash)} catalogCount={CATALOG.length} />
       {adding && <AddListing onClose={() => setAddingAt(null)} />}
       {browsing && <Catalogue onClose={() => setBrowsingAt(null)} />}
+      {sharing && <SharedIn key={hash} hash={hash} />}
       <Workspace listing={listing} room={room} opt={opt} />
     </div>
   );
