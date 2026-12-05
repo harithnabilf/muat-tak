@@ -196,29 +196,6 @@ a:hover { text-decoration: underline; }
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
 }
 
-/* Demo mode */
-.demo { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; grid-template-rows: 1fr auto; }
-.demo .caption { padding: clamp(14px, 2.4vw, 22px) clamp(16px, 4vw, 48px) clamp(16px, 2.6vw, 26px); background: #fff; border-top: 1px solid var(--line-2); }
-.demo .caption .step { font-size: 15px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
-.demo .caption .text { font-size: clamp(21px, 3vw, 34px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
-.demo .caption .sub { font-size: clamp(15px, 1.7vw, 19px); color: var(--ink-2); font-weight: 500; margin-top: 6px; letter-spacing: -0.01em; }
-.demo .caption .keys { font-size: 13px; color: var(--ink-3); text-align: right; }
-/* Demo body on the grid: below 992 px it scrolls, with the stage at half the screen height. */
-.demo-body { min-height: 0; overflow-y: auto; align-content: flex-start; }
-.demo-body > .stage { height: 50vh; }
-@media (min-width: 992px) {
-  .demo-body { flex-wrap: nowrap; overflow: hidden; }
-  .demo-body > .stage, .demo-body > .side { height: 100%; }
-}
-.demo-title { display: grid; place-items: center; text-align: center; min-height: 100%; padding: 24px; }
-.demo-title .dt-1 { font-size: clamp(52px, 12vw, 96px); font-weight: 800; letter-spacing: -0.045em; line-height: 1; }
-.demo-title .dt-2 { font-size: clamp(20px, 3.6vw, 30px); color: var(--ink-2); margin-top: 14px; font-weight: 500; }
-.demo-title .dt-3 { font-size: clamp(15px, 2vw, 18px); color: var(--ink-2); margin-top: 8px; }
-.demo-nav { display: flex; gap: 8px; justify-content: flex-end; }
-.demo-nav .btn:first-child { margin-right: auto; }
-
-.kbd { display: inline-block; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px; font-size: 12px; background: #fff; }
-
 /* Grid breakpoints: lg 992 px, xl 1200 px. */
 @media (max-width: 1199.98px) {
   /* Laptops: drop the tagline and the English glosses so the top bar fits in one row. */
@@ -588,9 +565,6 @@ button.link { color: var(--accent-ink); }
 .welcome .eyebrow { color: var(--gold); font-weight: 600; }
 .welcome h1 { font-weight: 600; letter-spacing: -0.045em; }
 .welcome .steps li::before { background: var(--ink); }
-
-/* Demo captions */
-.demo .caption .text { font-weight: 600; letter-spacing: -0.035em; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
