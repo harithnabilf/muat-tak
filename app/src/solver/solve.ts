@@ -143,9 +143,15 @@ function checkLanding(seg: Extract<Segment, { kind: 'landing' }>, d: [number, nu
     `Searched the landing's plan at ${r.step} cm and ${r1(r.angleStepDeg)}° steps, box rigid, carried level${box.mayStandOnEnd !== false ? ' or on end' : ''}${rail !== null ? ' or over the rail' : ''}. Tilting it along the stair slope is not modelled.`;
 
   // Pass 1: every width 3 cm narrower than measured (tolerance), in order of least handling.
+  let levelFail: PlanPath | undefined;
   for (const vt of variants) {
     if (!heightOk(vt, opt.tolerance)) continue;
     const r = runVariant(vt, opt.tolerance / 2);
+    if (!r.found && !vt.handling && !levelFail) {
+      // Keep the plain level attempt (as measured, no tolerance) to show before the handling solution.
+      const asMeasured = runVariant(vt, 0);
+      if (!asMeasured.found) levelFail = pathOf(vt, asMeasured);
+    }
     if (r.found) {
       const state: VerdictState = vt.handling ? 'handling' : 'yes';
       return {
@@ -153,6 +159,7 @@ function checkLanding(seg: Extract<Segment, { kind: 'landing' }>, d: [number, nu
         headline: (vt.handling ? `${vt.handling}` : 'Gets round the landing') + ` with at least ${opt.tolerance} cm to spare${repeat}`,
         detail: `Footprint ${r1(vt.l)} × ${r1(vt.w)} cm turned through 180° on a ${r1(total)} × ${r1(depth)} cm landing with a ${r1(gap)} cm ${seg.divider} between flights. ${limits(r)}`,
         path: pathOf(vt, r),
+        levelAttempt: vt.handling ? levelFail : undefined,
       };
     }
   }
@@ -261,7 +268,7 @@ export function solveBox(route: Route, box: BoxSpec, opt: SolveOptions = DEFAULT
     : state === 'close' ? `Too close to call at ${deciding?.label ?? ''}`
     : state === 'unknown' ? `Can't tell yet: ${missing.length} measurement${missing.length === 1 ? '' : 's'} missing`
     : `Stuck at ${deciding?.label ?? ''}`;
-  return { boxId: box.id, label: box.label, dims: d, state, headline, segments, decidingSegmentId: deciding?.id, missing, sellerQuestions };
+  return { boxId: box.id, label: box.label, dims: d, state, headline, segments, decidingSegmentId: deciding?.segmentId, missing, sellerQuestions };
 }
 
 export function solveRoute(route: Route, boxes: BoxSpec[], opt: SolveOptions = DEFAULT_OPTIONS): RouteResult {

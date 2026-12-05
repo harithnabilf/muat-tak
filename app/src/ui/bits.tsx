@@ -1,0 +1,58 @@
+import type { SourceStatus } from '../data/types';
+import type { MStatus, VerdictState } from '../solver/types';
+
+const ICONS: Record<VerdictState, React.ReactNode> = {
+  yes: <path d="M4 10.5l3.5 3.5L16 5.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />,
+  handling: (
+    <>
+      <path d="M3 10.5l3 3 6.5-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="16" cy="14" r="2.6" fill="currentColor" />
+    </>
+  ),
+  close: <path d="M4 8c2-2 4 2 6 0s4-2 6 0M4 13c2-2 4 2 6 0s4-2 6 0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />,
+  no: <path d="M5.5 5.5l9 9m0-9l-9 9" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />,
+  unknown: <path d="M7.2 7.4a2.9 2.9 0 1 1 3.9 2.7c-.8.3-1.1.9-1.1 1.7v.6M10 15.2v.1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />,
+};
+
+export const STATE_WORDS: Record<VerdictState, string> = {
+  yes: 'Yes',
+  handling: 'Yes, with handling',
+  close: 'Too close to call',
+  no: 'No',
+  unknown: 'Unknown',
+};
+
+export function StateBadge({ state, text, big }: { state: VerdictState; text?: string; big?: boolean }) {
+  return (
+    <span className={`badge ${state}${big ? ' big' : ''}`} role="status">
+      <svg viewBox="0 0 20 20" aria-hidden="true">{ICONS[state]}</svg>
+      {text ?? STATE_WORDS[state]}
+    </span>
+  );
+}
+
+const SRC_WORDS: Record<SourceStatus | MStatus, string> = {
+  stated: 'from listing',
+  official: 'official, read 5 Dec 2026',
+  estimated: 'estimate',
+  unknown: 'unknown, ask',
+  placeholder: 'placeholder, not measured',
+  measured: 'measured',
+};
+
+export function Src({ status, title, text }: { status: SourceStatus | MStatus; title?: string; text?: string }) {
+  return <span className={`src ${status}`} title={title}>{text ?? SRC_WORDS[status]}</span>;
+}
+
+export const fmtRM = (n: number) => `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+export const fmtCm = (n: number | null | undefined) => (n === null || n === undefined ? '—' : `${Math.round(n)} cm`);
+
+export function KindIcon({ kind, size = 28 }: { kind: string; size?: number }) {
+  const s = { width: size, height: size };
+  const common = { fill: 'none', stroke: '#1d1d1f', strokeWidth: 1.6, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+  if (kind === 'sofa') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M6 14v-3a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v3M4 15a2 2 0 0 1 4 0v3h16v-3a2 2 0 0 1 4 0v8H4zM7 23v2M25 23v2" /></svg>;
+  if (kind === 'wardrobe') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M8 4h16v22H8zM16 4v22M14 14v3M18 14v3M9 26v2M23 26v2" /></svg>;
+  if (kind === 'bookcase') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M9 3h14v26H9zM9 10h14M9 16h14M9 22h14" /></svg>;
+  if (kind === 'desk') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M3 11h26M5 11v14M27 11v14M19 11v8h8" /></svg>;
+  return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M6 8h20v16H6z" /></svg>;
+}
