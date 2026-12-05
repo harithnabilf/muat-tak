@@ -615,3 +615,30 @@ button.link { color: var(--accent-ink); }
 .field.room-name { margin-bottom: 10px; }
 .field.room-name .lbl { font-size: 13px; color: var(--ink-2); }
 .field.room-name input { font: inherit; font-size: 17px; font-weight: 600; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+
+/* Layers: the switches over the 3D room and their cards. A toolbar of toggles: icon over its name, the
+   switched-on ones filled black (the app's pills). Phones keep it above the stage buttons, by the thumb. */
+.layer-bar {
+  position: absolute; left: 16px; top: 14px; z-index: 5; display: flex; gap: 2px; padding: 4px; border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 10px 30px rgba(30, 50, 80, 0.1);
+  backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+.layer-bar button {
+  min-width: 64px; min-height: 48px; padding: 5px 8px 4px; border: 0; border-radius: 14px; background: transparent; color: var(--ink-2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; cursor: pointer;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.layer-bar button:hover { color: var(--ink); background: rgba(0, 0, 0, 0.05); }
+.layer-bar button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.layer-bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.layer-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.layer-head h2 { margin: 0 !important; flex: 1; }
+.layer-icon { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--ink); color: #fff; }
+.layer-icon svg { width: 18px; height: 18px; }
+.layer-card p { margin: 10px 0 0; line-height: 1.45; }
+.layer-card .seg .detail { margin-top: 4px; }
+details.panel.more > summary { cursor: pointer; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink-2); list-style-position: inside; }
+details.panel.more[open] > summary { margin-bottom: 4px; }
+@media (max-width: 575.98px) {
+  .layer-bar { top: auto; bottom: 74px; left: 50%; transform: translateX(-50%); }
+}

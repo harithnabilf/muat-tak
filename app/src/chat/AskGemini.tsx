@@ -6,7 +6,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { create } from 'zustand';
 import type { ChatListing, ChatOutput, ChatTurn } from '../../server/chat';
 import type { Listing } from '../data/types';
-import { allListings, useApp, useHasRoom, useRoom } from '../store';
+import { allListings, useApp, useHasRoom, useRoom, useThresholds } from '../store';
 import { KindIcon, StateBadge, fmtRM } from '../ui/bits';
 import type { VerdictState } from '../verdict';
 import { askGemini, type ChatAction, ChatError } from './api';
@@ -94,7 +94,7 @@ function PickCard({ listing, row, why, fit, budget, best, onOpen }: {
 const FOCUSABLE = 'button:not([disabled]), a[href], textarea:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Opens the catalogue instead (when Gemini can't answer). */ onBrowse?: () => void }) {
-  const room = useRoom(), hasRoom = useHasRoom();
+  const room = useRoom(), hasRoom = useHasRoom(), thresholds = useThresholds();
   const extra = useApp((s) => s.extraListings), setListing = useApp((s) => s.setListing), setView = useApp((s) => s.setView);
   const includeAssembly = useApp((s) => s.includeAssembly), ikeaZone = useApp((s) => s.ikeaZone);
   const listings = listingsFor(extra);
@@ -107,12 +107,12 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
 
   // Start the room check as soon as the sheet opens, so it is usually done before a question is typed.
   const [, rerender] = useReducer((n: number) => n + 1, 0);
-  const fitsNow = knownFits(room, listings);
+  const fitsNow = knownFits(room, listings, thresholds);
   useEffect(() => {
     let live = true;
-    roomFits(room, listings).then(() => live && rerender());
+    roomFits(room, listings, thresholds).then(() => live && rerender());
     return () => { live = false; };
-  }, [room, listings]);
+  }, [room, listings, thresholds]);
   const rows = useMemo(() => (fitsNow ? new Map(chatListings(listings, fitsNow, room, { includeAssembly, ikeaZone }).map((r) => [r.id, r])) : null), [fitsNow, listings, room, includeAssembly, ikeaZone]);
 
   useEffect(() => {
@@ -133,10 +133,10 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
   const run = async (conv: Msg[], fresh = false) => {
     const id = ++lastRequest;
     const current = () => useChat.getState().pending?.id === id;
-    const ready = knownFits(room, listings);
+    const ready = knownFits(room, listings, thresholds);
     useChat.setState({ msgs: conv, pending: { id, phase: ready ? 'asking' : 'checking' } });
     try {
-      const f = ready ?? (await roomFits(room, listings));
+      const f = ready ?? (await roomFits(room, listings, thresholds));
       if (!current()) return;
       useChat.setState({ pending: { id, phase: 'asking' } });
       const turns: ChatTurn[] = [];

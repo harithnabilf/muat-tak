@@ -1,17 +1,18 @@
 import { PaletteCheck } from './PaletteCheck';
-import { HouseholdCheck } from './HouseholdCheck';
+import { ChildCheck } from './HouseholdCheck';
+import { FengShuiCard, LayerBar, WheelchairCard } from './Layers';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type * as THREE from 'three';
 import { QuickLookButton } from '../ar/QuickLookButton';
 import { computeCost } from '../berbaloi/cost';
 import type { Listing, Room } from '../data/types';
 import { itemOf } from '../muat/item';
-import { bedTips, deskTips, openingTips } from '../muat/fengShui';
-import { fengShuiGuide } from '../data/fengShuiGuide';
+import { fengShuiFindings } from '../muat/fengShui';
+import { wheelchairMarks, type Mark } from '../muat/layers';
 import { turnOnFloor } from '../muat/place';
 import { evaluateRoom, faceIntoRoom, findBestSpot, type Placed } from '../muat/roomChecks';
 import { NEW_ITEM, RoomScene } from '../three/RoomScene';
-import { activeRoom, roomKey, useApp, usePositions, withMoves, type Pos } from '../store';
+import { activeRoom, roomKey, useApp, usePositions, useThresholds, withMoves, type Pos } from '../store';
 import { EXAMPLE_ROOM } from '../data/fixtures';
 import type { Options, VerdictState } from '../verdict';
 import { CostBadge, StateBadge, fmtRM } from './bits';
@@ -24,17 +25,18 @@ const savedPos = (id: string) => { const s = useApp.getState(); return s.positio
 export function useVerdicts(listing: Listing | undefined, room: Room, opt: Options) {
   const positions = usePositions();
   const zone = useApp((s) => s.ikeaZone), asm = useApp((s) => s.includeAssembly);
+  const thresholds = useThresholds();
   const base = useMemo(() => (listing ? itemOf(listing) : null), [listing]);
   const saved: Pos | undefined = listing ? positions?.[listing.id] : undefined;
   // The best-spot search tries ~100 spots (a third of a second, more on a phone): only run it when the
   // item has no spot of its own, or every step of dragging the room's furniture would wait for it.
   const needAuto = !saved;
-  const auto = useMemo(() => (base && needAuto ? findBestSpot(room, base) : null), [room, base, needAuto]);
+  const auto = useMemo(() => (base && needAuto ? findBestSpot(room, base, 10, thresholds) : null), [room, base, needAuto, thresholds]);
   const placed: Placed | null = useMemo(() => (base ? (saved ? { ...base, ...saved } : auto ? auto.placed : { ...base, x: room.width / 2, y: room.depth / 2, rot: 0 }) : null), [base, saved, auto, room.width, room.depth]);
-  const muat = useMemo(() => evaluateRoom(room, placed, opt.tolerance), [room, placed, opt.tolerance]);
+  const muat = useMemo(() => evaluateRoom(room, placed, opt.tolerance, thresholds), [room, placed, opt.tolerance, thresholds]);
   const muatState: VerdictState = base ? muat.state : 'unknown';
   const cost = listing ? computeCost(listing, { floor: room.floor, hasLift: room.hasLift }, { includeAssembly: asm, ikeaZone: zone }) : null;
-  return { placed, base, muat, muatState, cost };
+  return { placed, base, muat, muatState, cost, thresholds };
 }
 
 function Tile({ word, gloss, state, text, badge, sub, active, onClick }: { word: string; gloss: string; state: VerdictState | null; text?: string; badge?: ReactNode; sub?: string; active: boolean; onClick: () => void }) {
@@ -58,20 +60,19 @@ export function RoomBanner({ room }: { room: Room }) {
 }
 
 export function Workspace({ listing, room, opt }: { listing: Listing; room: Room; opt: Options }) {
-  const [fengShui, setFengShui] = useState(false);
   const view = useApp((s) => s.view), setView = useApp((s) => s.setView);
   const setPos = useApp((s) => s.setPos), moveFixed = useApp((s) => s.moveFixed);
   const v = useVerdicts(listing, room, opt);
-  const beds = room.fixed.filter(f => f.kind === 'bed');
-  // The tips use the item's true-size box, so they apply whether or not the listing has a Hi3D model.
-  const newBed = listing.kind === 'bed' && v.placed && v.placed.h >= 35 ? [v.placed] : [];
-  const desks = room.fixed.filter(f => f.kind === 'desk');
-  const newDesk = listing.kind === 'desk' && v.placed ? [v.placed] : [];
-  const tips = fengShui ? [
-    ...[...beds, ...newBed].flatMap(bed => bedTips(room, bed)),
-    ...[...desks, ...newDesk].flatMap(desk => deskTips(room, desk)),
-    ...openingTips(room),
-  ] : [];
+  const mobility = useApp((s) => s.household.mobility), fengShui = useApp((s) => s.layers.fengShui);
+  // Feng Shui reads the item's true-size box, so it applies whether or not the listing has a Hi3D model.
+  const findings = useMemo(() => {
+    if (!fengShui) return [];
+    const p = v.placed;
+    const beds = [...room.fixed.filter((f) => f.kind === 'bed'), ...(listing.kind === 'bed' && p && p.h >= 35 ? [p] : [])];
+    const desks = [...room.fixed.filter((f) => f.kind === 'desk'), ...(listing.kind === 'desk' && p ? [p] : [])];
+    return fengShuiFindings(room, beds, desks);
+  }, [fengShui, room, v.placed, listing.kind]);
+  const marks = useMemo<Mark[]>(() => [...(mobility ? wheelchairMarks(room, v.muat) : []), ...findings.flatMap((f) => f.marks)], [mobility, room, v.muat, findings]);
   const [proportions, setProportions] = useState<{ l: number; w: number; h: number } | null>(null);
   const itemRef = useRef<THREE.Group>(null);
   // The piece selected in 3D: the new item or furniture already in the room.
@@ -139,10 +140,11 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
             <RoomBanner room={room} />
             <RoomScene room={room} item={v.placed} itemKind={listing.kind} itemColour={listing.colour} itemGlb={listing.model?.glb} result={v.muat}
               onMove={(x, y) => setPos(listing.id, { x, y, rot: v.placed!.rot })} onMoveFixed={onMoveFixed} onDrop={onDrop} selected={selected} onSelect={setPicked}
-              onProportions={setProportions} itemRef={itemRef} />
+              onProportions={setProportions} itemRef={itemRef} marks={marks} />
+            <LayerBar />
             <div className="stage-bar">
               <button className="btn" onClick={turn} aria-label={`Turn the ${(fixedSel?.label ?? v.placed?.label ?? 'item').toLowerCase()} 90 degrees`} title="Turn the selected piece 90° (R)">Turn 90°</button>
-              <button className="btn primary" onClick={() => { const b = v.base && findBestSpot(room, v.base); if (b) setPos(listing.id, { x: b.placed.x, y: b.placed.y, rot: b.placed.rot }); }}>Find best spot</button>
+              <button className="btn primary" onClick={() => { const b = v.base && findBestSpot(room, v.base, 10, v.thresholds); if (b) setPos(listing.id, { x: b.placed.x, y: b.placed.y, rot: b.placed.rot }); }}>Find best spot</button>
               {v.placed && <QuickLookButton target={itemRef} version={`${listing.id}:${v.placed.l}x${v.placed.w}x${v.placed.h}:${listing.colour ?? ''}:${listing.model?.glb ?? ''}`} />}
             </div>
           </>
@@ -157,30 +159,22 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
         </div>
         <ListingCard l={listing} />
         {view === 'muat' && (
-          <div className="panel">
-            <h2>Muat · {v.muat.headline}</h2>
-            {v.muat.reasons.length > 0 && <div style={{ marginBottom: 8 }}>{v.muat.reasons.map((r) => <div key={r} className="small">{r}</div>)}</div>}
-            <MuatList r={v.muat} />
-            {v.placed && <PaletteCheck key={room.id} room={room} listing={listing} />}
-            <HouseholdCheck listing={listing} placed={Boolean(v.placed)} route={v.muat.narrowest} hasDoor={room.doors.length > 0} />
-            <label style={{ display: 'block', marginTop: 12 }}>
-              <input type="checkbox" checked={fengShui} onChange={e => setFengShui(e.target.checked)} /> Chinese Feng Shui (风水) tips
-            </label>
-            {fengShui && <div className="small" aria-live="polite">
-              {tips.length ? <ul>{tips.map((tip, index) => <li key={index}>{tip}</li>)}</ul>
-                : <p>No tips for this layout.</p>}
-              <p className="muted">A cultural tradition, not a prediction.</p>
-              <details><summary>Check your room · 常见风水自查 ({fengShuiGuide.length})</summary>
-                {fengShuiGuide.map(rule => <details key={rule.title} style={{ margin: '10px 0' }}>
-                  <summary>{rule.title}</summary><p>{rule.question}</p><p>{rule.meaning}</p><p>{rule.action}</p>
-                  <a href={rule.source} target="_blank" rel="noreferrer">Read source</a>
-                  {rule.other && <> · <a href={rule.other} target="_blank" rel="noreferrer">Another school’s view</a></>}
-                </details>)}
-              </details>
-            </div>}
-            {mismatch && proportions && <div className="small" style={{ marginTop: 8, color: 'var(--close)' }}>The 3D model's shape doesn't match the listed size. Check you picked the right variant.</div>}
-            <div className="small muted" style={{ marginTop: 8 }}>Drag any piece to move it.</div>
-          </div>
+          <>
+            <div className="panel">
+              <h2>Muat · {v.muat.headline}</h2>
+              {v.muat.reasons.length > 0 && <div style={{ marginBottom: 8 }}>{v.muat.reasons.map((r) => <div key={r} className="small">{r}</div>)}</div>}
+              <MuatList r={v.muat} thresholds={v.thresholds} />
+              {mismatch && proportions && <div className="small" style={{ marginTop: 8, color: 'var(--close)' }}>The 3D model's shape doesn't match the listed size. Check you picked the right variant.</div>}
+              <div className="small muted" style={{ marginTop: 8 }}>Drag any piece to move it.</div>
+            </div>
+            {mobility && <WheelchairCard room={room} result={v.muat} />}
+            {fengShui && <FengShuiCard findings={findings} />}
+            <details className="panel more">
+              <summary>More checks</summary>
+              {v.placed && <PaletteCheck key={room.id} room={room} listing={listing} />}
+              <ChildCheck listing={listing} placed={Boolean(v.placed)} />
+            </details>
+          </>
         )}
         {view === 'berbaloi' && v.cost && <CostCard c={v.cost} listing={listing} />}
       </aside>

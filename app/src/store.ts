@@ -6,6 +6,7 @@ import { CATALOG } from './data/catalog';
 import { LISTINGS } from './data/listings';
 import type { FixedItem, Listing, Room } from './data/types';
 import { DEFAULT_OPTIONS, type Options } from './verdict';
+import { WALKWAY_DEFAULTS, WHEELCHAIR_WALKWAY } from './muat/roomChecks';
 
 export type View = 'muat' | 'berbaloi';
 export interface Pos { x: number; y: number; rot: 0 | 90 | 180 | 270 }
@@ -14,8 +15,14 @@ export type FixedMove = Pick<FixedItem, 'x' | 'y' | 'rot'>;
 /** Where listings were placed in the example room (it has no id of the user's). */
 export const EXAMPLE_KEY = 'example';
 
+/** What is drawn over the room besides the fit: each is a switch above the 3D view. The wheelchair one is
+ * `household.mobility`, which also widens the walkways the checks ask for. */
+export interface Layers { fengShui: boolean; sun: boolean; qibla: boolean }
+
 interface AppState {
   household: { youngChildren: boolean; mobility: boolean };
+  layers: Layers;
+  setLayer: (layer: keyof Layers, on: boolean) => void;
   setHousehold: (option: 'youngChildren' | 'mobility', enabled: boolean) => void;
   listingId: string;
   view: View;
@@ -70,7 +77,7 @@ export function nextRoomName(rooms: Pick<Room, 'name'>[]): string {
 
 const without = <T,>(o: Record<string, T>, key: string): Record<string, T> => Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
 
-type Saved = Pick<AppState, 'household' | 'listingId' | 'positions' | 'rooms' | 'roomId' | 'exampleMoves' | 'tolerance' | 'ikeaZone' | 'includeAssembly' | 'extraListings'>;
+type Saved = Pick<AppState, 'household' | 'layers' | 'listingId' | 'positions' | 'rooms' | 'roomId' | 'exampleMoves' | 'tolerance' | 'ikeaZone' | 'includeAssembly' | 'extraListings'>;
 
 /** Storage written before version 1 kept one room (`room`) and one set of placements for it. Bring it
  * into the list of rooms, keeping that room and where things were placed in it (or in the example room). */
@@ -91,6 +98,8 @@ export const useApp = create<AppState>()(
   persist(
     (set) => ({
       household: { youngChildren: false, mobility: false },
+      layers: { fengShui: false, sun: false, qibla: false },
+      setLayer: (layer, on) => set((s) => ({ layers: { ...s.layers, [layer]: on } })),
       setHousehold: (option, enabled) => set(s => ({ household: { ...s.household, [option]: enabled } })),
       listingId: LISTINGS[0].id,
       view: 'muat',
@@ -134,7 +143,7 @@ export const useApp = create<AppState>()(
       name: 'muat-tak-v2',
       version: 1,
       migrate: (old, version) => migrateSaved(old, version) as AppState,
-      partialize: (s): Saved => ({ household: s.household, listingId: s.listingId, positions: s.positions, rooms: s.rooms, roomId: s.roomId, exampleMoves: s.exampleMoves, tolerance: s.tolerance, ikeaZone: s.ikeaZone, includeAssembly: s.includeAssembly, extraListings: s.extraListings }),
+      partialize: (s): Saved => ({ household: s.household, layers: s.layers, listingId: s.listingId, positions: s.positions, rooms: s.rooms, roomId: s.roomId, exampleMoves: s.exampleMoves, tolerance: s.tolerance, ikeaZone: s.ikeaZone, includeAssembly: s.includeAssembly, extraListings: s.extraListings }),
     },
   ),
 );
@@ -162,6 +171,11 @@ export function useHasRoom(): boolean {
 /** Where listings were placed in the room being looked at. */
 export function usePositions(): Record<string, Pos> | undefined {
   return useApp((s) => s.positions[roomKey(s)]);
+}
+
+/** The walkway widths the checks ask for: wider when someone in the household uses a wheelchair. */
+export function useThresholds(): typeof WALKWAY_DEFAULTS {
+  return useApp((s) => (s.household.mobility ? WHEELCHAIR_WALKWAY : WALKWAY_DEFAULTS));
 }
 
 export function useOptions(): Options {
