@@ -1,6 +1,6 @@
 import { PaletteCheck } from './PaletteCheck';
 import { ChildCheck } from './HouseholdCheck';
-import { FengShuiCard, LayerBar, WheelchairCard } from './Layers';
+import { FengShuiCard, LayerBar, QiblaCard, WheelchairCard } from './Layers';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type * as THREE from 'three';
 import { QuickLookButton } from '../ar/QuickLookButton';
@@ -9,6 +9,7 @@ import type { Listing, Room } from '../data/types';
 import { itemOf } from '../muat/item';
 import { fengShuiFindings } from '../muat/fengShui';
 import { wheelchairMarks, type Mark } from '../muat/layers';
+import { qiblaMarks } from '../muat/direction';
 import { turnOnFloor } from '../muat/place';
 import { evaluateRoom, faceIntoRoom, findBestSpot, type Placed } from '../muat/roomChecks';
 import { NEW_ITEM, RoomScene } from '../three/RoomScene';
@@ -63,7 +64,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   const view = useApp((s) => s.view), setView = useApp((s) => s.setView);
   const setPos = useApp((s) => s.setPos), moveFixed = useApp((s) => s.moveFixed);
   const v = useVerdicts(listing, room, opt);
-  const mobility = useApp((s) => s.household.mobility), fengShui = useApp((s) => s.layers.fengShui);
+  const mobility = useApp((s) => s.household.mobility), fengShui = useApp((s) => s.layers.fengShui), qibla = useApp((s) => s.layers.qibla);
   // Feng Shui reads the item's true-size box, so it applies whether or not the listing has a Hi3D model.
   const findings = useMemo(() => {
     if (!fengShui) return [];
@@ -72,7 +73,11 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     const desks = [...room.fixed.filter((f) => f.kind === 'desk'), ...(listing.kind === 'desk' && p ? [p] : [])];
     return fengShuiFindings(room, beds, desks);
   }, [fengShui, room, v.placed, listing.kind]);
-  const marks = useMemo<Mark[]>(() => [...(mobility ? wheelchairMarks(room, v.muat) : []), ...findings.flatMap((f) => f.marks)], [mobility, room, v.muat, findings]);
+  const marks = useMemo<Mark[]>(() => [
+    ...(mobility ? wheelchairMarks(room, v.muat) : []),
+    ...findings.flatMap((f) => f.marks),
+    ...(qibla ? qiblaMarks(room, v.muat, v.placed) : []),
+  ], [mobility, room, v.muat, v.placed, findings, qibla]);
   const [proportions, setProportions] = useState<{ l: number; w: number; h: number } | null>(null);
   const itemRef = useRef<THREE.Group>(null);
   // The piece selected in 3D: the new item or furniture already in the room.
@@ -169,6 +174,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
             </div>
             {mobility && <WheelchairCard room={room} result={v.muat} />}
             {fengShui && <FengShuiCard findings={findings} />}
+            {qibla && <QiblaCard room={room} result={v.muat} placed={v.placed} />}
             <details className="panel more">
               <summary>More checks</summary>
               {v.placed && <PaletteCheck key={room.id} room={room} listing={listing} />}

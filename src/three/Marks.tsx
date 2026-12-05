@@ -6,10 +6,11 @@ import * as THREE from 'three';
 import type { Mark, Pt, Tone } from '../muat/layers';
 import { CELL } from '../muat/roomChecks';
 import { Label3D } from './Label3D';
+import { PrayerMat } from './PrayerMat';
 
 const V = (x: number, y: number, h = 0) => new THREE.Vector3(x, h, -y);
-const COLOUR: Record<Tone, string> = { good: '#1f7a4a', warn: '#c77700', bad: '#d70015' };
-const LABEL: Record<Tone, string> = { good: 'label3d green', warn: 'label3d amber', bad: 'label3d red' };
+const COLOUR: Record<Tone, string> = { good: '#1f7a4a', warn: '#c77700', bad: '#d70015', info: '#3a3a3c' };
+const LABEL: Record<Tone, string> = { good: 'label3d green', warn: 'label3d amber', bad: 'label3d red', info: 'label3d' };
 /** Floor tint, RGBA: clear (green), tight (amber). */
 const TINT: Record<number, [number, number, number, number]> = { 1: [52, 199, 89, 88], 2: [255, 159, 10, 96] };
 const mid = (a: Pt, b: Pt): Pt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -54,6 +55,14 @@ function Arrowhead({ from, to, colour }: { from: Pt; to: Pt; colour: string }) {
 
 function OneMark({ m }: { m: Mark }) {
   if (m.kind === 'floor') return <FloorTint nx={m.nx} ny={m.ny} tones={m.tones} />;
+  if (m.kind === 'mat') {
+    return (
+      <group>
+        <PrayerMat spot={m.spot} tight={m.tight} />
+        {m.label && <Label3D position={[m.spot.x, 14, -m.spot.y]} className={m.tight ? LABEL.warn : LABEL.good}>{m.label}</Label3D>}
+      </group>
+    );
+  }
   if (m.kind === 'note') return <Label3D position={[m.at[0], 12, -m.at[1]]} className={LABEL[m.tone]}>{m.label}</Label3D>;
   const colour = COLOUR[m.tone];
   if (m.kind === 'line') {
