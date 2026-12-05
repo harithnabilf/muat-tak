@@ -126,6 +126,20 @@ describe('Reading a floor plan', () => {
   });
 });
 
+describe('Openings on a wall that is not a whole number of centimetres', () => {
+  it("stops a door at the wall's end instead of running past it", () => {
+    // A 9'0" (274.3 cm) door wall drawn 400 px wide; the door runs from 189.6 cm to the corner.
+    const q: P[] = [[100, 100], [500, 100], [500, 500], [100, 500]];
+    const x = (cm: number) => 100 + (cm / 274.32) * 400;
+    const r = planToRoom(q, { a: [x(189.6), 500], b: [x(274.32), 500] }, 274.3, 304.8, { doors: [], windows: [] });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const d = r.room.doors[0];
+    expect(d.offset + d.width).toBeLessThanOrEqual(274.3);
+    expect(d.width).toBeGreaterThan(84);
+  });
+});
+
 describe('Furniture from a plan', () => {
   it('keeps the outline it was drawn with', () => {
     for (const rect of [{ x0: 0, y0: 150, x1: 90, y1: 340 }, { x0: 110, y0: 290, x1: 230, y1: 340 }, { x0: 245, y0: 170, x1: 300, y1: 260 }, { x0: 100, y0: 100, x1: 160, y1: 160 }]) {

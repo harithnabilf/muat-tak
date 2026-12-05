@@ -139,9 +139,12 @@ export function planToRoom(corners: P[], roomDoor: PlanDoor, doorWall: number | 
     const L = len(w);
     const ta = Math.max(0, Math.min(L, along(w, pa))), tb = Math.max(0, Math.min(L, along(w, pb)));
     // Whole centimetres: a drawing is not read finer than that.
-    const width = Math.round(Math.abs(tb - ta));
+    // An opening that reaches the wall's end stops there, so it never runs past a wall of 274.3 cm.
+    const offset = Math.round(Math.min(ta, tb));
+    const far = Math.max(ta, tb);
+    const width = Math.round(((far > L - 0.5 ? L : Math.round(far)) - offset) * 10) / 10;
     if (width < 1) return null;
-    return { wall: w, offset: Math.round(Math.min(ta, tb)), width, ta, tb };
+    return { wall: w, offset, width, ta, tb };
   };
   // A door also carries what the plan draws of its leaf: the hinge end and the side it opens to.
   const placeDoor = (o: PlanDoor, forceWall?: number): PlanRoom['doors'][number] | null => {
