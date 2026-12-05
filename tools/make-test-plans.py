@@ -301,6 +301,28 @@ def sketch_m():
     save(pl, 'sketch-m', pl.truth({'note': 'Hand-drawn sketch in metres, photographed at an angle.'}, warp))
 
 
+# ---------- 4. A studio labelled in cm, thinner walls, a sliding window wall: drawn after the reader and the
+# line-snapping were tuned on plans 1 to 3, and scored once without changing anything (the holdout). ----------
+def studio_cm():
+    W, D = 420, 365
+    pl = Plan(W, D, 1.7, margin=120, wall=9)
+    pl.walls([(0, 0, W, D)])
+    r = pl.room('Studio', 0, 0, W, D, W, D)
+    pl.door(r, 'right', 40, 90, hinge='end')
+    pl.window(r, 'left', 120, 160)
+    pl.window(r, 'top', 250, 100)
+    pl.furn(r, 'bed', 'Katil', 0, 0, 200, 153, head='left')
+    pl.furn(r, 'wardrobe', 'Almari', 0, 305, 180, 365)
+    pl.furn(r, 'sofa', 'Sofa', 215, 290, 395, 365, head='top')
+    pl.furn(r, 'desk', 'Meja', 300, 165, 420, 225, text='MEJA')
+    f = font('arial.ttf', 19)
+    dim_h(pl, 0, W, D + 42, '420 cm', f, below=False)
+    dim_v(pl, 0, D, W + 62, '365 cm', f)
+    pl.d.text(pl.p(250, 120), 'STUDIO', fill=(30, 30, 34), font=font('arialbd.ttf', 20), anchor='mm')
+    save(pl, 'studio-cm', pl.truth({'note': 'Holdout: a studio labelled in cm with Malay furniture labels, the door in a side wall.'}))
+
+
 bedroom_mm()
 flat_ft()
 sketch_m()
+studio_cm()

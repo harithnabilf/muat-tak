@@ -138,9 +138,10 @@ export function planToRoom(corners: P[], roomDoor: PlanDoor, doorWall: number | 
     const w = (forceWall ?? ds.indexOf(Math.min(...ds))) as 0 | 1 | 2 | 3;
     const L = len(w);
     const ta = Math.max(0, Math.min(L, along(w, pa))), tb = Math.max(0, Math.min(L, along(w, pb)));
-    const width = round(Math.abs(tb - ta));
+    // Whole centimetres: a drawing is not read finer than that.
+    const width = Math.round(Math.abs(tb - ta));
     if (width < 1) return null;
-    return { wall: w, offset: round(Math.min(ta, tb)), width, ta, tb };
+    return { wall: w, offset: Math.round(Math.min(ta, tb)), width, ta, tb };
   };
   // A door also carries what the plan draws of its leaf: the hinge end and the side it opens to.
   const placeDoor = (o: PlanDoor, forceWall?: number): PlanRoom['doors'][number] | null => {
