@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_ROOM } from '../data/fixtures';
 import { useApp, withMoves } from '../store';
-import { placeOnFloor, turnOnFloor } from './place';
+import { followOnFloor, placeOnFloor, turnOnFloor } from './place';
 
 const room = { width: 300, depth: 340 };
 
@@ -19,6 +19,30 @@ describe('placeOnFloor', () => {
   });
   it('centres a piece wider than the room instead of putting it through a wall', () => {
     expect(placeOnFloor(room, { l: 400, w: 50, rot: 0 }, 20, 100)).toEqual([150, 100]);
+  });
+});
+
+describe('followOnFloor', () => {
+  it('follows the pointer off the grid, inside the walls', () => {
+    expect(followOnFloor(room, { l: 100, w: 50, rot: 0 }, 151.4, 172.6)).toEqual([151.4, 172.6]);
+    expect(followOnFloor(room, { l: 100, w: 50, rot: 0 }, -40, 900)).toEqual([50, 315]);
+    expect(followOnFloor(room, { l: 100, w: 50, rot: 0 }, 400, 400)).toEqual([250, 315]);
+  });
+  it('is against a wall exactly when it would land against it', () => {
+    expect(followOnFloor(room, { l: 100, w: 50, rot: 0 }, 57.4, 100)).toEqual([50, 100]); // lands at 55: within 8 cm, pushed to the wall
+    expect(followOnFloor(room, { l: 100, w: 50, rot: 0 }, 57.6, 100)).toEqual([57.6, 100]); // lands at 60, off the wall
+  });
+  it('lands at most half a grid step (2.5 cm) from where it was drawn', () => {
+    for (const rot of [0, 90] as const) {
+      for (let x = -20; x <= 320; x += 0.7) {
+        for (const y of [3, 31.2, 48.9, 170.3, 301.6, 338]) {
+          const [fx, fy] = followOnFloor(room, { l: 100, w: 50, rot }, x, y);
+          const [px, py] = placeOnFloor(room, { l: 100, w: 50, rot }, x, y);
+          expect(Math.abs(fx - px)).toBeLessThanOrEqual(2.5 + 1e-9);
+          expect(Math.abs(fy - py)).toBeLessThanOrEqual(2.5 + 1e-9);
+        }
+      }
+    }
   });
 });
 
