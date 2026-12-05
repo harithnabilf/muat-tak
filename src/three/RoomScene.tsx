@@ -49,30 +49,46 @@ function SwingArc({ s, maxAngle }: { s: Swing; maxAngle: number }) {
   );
 }
 
+const WALL_T: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const WALL_N: [number, number][] = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+function wallStart(room: Room, wall: number): [number, number] {
+  return wall === 0 ? [0, 0] : wall === 1 ? [room.width, 0] : wall === 2 ? [room.width, room.depth] : [0, room.depth];
+}
+
+/** Low cut-away walls with the door openings left open, on every wall. */
 function Walls({ room }: { room: Room }) {
-  const H = 110, t = 6, c = '#ffffff';
-  const doors = room.doors;
-  // Wall 0 (y = 0) has the door gap; draw it in pieces. Other walls drawn whole.
-  const pieces: [number, number][] = [];
-  let x = 0;
-  for (const d of doors.filter((d) => d.wall === 0).sort((a, b) => a.offset - b.offset)) { pieces.push([x, d.offset]); x = d.offset + d.width; }
-  pieces.push([x, room.width]);
+  const H = 110, t = 6, c = '#fbfaf7';
+  const out: React.ReactNode[] = [];
+  for (let w = 0; w < 4; w++) {
+    const len = w % 2 === 0 ? room.width : room.depth;
+    const [sx, sy] = wallStart(room, w), [tx, ty] = WALL_T[w], [nx, ny] = WALL_N[w];
+    const gaps = room.doors.filter((d) => d.wall === w).map((d) => [Math.max(0, d.offset), Math.min(len, d.offset + d.width)]).sort((p, q) => p[0] - q[0]);
+    let at = -t; // run past the corners so the walls meet
+    for (const [g0, g1] of [...gaps, [len + t, len + t]]) {
+      if (g0 > at) {
+        const mid = (at + g0) / 2, l = g0 - at;
+        const cx = sx + tx * mid - nx * t / 2, cy = sy + ty * mid - ny * t / 2;
+        out.push(
+          <mesh key={`${w}-${at}`} position={[cx, H / 2, -cy]} rotation-y={Math.atan2(ty, tx)} castShadow receiveShadow>
+            <boxGeometry args={[l, H, t]} />
+            <meshStandardMaterial color={c} roughness={0.9} transparent={w === 0} opacity={w === 0 ? 0.5 : 1} />
+          </mesh>,
+        );
+      }
+      at = Math.max(at, g1);
+    }
+  }
   return (
     <group>
-      {pieces.filter(([a, b]) => b > a).map(([a, b], i) => (
-        <mesh key={i} position={[(a + b) / 2, H / 2, t / 2]}><boxGeometry args={[b - a, H, t]} /><meshStandardMaterial color={c} transparent opacity={0.55} /></mesh>
-      ))}
-      <mesh position={[room.width + t / 2, H / 2, -room.depth / 2]}><boxGeometry args={[t, H, room.depth + 2 * t]} /><meshStandardMaterial color={c} /></mesh>
-      <mesh position={[room.width / 2, H / 2, -room.depth - t / 2]}><boxGeometry args={[room.width + 2 * t, H, t]} /><meshStandardMaterial color={c} /></mesh>
-      <mesh position={[-t / 2, H / 2, -room.depth / 2]}><boxGeometry args={[t, H, room.depth + 2 * t]} /><meshStandardMaterial color={c} /></mesh>
-      {room.windows.map((w) => {
-        const along = w.offset + w.width / 2;
-        const p = w.wall === 2 ? V(room.width - along, room.depth + 1, w.sill / 2 + 40) : w.wall === 0 ? V(along, -1, w.sill / 2 + 40) : w.wall === 1 ? V(room.width + 1, along, w.sill / 2 + 40) : V(-1, room.depth - along, w.sill / 2 + 40);
-        const across = w.wall === 0 || w.wall === 2;
+      {out}
+      {room.windows.map((win) => {
+        const [sx, sy] = wallStart(room, win.wall), [tx, ty] = WALL_T[win.wall], [nx, ny] = WALL_N[win.wall];
+        const mid = win.offset + win.width / 2;
+        const cx = sx + tx * mid - nx * 3, cy = sy + ty * mid - ny * 3;
         return (
-          <group key={w.id}>
-            <mesh position={[p.x, H + 4, p.z]}><boxGeometry args={[across ? w.width : 8, 8, across ? 8 : w.width]} /><meshStandardMaterial color="#9fd0ff" transparent opacity={0.8} /></mesh>
-            <Html center position={[p.x, H + 24, p.z]}><div className="label3d">Window</div></Html>
+          <group key={win.id}>
+            <mesh position={[cx, H + 4, -cy]} rotation-y={Math.atan2(ty, tx)}><boxGeometry args={[win.width, 8, 8]} /><meshStandardMaterial color="#9fd0ff" transparent opacity={0.8} /></mesh>
+            <Html center position={[cx, H + 24, -cy]}><div className="label3d">Window</div></Html>
           </group>
         );
       })}

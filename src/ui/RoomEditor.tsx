@@ -1,0 +1,308 @@
+// "Create your room": the user's own room, measured with the phone camera (Android Chrome) or typed in
+// from a tape or Apple's Measure app (iPhone). Every length says how it was measured. The plan updates as
+// you type, so a wrong wall or corner is visible at once. A share link moves the room to another device.
+import { useMemo, useState } from 'react';
+import { measureWithCamera, useArSupport } from '../ar/measure';
+import type { FixedItem, Room, RoomDoor, RoomWindow } from '../data/types';
+import { evaluateRoom, findBestSpot, footprint } from '../muat/roomChecks';
+import { useApp } from '../store';
+import { PlanSvg, wallStart } from './PlanSvg';
+import { decodeRoom, encodeRoom, roomFacts } from '../data/roomShare';
+
+export { roomFacts };
+
+// ---------- the draft: a room whose two wall lengths may not be measured yet ----------
+type Draft = Omit<Room, 'width' | 'depth'> & { width: number | null; depth: number | null };
+
+const blank = (): Draft => ({
+  id: 'my-room', name: 'Your room', source: '', placeholder: false,
+  width: null, depth: null, ceiling: null, floor: null, hasLift: null, measured: {},
+  doors: [], windows: [], fixed: [],
+});
+
+const WALLS = ['Door wall', 'Right wall', 'Far wall', 'Left wall'];
+const wallLen = (d: { width: number | null; depth: number | null }, w: number) => (w % 2 === 0 ? d.width : d.depth) ?? 0;
+
+function toRoom(d: Draft): Room | null {
+  if (!d.width || !d.depth) return null;
+  const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const cam = Object.values(d.measured ?? {}).filter((x) => x === 'camera').length;
+  return { ...d, width: d.width, depth: d.depth, placeholder: false, source: `Measured by you, ${date}${cam ? `; ${cam} length${cam > 1 ? 's' : ''} with the phone camera` : ''}` };
+}
+
+// ---------- a length field with an optional camera button ----------
+function Len({ label, value, onChange, how, ar, prompt, hint, min = 1, max = 2000 }: {
+  label: string; value: number | null; onChange: (v: number | null, how: 'camera' | 'typed') => void;
+  how?: 'camera' | 'typed'; ar: boolean | null; prompt?: string; hint?: string; min?: number; max?: number;
+}) {
+  const [text, setText] = useState<string | null>(null);
+  const [err, setErr] = useState('');
+  const shown = text ?? (value === null ? '' : String(Math.round(value * 10) / 10));
+  const commit = (s: string) => {
+    setText(null);
+    if (s.trim() === '') { onChange(null, 'typed'); setErr(''); return; }
+    const n = parseFloat(s);
+    if (!Number.isFinite(n) || n < min || n > max) { setErr(`Enter ${min}–${max} cm`); return; }
+    setErr(''); onChange(n, 'typed');
+  };
+  const camera = async () => {
+    setErr('');
+    try {
+      const cm = await measureWithCamera(prompt ?? `Measure: ${label.toLowerCase()}`);
+      if (cm !== null) {
+        if (cm < min || cm > max) setErr(`The camera read ${Math.round(cm)} cm, outside ${min}–${max} cm. Try again.`);
+        else onChange(cm, 'camera');
+      }
+    } catch (e) {
+      setErr(`Couldn't start the camera: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+  return (
+    <div className="field len">
+      <label>
+        <span className="lbl">{label}</span>
+        <span className="inrow">
+          <input inputMode="decimal" value={shown} aria-label={`${label}, in cm`} onChange={(e) => setText(e.target.value)} onBlur={(e) => commit(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && commit((e.target as HTMLInputElement).value)} />
+          <span className="unit">cm</span>
+          {value !== null && <span className={`src ${how === 'camera' ? 'measured' : 'stated'}`} title={how === 'camera' ? 'Measured with the phone camera' : 'Typed in by you'}>{how === 'camera' ? 'camera' : 'typed'}</span>}
+        </span>
+      </label>
+      {ar && <button type="button" className="btn cam" onClick={camera}>Measure with camera</button>}
+      {hint && <div className="small muted">{hint}</div>}
+      {err && <div className="small" style={{ color: 'var(--no)' }}>{err}</div>}
+    </div>
+  );
+}
+
+function Seg<T extends string | number | boolean>({ value, options, onChange }: { value: T | null; options: [T, string][]; onChange: (v: T) => void }) {
+  return (
+    <div className="segmented small-seg">
+      {options.map(([v, l]) => <button key={String(v)} type="button" aria-pressed={value === v} onClick={() => onChange(v)}>{l}</button>)}
+    </div>
+  );
+}
+
+const KINDS: { kind: FixedItem['kind']; label: string; l: number; w: number; h: number; access: number }[] = [
+  { kind: 'bed', label: 'Bed', l: 190, w: 90, h: 45, access: 55 },
+  { kind: 'wardrobe', label: 'Wardrobe', l: 90, w: 55, h: 180, access: 60 },
+  { kind: 'desk', label: 'Desk', l: 100, w: 50, h: 75, access: 70 },
+  { kind: 'other', label: 'Other', l: 60, w: 40, h: 80, access: 40 },
+];
+
+export function RoomEditor() {
+  const saved = useApp((s) => s.room), setRoom = useApp((s) => s.setRoom);
+  const [d, setD] = useState<Draft>(() => (saved ? { ...saved } : blank()));
+  const [sel, setSel] = useState<string | null>(null);
+  const [focusWall, setFocusWall] = useState<number | null>(null);
+  const [shared, setShared] = useState('');
+  const ar = useArSupport();
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+  const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
+  const mark = (key: string, how: 'camera' | 'typed') => setD((x) => ({ ...x, measured: { ...(x.measured ?? {}), [key]: how } }));
+  const how = (key: string) => d.measured?.[key];
+  const room = toRoom(d);
+  // Door swings only: walkways are judged once an item is placed, not while drawing the room.
+  const preview = useMemo(() => (room ? { ...evaluateRoom(room, null), walkways: [] } : null), [room]);
+  const issues = useMemo(() => {
+    const out: string[] = [];
+    if (!d.width || !d.depth) out.push('Measure the two wall lengths first.');
+    for (const door of d.doors) if (door.offset + door.width > wallLen(d, door.wall) + 0.5) out.push(`${door.label} runs past the end of the ${WALLS[door.wall].toLowerCase()}.`);
+    for (const w of d.windows) if (w.offset + w.width > wallLen(d, w.wall) + 0.5) out.push(`A window runs past the end of the ${WALLS[w.wall].toLowerCase()}.`);
+    if (room) for (const f of room.fixed) { const r = footprint(f); if (r.x0 < -0.5 || r.y0 < -0.5 || r.x1 > room.width + 0.5 || r.y1 > room.depth + 0.5) out.push(`The ${f.label.toLowerCase()} sticks out of the room. Drag it inside or check its size.`); }
+    if (d.width && d.depth && !d.doors.length) out.push('Add the room door: without it, walkways cannot be checked.');
+    return out;
+  }, [d, room]);
+
+  const updDoor = (id: string, p: Partial<RoomDoor>) => set({ doors: d.doors.map((x) => (x.id === id ? { ...x, ...p } : x)) });
+  const updWin = (id: string, p: Partial<RoomWindow>) => set({ windows: d.windows.map((x) => (x.id === id ? { ...x, ...p } : x)) });
+  const updFixed = (id: string, p: Partial<FixedItem>) => set({ fixed: d.fixed.map((x) => (x.id === id ? { ...x, ...p, ...(x.kind === 'wardrobe' && x.frontDoors && p.l ? { frontDoors: { count: x.frontDoors.count, width: p.l / x.frontDoors.count } } : {}) } : x)) });
+
+  const addFixed = (k: (typeof KINDS)[number]) => {
+    const id = `${k.kind}-${Date.now().toString(36)}`;
+    const base = { id, label: k.label, l: k.l, w: k.w, h: k.h, accessDepth: k.access };
+    const spot = room ? findBestSpot(room, base) : null;
+    const item: FixedItem = {
+      ...base, kind: k.kind, rot: spot?.placed.rot ?? 0,
+      x: spot?.placed.x ?? (d.width ?? 200) / 2, y: spot?.placed.y ?? (d.depth ?? 200) / 2,
+      ...(k.kind === 'wardrobe' ? { frontDoors: { width: k.l / 2, count: 2 } } : {}),
+      colour: k.kind === 'bed' ? '#d9d4ca' : k.kind === 'wardrobe' ? '#c8b9a2' : '#cfc8bb',
+    };
+    set({ fixed: [...d.fixed, item] });
+    setSel(id);
+  };
+
+  const save = () => { if (room) { setRoom(room); window.location.hash = '#/muat'; } };
+  const share = async () => {
+    if (!room) return;
+    const url = `${window.location.origin}${window.location.pathname}#/room/${encodeRoom(room)}`;
+    try {
+      if (navigator.share) { await navigator.share({ title: 'My room for Muat Tak?', url }); setShared('Shared.'); return; }
+    } catch { /* fall back to copying */ }
+    try { await navigator.clipboard.writeText(url); setShared('Link copied. Open it on the other device.'); } catch { setShared(url); }
+  };
+
+  const markerWall = focusWall;
+  const marker = room && markerWall !== null ? wallStart(room, markerWall) : null;
+
+  return (
+    <div className="editor">
+      <header className="topbar">
+        <a className="btn" href="#/">← Back</a>
+        <div className="center" style={{ fontWeight: 600 }}>Your room</div>
+        <div className="right"><button className="btn primary" disabled={!room} onClick={save}>Save room</button></div>
+      </header>
+      <div className="editor-body">
+        <div className="editor-plan">
+          {room ? (
+            <PlanSvg room={room} item={null} result={preview} width={400} selected={sel} onSelect={setSel} marker={marker}
+              onMoveFixed={(id, x, y) => updFixed(id, { x, y })} />
+          ) : (
+            <div className="plan-empty">
+              <div style={{ fontSize: 17, fontWeight: 600 }}>Your plan appears here</div>
+              <div className="muted small">Start with the length of the wall the door is in, then the wall beside it.</div>
+            </div>
+          )}
+          {room && <div className="small muted" style={{ textAlign: 'center' }}>The door wall is at the bottom. {marker ? 'Distances along a wall start at the blue corner.' : 'Drag furniture to where it stands.'}</div>}
+          {issues.map((t) => <div key={t} className="small" style={{ color: 'var(--close)', textAlign: 'center' }}>{t}</div>)}
+        </div>
+
+        <div className="editor-steps">
+          <div className="panel how">
+            {ar === null ? <div className="small muted">Checking whether this phone can measure with its camera…</div>
+              : ar ? <div className="small"><strong>This phone can measure with its camera.</strong> Tap "Measure with camera", point at the floor, then tap where the length starts and where it ends. Phone measurements can be off by a few centimetres, so check a tight spot with a tape.</div>
+              : <div className="small"><strong>Type the measurements in.</strong> {isIOS ? "Safari on iPhone can't measure with the camera in a web page. Use Apple's Measure app or a tape, then type each length here." : 'This browser cannot measure with the camera. Camera measuring works in Chrome on Android phones with ARCore. Use a tape or a measuring app, then type each length here.'}</div>}
+          </div>
+
+          <section className="panel">
+            <h2>1 · The walls</h2>
+            <div className="small muted" style={{ marginBottom: 8 }}>Stand in the doorway, facing into the room. Measure along the floor, corner to corner.</div>
+            <Len label="Door wall, corner to corner" value={d.width} how={how('width')} ar={ar} prompt="Door wall: tap the floor in one corner, then in the other corner." onChange={(v, h) => { set({ width: v }); mark('width', h); }} min={100} max={1500} />
+            <Len label="Side wall, corner to corner" value={d.depth} how={how('depth')} ar={ar} prompt="Side wall: tap the floor at the corner by the door wall, then at the far corner." onChange={(v, h) => { set({ depth: v }); mark('depth', h); }} min={100} max={1500} />
+            <Len label="Ceiling height" value={d.ceiling} ar={false} hint="The camera only measures along the floor. Use a tape, or leave it empty." onChange={(v) => set({ ceiling: v })} min={180} max={600} />
+          </section>
+
+          <section className="panel">
+            <h2>2 · Doors</h2>
+            {d.doors.map((door) => (
+              <div key={door.id} className="sub-card" onFocus={() => setFocusWall(door.wall)} onPointerDown={() => setFocusWall(door.wall)}>
+                <div className="row between"><strong>{door.label}</strong><button className="link small" onClick={() => set({ doors: d.doors.filter((x) => x.id !== door.id) })}>Remove</button></div>
+                <div className="small muted">Which wall</div>
+                <Seg value={door.wall} options={WALLS.map((w, i) => [i as RoomDoor['wall'], w.replace(' wall', '')])} onChange={(w) => { updDoor(door.id, { wall: w }); setFocusWall(w); }} />
+                <Len label="From the blue corner to the door opening" value={door.offset} how={how(`door:${door.id}:offset`)} ar={ar} prompt="Tap the floor in the corner, then at the edge of the door opening." onChange={(v, h) => { updDoor(door.id, { offset: v ?? 0 }); mark(`door:${door.id}:offset`, h); }} min={0} max={1500} />
+                <Len label="Door opening, frame to frame" value={door.width} how={how(`door:${door.id}:width`)} ar={ar} prompt="Tap the floor at one side of the door frame, then at the other side." onChange={(v, h) => { updDoor(door.id, { width: v ?? 80 }); mark(`door:${door.id}:width`, h); }} min={40} max={300} />
+                <div className="row wrap" style={{ gap: 8, marginTop: 6 }}>
+                  <Seg value={door.swingsIn} options={[[true, 'Opens into the room'], [false, 'Opens out']]} onChange={(v) => updDoor(door.id, { swingsIn: v })} />
+                  <button type="button" className="btn small-btn" onClick={() => updDoor(door.id, { hinge: door.hinge === 'start' ? 'end' : 'start' })}>Flip hinge side</button>
+                </div>
+              </div>
+            ))}
+            <button className="btn" onClick={() => { const id = `door-${Date.now().toString(36)}`; set({ doors: [...d.doors, { id, label: d.doors.length ? `Door ${d.doors.length + 1}` : 'Room door', wall: 0, offset: 10, width: 80, hinge: 'end', swingsIn: true }] }); setFocusWall(0); }}>+ Add a door</button>
+          </section>
+
+          <section className="panel">
+            <h2>3 · Windows <span className="muted small">(optional)</span></h2>
+            {d.windows.map((w, i) => (
+              <div key={w.id} className="sub-card" onPointerDown={() => setFocusWall(w.wall)}>
+                <div className="row between"><strong>Window {i + 1}</strong><button className="link small" onClick={() => set({ windows: d.windows.filter((x) => x.id !== w.id) })}>Remove</button></div>
+                <Seg value={w.wall} options={WALLS.map((x, k) => [k as RoomWindow['wall'], x.replace(' wall', '')])} onChange={(v) => { updWin(w.id, { wall: v }); setFocusWall(v); }} />
+                <Len label="From the blue corner to the window" value={w.offset} how={how(`win:${w.id}:offset`)} ar={ar} prompt="Tap the floor in the corner, then on the floor under the window's edge." onChange={(v, h) => { updWin(w.id, { offset: v ?? 0 }); mark(`win:${w.id}:offset`, h); }} min={0} max={1500} />
+                <Len label="Window width" value={w.width} how={how(`win:${w.id}:width`)} ar={ar} prompt="Tap the floor under one edge of the window, then under the other." onChange={(v, h) => { updWin(w.id, { width: v ?? 100 }); mark(`win:${w.id}:width`, h); }} min={20} max={800} />
+                <Len label="Sill height above the floor" value={w.sill} ar={false} onChange={(v) => updWin(w.id, { sill: v })} min={0} max={300} />
+              </div>
+            ))}
+            <button className="btn" onClick={() => { const id = `win-${Date.now().toString(36)}`; set({ windows: [...d.windows, { id, wall: 2, offset: 50, width: 100, sill: null, bearing: null }] }); setFocusWall(2); }}>+ Add a window</button>
+          </section>
+
+          <section className="panel">
+            <h2>4 · Furniture already there</h2>
+            <div className="small muted" style={{ marginBottom: 8 }}>Add each piece, enter its size, then drag it on the plan to where it stands.</div>
+            {d.fixed.map((f) => (
+              <div key={f.id} className={`sub-card${sel === f.id ? ' selected' : ''}`} onPointerDown={() => { setSel(f.id); setFocusWall(null); }}>
+                <div className="row between">
+                  <input className="name-in" value={f.label} onChange={(e) => updFixed(f.id, { label: e.target.value })} aria-label="Name" />
+                  <span className="row" style={{ gap: 10 }}>
+                    <button className="link small" onClick={() => updFixed(f.id, { rot: (((f.rot + 90) % 360) as FixedItem['rot']) })}>Turn 90°</button>
+                    <button className="link small" onClick={() => set({ fixed: d.fixed.filter((x) => x.id !== f.id) })}>Remove</button>
+                  </span>
+                </div>
+                <Len label="Width (along its front)" value={f.l} how={how(`fixed:${f.id}:l`)} ar={ar} prompt={`${f.label}: tap the floor at one end of its front, then at the other end.`} onChange={(v, h) => { if (v) updFixed(f.id, { l: v }); mark(`fixed:${f.id}:l`, h); }} min={10} max={400} />
+                <Len label="Depth (front to back)" value={f.w} how={how(`fixed:${f.id}:w`)} ar={ar} prompt={`${f.label}: tap the floor at its front, then at its back.`} onChange={(v, h) => { if (v) updFixed(f.id, { w: v }); mark(`fixed:${f.id}:w`, h); }} min={10} max={400} />
+                <Len label="Height" value={f.h} ar={false} onChange={(v) => { if (v) updFixed(f.id, { h: v }); }} min={5} max={400} />
+                {f.kind === 'wardrobe' && (
+                  <Seg value={!!f.frontDoors} options={[[true, 'Swing doors'], [false, 'Sliding doors']]} onChange={(v) => updFixed(f.id, { frontDoors: v ? { count: 2, width: f.l / 2 } : undefined })} />
+                )}
+              </div>
+            ))}
+            <div className="row wrap" style={{ gap: 8 }}>{KINDS.map((k) => <button key={k.kind} className="btn" disabled={!room} onClick={() => addFixed(k)}>+ {k.label}</button>)}</div>
+            {d.fixed.length > 0 && <div className="small muted" style={{ marginTop: 6 }}>New pieces start at our typical size. Replace it with what you measure.</div>}
+          </section>
+
+          <section className="panel">
+            <h2>5 · Floor and lift</h2>
+            <div className="small muted" style={{ marginBottom: 8 }}>Used for the delivery cost: carrying a big item upstairs often costs extra.</div>
+            <div className="field len">
+              <label><span className="lbl">Floor (0 = ground)</span>
+                <span className="inrow"><input inputMode="numeric" value={d.floor ?? ''} onChange={(e) => { const n = parseInt(e.target.value, 10); set({ floor: Number.isFinite(n) && n >= 0 && n < 100 ? n : null }); }} /></span>
+              </label>
+            </div>
+            <Seg value={d.hasLift} options={[[true, 'There is a lift'], [false, 'No lift']]} onChange={(v) => set({ hasLift: v })} />
+          </section>
+
+          <section className="panel">
+            <h2>Done</h2>
+            <div className="row wrap" style={{ gap: 8 }}>
+              <button className="btn primary" disabled={!room} onClick={save}>Save room</button>
+              <button className="btn" disabled={!room} onClick={share}>Send to another device</button>
+              {saved && <button className="btn" onClick={() => { if (confirm('Delete your room from this device?')) { setRoom(null); setD(blank()); } }}>Delete room</button>}
+            </div>
+            {shared && <div className="small" style={{ marginTop: 8, wordBreak: 'break-all' }}>{shared}</div>}
+            <div className="small muted" style={{ marginTop: 8 }}>Your room stays on this device. The link carries the measurements, nothing else.</div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function SharedRoom({ code }: { code: string }) {
+  const setRoom = useApp((s) => s.setRoom);
+  const room = useMemo(() => decodeRoom(code), [code]);
+  if (!room) return <div className="welcome"><div className="welcome-card"><h1>This room link is broken</h1><p className="muted">Send it again from the phone that measured it.</p><a className="btn" href="#/">Back</a></div></div>;
+  return (
+    <div className="welcome">
+      <div className="welcome-card">
+        <h1>A room was sent to you</h1>
+        <div style={{ maxWidth: 420, margin: '12px auto' }}><PlanSvg room={room} item={null} result={null} width={420} /></div>
+        {roomFacts(room).map((f) => <div key={f} className="small">{f}</div>)}
+        <div className="row" style={{ gap: 8, justifyContent: 'center', marginTop: 16 }}>
+          <button className="btn primary large" onClick={() => { setRoom(room); window.location.hash = '#/muat'; }}>Use this room</button>
+          <a className="btn large" href="#/">Not now</a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Welcome() {
+  return (
+    <div className="welcome">
+      <div className="welcome-card">
+        <div className="eyebrow">Muat Tak?</div>
+        <h1>Will it fit your room?</h1>
+        <p className="lead">Measure your room once. Then see any furniture listing in it at its true size, with the delivery cost to your floor, before you pay.</p>
+        <ol className="steps">
+          <li><strong>Measure your room.</strong> With the phone camera on Android, or typed in from a tape or the iPhone Measure app.</li>
+          <li><strong>Pick a listing.</strong> Real IKEA and Lazada items, or add your own from a screenshot.</li>
+          <li><strong>See it in your room.</strong> Walkways, door swings and the ceiling are checked in centimetres.</li>
+        </ol>
+        <div className="row wrap" style={{ gap: 10, justifyContent: 'center', marginTop: 20 }}>
+          <a className="btn primary large" href="#/room">Create your room</a>
+          <a className="btn large" href="#/example">Look around with an example room</a>
+        </div>
+        <div className="small muted" style={{ marginTop: 12 }}>The example room uses typical numbers, not measurements.</div>
+      </div>
+    </div>
+  );
+}
+

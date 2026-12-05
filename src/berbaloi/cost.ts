@@ -1,7 +1,7 @@
 // Berbaloi: the landed cost in MYR. Plain arithmetic on stated, official, estimated and unknown
 // fees. A total with any unknown fee is a "subtotal", never a total.
 import type { Listing, SourceStatus } from '../data/types';
-import type { Route, VerdictState } from '../solver/types';
+
 
 export const BNM_CNY = { rate: 0.6287, date: '4 Dec 2026', source: 'Bank Negara Malaysia middle rate, 12:00 session, 4 Dec 2026 (api.bnm.gov.my)' };
 
@@ -35,7 +35,12 @@ export interface CostResult {
 export interface CostOptions {
   includeAssembly: boolean;
   ikeaZone: 'A' | 'B' | 'C' | null;
-  lepas: VerdictState | null;
+}
+
+/** Where the item is going: from the room the user created. null = not entered yet. 0 = ground floor. */
+export interface Home {
+  floor: number | null;
+  hasLift: boolean | null;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -51,7 +56,7 @@ function ikeaParcelOk(l: Listing): boolean | null {
   return kg <= IKEA.parcel.maxKg && litres <= IKEA.parcel.maxLitres && maxLen <= IKEA.parcel.maxLengthCm;
 }
 
-export function computeCost(l: Listing, route: Route, opt: CostOptions): CostResult {
+export function computeCost(l: Listing, home: Home, opt: CostOptions): CostResult {
   const lines: CostLine[] = [];
   const warnings: string[] = [];
   const sellerQuestions: { original: string; en: string }[] = [];
@@ -82,24 +87,34 @@ export function computeCost(l: Listing, route: Route, opt: CostOptions): CostRes
     lines.push({ id: 'ship', label: 'Shipping', value: l.shipping.value, status: l.shipping.status, source: l.shipping.source ?? 'Listing', note: l.shippingNote });
   }
 
-  // 3. Carrying it upstairs.
-  const noLift = !route.hasLift || opt.lepas === 'no';
-  if (l.platform === 'ikea') {
-    if (route.floor >= IKEA.noLiftFloors[0] && route.floor <= IKEA.noLiftFloors[1] && noLift) {
-      lines.push({ id: 'up', label: `No-lift fee (floor ${route.floor})`, value: IKEA.noLiftFee, status: 'official', source: IKEA_DELIVERY_SRC, note: 'Flat rate for floors 3 to 5 with no lift, paid to the delivery provider.' });
-    } else if (route.floor > IKEA.noLiftFloors[1] && noLift) {
-      lines.push({ id: 'up', label: `Stair carry (floor ${route.floor})`, value: null, status: 'unknown', source: IKEA_DELIVERY_SRC, note: 'IKEA offers stair carry only up to the 5th storey.' });
-      warnings.push(`IKEA will not carry it up the stairs above the 5th storey. You would need to arrange this yourself.`);
+  // 3. Carrying it upstairs. Floor and lift come from the user's room; until entered, this is unknown.
+  const floorName = home.floor === null ? 'your floor' : home.floor === 0 ? 'the ground floor' : `floor ${home.floor}`;
+  if (home.floor === 0) {
+    lines.push({ id: 'up', label: 'Carrying upstairs', value: 0, status: 'estimated', source: 'Your room is on the ground floor', note: 'No stairs to carry it up.' });
+  } else if (home.floor === null || home.hasLift === null) {
+    lines.push({ id: 'up', label: 'Carrying it to your floor', value: null, status: 'unknown', source: 'Floor and lift not entered', note: 'Enter your floor and whether there is a lift in Your room.' });
+  } else if (l.platform === 'ikea') {
+    const { floor, hasLift } = home;
+    if (!hasLift && floor >= IKEA.noLiftFloors[0] && floor <= IKEA.noLiftFloors[1]) {
+      lines.push({ id: 'up', label: `No-lift fee (floor ${floor})`, value: IKEA.noLiftFee, status: 'official', source: IKEA_DELIVERY_SRC, note: 'Flat rate for floors 3 to 5 with no lift, paid to the delivery provider.' });
+    } else if (!hasLift && floor > IKEA.noLiftFloors[1]) {
+      lines.push({ id: 'up', label: `Stair carry (floor ${floor})`, value: null, status: 'unknown', source: IKEA_DELIVERY_SRC, note: 'IKEA offers stair carry only up to the 5th storey.' });
+      warnings.push('IKEA will not carry it up the stairs above the 5th storey. You would need to arrange this yourself.');
     } else {
-      lines.push({ id: 'up', label: 'Carrying upstairs', value: 0, status: 'official', source: IKEA_DELIVERY_SRC, note: route.hasLift ? 'There is a lift.' : 'The no-lift fee starts at the 3rd floor.' });
+      lines.push({ id: 'up', label: 'Carrying upstairs', value: 0, status: 'official', source: IKEA_DELIVERY_SRC,
+        note: hasLift ? `There is a lift. If the item does not fit in it, IKEA charges RM${IKEA.noLiftFee} for floors 3 to 5.` : 'The no-lift fee starts at the 3rd floor.' });
     }
   } else {
-    lines.push({ id: 'up', label: `Carrying it to floor ${route.floor}`, value: l.upstairsFee.value, status: l.upstairsFee.status, source: l.upstairsFee.source ?? 'Listing' });
-    if (l.upstairsFee.value === null) {
-      sellerQuestions.push(l.platform === 'taobao'
-        ? { original: `请问送货到${route.floor}楼（没有电梯）需要另外收费吗？大概多少钱？`, en: `Is there an extra charge to deliver to floor ${route.floor} (no lift)? Roughly how much?` }
-        : { original: `Boleh hantar sampai tingkat ${route.floor} (tiada lif)? Ada caj tambahan, berapa?`, en: `Can you deliver to floor ${route.floor} (no lift)? Is there an extra charge, and how much?` });
-    }
+    lines.push({ id: 'up', label: `Carrying it to ${floorName}`, value: l.upstairsFee.value, status: l.upstairsFee.status, source: l.upstairsFee.source ?? 'Listing' });
+  }
+  if (l.platform !== 'ikea' && home.floor !== 0 && l.upstairsFee.value === null) {
+    const lift = home.hasLift === null ? '' : home.hasLift ? ' (ada lif)' : ' (tiada lif)';
+    const liftEn = home.hasLift === null ? '' : home.hasLift ? ' (there is a lift)' : ' (no lift)';
+    const liftZh = home.hasLift === null ? '' : home.hasLift ? '（有电梯）' : '（没有电梯）';
+    const fl = home.floor === null ? null : home.floor;
+    sellerQuestions.push(l.platform === 'taobao'
+      ? { original: `请问送货到${fl === null ? '楼上' : `${fl}楼`}${liftZh}需要另外收费吗？大概多少钱？`, en: `Is there an extra charge to deliver to ${floorName}${liftEn}? Roughly how much?` }
+      : { original: `Boleh hantar sampai ${fl === null ? 'tingkat atas' : `tingkat ${fl}`}${lift}? Ada caj tambahan, berapa?`, en: `Can you deliver to ${floorName}${liftEn}? Is there an extra charge, and how much?` });
   }
 
   // 4. Assembly, if wanted.
@@ -107,8 +122,6 @@ export function computeCost(l: Listing, route: Route, opt: CostOptions): CostRes
     if (l.platform === 'ikea' && l.price.value !== null) lines.push({ id: 'asm', label: 'Assembly service (10%)', value: round2(l.price.value * 0.1), status: 'official', source: IKEA_DELIVERY_SRC });
     else lines.push({ id: 'asm', label: 'Assembly', value: l.assemblyFee.value, status: l.assemblyFee.status, source: l.assemblyFee.source ?? 'Listing' });
   }
-
-  if (opt.lepas === 'no') warnings.push('Lepas found no way up for a box. Ask the seller what happens, and who pays, if it cannot be delivered to your door.');
 
   for (const m of l.missing) sellerQuestions.push(m.askSeller);
 

@@ -232,3 +232,63 @@ a:hover { text-decoration: underline; }
 button.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; }
 button.link:hover { text-decoration: underline; }
 .src.ai { color: #6e3fc9; background: #f3edff; border-color: #ded0fb; }
+
+/* ---------- two verdicts ---------- */
+.tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.placeholder-banner a { color: inherit; font-weight: 600; }
+
+/* ---------- welcome ---------- */
+.welcome { min-height: 100%; display: grid; place-items: center; padding: 32px 20px; background: var(--bg); overflow: auto; }
+.welcome-card { max-width: 640px; text-align: center; }
+.welcome .eyebrow { font-size: 17px; font-weight: 600; color: var(--accent); letter-spacing: -0.01em; }
+.welcome h1 { font-size: clamp(36px, 7vw, 56px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin: 6px 0 14px; }
+.welcome .lead { font-size: clamp(17px, 2.4vw, 21px); color: var(--ink-2); line-height: 1.4; margin: 0 auto; max-width: 560px; }
+.welcome .steps { text-align: left; margin: 24px auto 0; padding: 0; list-style: none; counter-reset: s; max-width: 520px; }
+.welcome .steps li { counter-increment: s; position: relative; padding: 12px 0 12px 44px; border-top: 1px solid var(--line-2); font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+.welcome .steps li strong { color: var(--ink); }
+.welcome .steps li::before { content: counter(s); position: absolute; left: 0; top: 11px; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; display: grid; place-items: center; }
+
+/* ---------- room editor ---------- */
+.editor { display: grid; grid-template-rows: auto 1fr; height: 100%; }
+.editor-body { display: grid; grid-template-columns: minmax(0, 1fr) 460px; min-height: 0; }
+.editor-plan { padding: 24px; overflow: auto; display: flex; flex-direction: column; gap: 8px; align-items: stretch; background: linear-gradient(#fbfbfd, #eef0f3); }
+.editor-plan svg { max-width: 620px; margin: 0 auto; }
+.plan-empty { display: grid; place-items: center; text-align: center; min-height: 280px; border: 2px dashed var(--line); border-radius: var(--radius); padding: 24px; gap: 6px; }
+.editor-steps { overflow-y: auto; padding: 18px 20px 60px; background: var(--bg); border-left: 1px solid var(--line-2); }
+.editor .panel h2 { font-size: 17px; text-transform: none; letter-spacing: -0.01em; color: var(--ink); }
+.editor .how { background: #eef5ff; }
+.field.len { margin: 10px 0; }
+.field.len label { display: block; }
+.field.len .lbl { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
+.field.len .inrow { display: flex; align-items: center; gap: 8px; }
+.field.len input { font: inherit; font-size: 17px; width: 120px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font-variant-numeric: tabular-nums; }
+.field.len input:focus { outline: 3px solid rgba(0, 113, 227, 0.35); border-color: var(--accent); }
+.field.len .unit { color: var(--ink-2); font-size: 14px; }
+.btn.cam { margin-top: 6px; background: #e8f1fd; color: var(--accent-ink); }
+.btn.small-btn { padding: 6px 12px; font-size: 13px; }
+.segmented.small-seg { flex-wrap: wrap; margin: 4px 0; }
+.segmented.small-seg button { font-size: 13px; padding: 6px 10px; }
+.sub-card { border: 1px solid var(--line-2); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+.sub-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.name-in { font: inherit; font-weight: 600; font-size: 15px; border: 0; border-bottom: 1px dashed var(--line); background: transparent; padding: 2px 0; width: 50%; color: var(--ink); }
+button.link { background: none; border: 0; color: var(--accent-ink); cursor: pointer; padding: 0; font: inherit; }
+
+@media (max-width: 860px) {
+  .editor { height: auto; min-height: 100%; }
+  .editor-body { grid-template-columns: 1fr; }
+  .editor-plan { position: sticky; top: 52px; z-index: 2; padding: 10px 12px; max-height: 40vh; box-shadow: 0 1px 0 var(--line-2); }
+  .editor-plan svg { max-height: calc(40vh - 60px); }
+  .plan-empty { min-height: 120px; }
+  .editor-steps { border-left: 0; padding: 14px 12px 80px; overflow: visible; }
+  .editor .topbar { grid-template-columns: auto 1fr auto; }
+}
+
+/* ---------- camera measuring overlay (shown over the camera during the AR session) ---------- */
+.ar-overlay { position: fixed; inset: 0; z-index: 2147483600; color: #fff; font-family: var(--font); pointer-events: auto; display: flex; flex-direction: column; justify-content: space-between; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.ar-top { padding: 18px 18px 0; background: linear-gradient(rgba(0, 0, 0, 0.45), transparent); padding-bottom: 30px; }
+.ar-prompt { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+.ar-status { font-size: 15px; margin-top: 6px; opacity: 0.92; }
+.ar-reading { align-self: center; font-size: 56px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.ar-bar { display: flex; gap: 10px; justify-content: center; padding: 18px 18px 30px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.45)); }
+.ar-btn { font: inherit; font-size: 17px; font-weight: 600; border: 0; border-radius: 980px; padding: 12px 20px; background: rgba(255, 255, 255, 0.92); color: #1d1d1f; text-shadow: none; }
+.ar-btn.primary { background: #0a84ff; color: #fff; }
