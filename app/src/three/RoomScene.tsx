@@ -167,7 +167,7 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
           </Html>
         </group>
       )}
-      {result.walkways.filter((w) => w.pinch && w.width !== null).map((w) => (
+      {result.walkways.filter((w) => w.pinch && w.width !== null && (w === result.narrowest || w.state !== 'green')).map((w) => (
         <WalkwayMark key={w.target} pinch={w.pinch!} width={w.width!} state={w.state} target={w.target} rects={rects} room={room} />
       ))}
       <OrbitControls makeDefault enabled={!dragging} target={[room.width / 2, 0, -room.depth / 2]} maxPolarAngle={Math.PI / 2.2} minDistance={200} maxDistance={1400} />

@@ -176,7 +176,7 @@ function widestFrom(g: Grid, starts: number[]): { best: Float32Array; prev: Int3
   const swap = (a: number, b: number) => { [hv[a], hv[b]] = [hv[b], hv[a]]; [hi[a], hi[b]] = [hi[b], hi[a]]; };
   const push = (i: number, v: number) => { hv.push(v); hi.push(i); let k = hv.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (hv[p] >= hv[k]) break; swap(p, k); k = p; } };
   const pop = (): number => { const top = hi[0]; const lv = hv.pop() as number, li = hi.pop() as number; if (hv.length) { hv[0] = lv; hi[0] = li; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < hv.length && hv[l] > hv[m]) m = l; if (r < hv.length && hv[r] > hv[m]) m = r; if (m === k) break; swap(m, k); k = m; } } return top; };
-  for (const s of starts) if (g.clear[s] > 0) { best[s] = g.clear[s]; push(s, best[s]); }
+  for (const s of starts) if (g.clear[s] > 0) { best[s] = 1e9; push(s, best[s]); }
   const done = new Uint8Array(g.nx * g.ny);
   while (hv.length) {
     const i = pop();
@@ -223,10 +223,13 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
   const g = clearanceGrid(room, items.map((i) => i.rect));
   const doorZones = roomDoorSwings(room).length ? room.doors.map((d) => {
     const [sx, sy] = wallStart(room, d.wall), [tx, ty] = WALL_T[d.wall], [nx, ny] = WALL_N[d.wall];
-    const a = [sx + tx * d.offset, sy + ty * d.offset], b = [a[0] + tx * d.width + nx * 15, a[1] + ty * d.width + ny * 15];
+    // Start from the area just inside the door (its swing zone): the doorway itself is not a walkway.
+    const a = [sx + tx * d.offset, sy + ty * d.offset], b = [a[0] + tx * d.width + nx * d.width * 0.6, a[1] + ty * d.width + ny * d.width * 0.6];
     return { x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]) };
   }) : [];
   const starts = doorZones.flatMap((z) => cellsIn(g, z, room));
+  const isStart = new Uint8Array(g.nx * g.ny);
+  for (const c of starts) isStart[c] = 1;
   const { best, prev } = widestFrom(g, starts);
 
   const targets: { name: string; zone: Rect }[] = room.fixed.map((f) => ({ name: f.kind === 'bed' ? 'the bed' : `the ${f.label.toLowerCase()}`, zone: accessZone(f) }));
@@ -243,8 +246,9 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
     for (const c of cells) if (best[c] > v) { v = best[c]; bestCell = c; }
     if (bestCell === -1 || v <= 5) return { target: name, width: null, state: 'blocked' as const };
     // Walk back to find where the path is narrowest: that is the pinch to draw.
-    let pinch = bestCell, pv = g.clear[bestCell];
-    for (let c = bestCell; c !== -1; c = prev[c]) if (g.clear[c] < pv) { pv = g.clear[c]; pinch = c; }
+    let pinch = bestCell, pv = Infinity;
+    for (let c = bestCell; c !== -1; c = prev[c]) if (!isStart[c] && g.clear[c] < pv) { pv = g.clear[c]; pinch = c; }
+    if (pv === Infinity) pv = g.clear[bestCell];
     const width = Math.round((2 * v) / CELL) * CELL;
     const px = (pinch % g.nx + 0.5) * CELL, py = (Math.floor(pinch / g.nx) + 0.5) * CELL;
     return { target: name, width, state: walkwayState(width, thresholds), pinch: { x: px, y: py, r: pv } };
