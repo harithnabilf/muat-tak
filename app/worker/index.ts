@@ -4,8 +4,10 @@
 //   GET  /api/health  -> { ok, providers }
 //   POST /api/read    -> { raw, provider, model, cached }   body: { images?: dataURL[], text?, url? }
 //   POST /api/plan    -> { raw, provider, model, cached }   body: { image: dataURL }   (a floor plan)
+//   /api/share        screenshots shared from an iPhone shortcut, held briefly (worker/share.ts)
 // Deploy with tools/deploy-reader.sh (from the repo root).
 import { type AnswerCache, HttpError, type ReadOutput, ReaderCore } from '../server/core.ts';
+import { type ShareStore, shareRoute } from './share.ts';
 
 interface RateLimit { limit(o: { key: string }): Promise<{ success: boolean }> }
 interface WorkerEnv {
@@ -13,6 +15,7 @@ interface WorkerEnv {
   MISTRAL_API_KEY?: string;
   OPENROUTER_API_KEY?: string;
   LIMIT?: RateLimit; // Cloudflare rate-limit binding: a few reads a minute per visitor
+  SHARES?: ShareStore; // Workers KV namespace for screenshots shared from iPhone (kept 15 minutes)
 }
 
 // Only the public site and a local dev server may call it from a browser.
@@ -31,7 +34,7 @@ let reader: ReaderCore | null = null;
 
 function cors(origin: string | null): Record<string, string> {
   if (!origin || !ORIGINS.some((o) => o.test(origin))) return {};
-  return { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' };
+  return { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' };
 }
 
 function send(status: number, body: unknown, headers: Record<string, string>): Response {
@@ -68,6 +71,8 @@ export default {
         if (typeof body !== 'object' || body === null) throw new HttpError(400, 'Send a JSON object.');
         return send(200, plan ? await reader.readPlan(body.image) : await reader.read({ images: body.images, text: body.text, url: body.url }), h);
       }
+      const shared = await shareRoute(req, path, env.SHARES, h, () => allowed(env, req.headers.get('cf-connecting-ip') ?? 'unknown'));
+      if (shared) return shared;
       return send(404, { error: 'Not found' }, h);
     } catch (e) {
       const status = e instanceof HttpError ? e.status : e instanceof SyntaxError ? 400 : 500;
