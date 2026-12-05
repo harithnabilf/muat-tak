@@ -10,7 +10,17 @@ export interface Hi3DModel {
   notes?: string;
 }
 
-export const HI3D_MODELS: Hi3DModel[] = [];
+export const HI3D_MODELS: Hi3DModel[] = [
+  {
+    listingId: 'lazada-unico-alisa',
+    glb: 'models/unico-alisa-hi3d.glb',
+    process: [],
+    hi3dLink: 'https://www.hi3d.ai/3d-model/8119e984dfb0426e84fd3ecb8e8063a3',
+    hi3dModel: 'v3.0 quality',
+    credits: 45,
+    notes: "Made on 5 Dec 2026 from one photo: the seller's own product picture on the Lazada listing. Hi3D returned 2 million triangles and 8192 px textures (47 MB); we simplified it to 59,000 triangles with 1024 px WebP textures and meshopt compression (0.39 MB) so it loads on a phone.",
+  },
+];
 
 export const HI3D_WORKFLOW = [
   'Pick the listing\'s cleanest product photo (plain background, whole item in frame).',

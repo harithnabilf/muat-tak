@@ -143,6 +143,7 @@ LISTINGS.push(
       ASK_BOX,
     ],
     colour: '#4a4c51',
+    model: { glb: 'models/unico-alisa-hi3d.glb', hi3dLink: 'https://www.hi3d.ai/3d-model/8119e984dfb0426e84fd3ecb8e8063a3' },
   },
   {
     ...lazadaCommon,
