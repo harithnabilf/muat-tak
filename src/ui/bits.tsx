@@ -55,7 +55,7 @@ export const fmtCm = (n: number | null | undefined) => (n === null || n === unde
 
 export function KindIcon({ kind, size = 28 }: { kind: string; size?: number }) {
   const s = { width: size, height: size };
-  const common = { fill: 'none', stroke: '#1d1d1f', strokeWidth: 1.6, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+  const common = { fill: 'none', stroke: '#0a0a0a', strokeWidth: 1.6, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
   if (kind === 'sofa') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M6 14v-3a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v3M4 15a2 2 0 0 1 4 0v3h16v-3a2 2 0 0 1 4 0v8H4zM7 23v2M25 23v2" /></svg>;
   if (kind === 'wardrobe') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M8 4h16v22H8zM16 4v22M14 14v3M18 14v3M9 26v2M23 26v2" /></svg>;
   if (kind === 'bookcase') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M9 3h14v26H9zM9 10h14M9 16h14M9 22h14" /></svg>;

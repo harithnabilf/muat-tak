@@ -1,0 +1,39 @@
+/* /models page, laid out on the 12-column grid (grid.css). */
+.models { min-height: 100%; background: var(--bg); }
+.models-main { padding-top: clamp(28px, 5vw, 64px); padding-bottom: 96px; max-width: 1320px; }
+.models h1 { font-size: clamp(36px, 5.4vw, 64px); font-weight: 500; letter-spacing: -0.045em; line-height: 1.02; margin: 0; text-wrap: balance; }
+.m-tag { display: inline-flex; align-items: center; height: 30px; padding: 0 13px; border-radius: 99px; background: var(--sand); color: var(--gold); font-size: 13px; font-weight: 500; margin-bottom: 16px; }
+.m-lead { font-size: clamp(16px, 1.6vw, 20px); line-height: 1.55; color: var(--ink-2); margin: 18px 0 0; max-width: 62ch; }
+.m-stat { height: 100%; background: #fff; border: 1px solid var(--line-2); border-radius: 20px; padding: 16px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px; }
+.m-stat b { font-family: var(--mono); font-size: clamp(28px, 3vw, 40px); font-weight: 400; letter-spacing: -0.05em; line-height: 1; }
+.m-stat span { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+.m-stat.wide b { font-family: var(--font); font-weight: 600; font-size: 20px; letter-spacing: -0.02em; color: var(--gold); }
+.models-body { margin-top: clamp(24px, 4vw, 48px); }
+.models .panel { margin: 0; }
+.m-flow h2 { margin-bottom: 14px; }
+.m-flow ol { list-style: none; margin: 0; padding: 0; }
+.m-flow li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; padding: 12px 0; border-top: 1px solid var(--line-2); }
+.m-flow li:first-child { border-top: 0; padding-top: 0; }
+.m-flow li span { font-family: var(--mono); font-size: 12.5px; color: var(--gold); padding-top: 2px; }
+.m-flow li p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.m-card { height: 100%; display: flex; flex-direction: column; gap: 12px; }
+.m-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.m-card-head strong { font-size: 18px; letter-spacing: -0.02em; line-height: 1.25; }
+.m-card-head .btn { flex: none; }
+.viewer { position: relative; height: clamp(280px, 46vw, 480px); border-radius: 16px; overflow: hidden; background: radial-gradient(110% 90% at 50% 0%, #e6eef6, #f3f3f1 60%, #ecebe7); }
+.m-card.compact .viewer { height: clamp(240px, 28vw, 300px); }
+.viewer-note { position: absolute; left: 12px; right: 12px; bottom: 10px; color: var(--ink-2); background: rgba(255, 255, 255, 0.8); border-radius: 10px; padding: 5px 9px; backdrop-filter: blur(8px); width: fit-content; max-width: calc(100% - 24px); }
+.viewer-note.off { color: var(--close); }
+.m-thumbs figure { margin: 0; }
+.m-thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--line-2); }
+.m-thumbs figcaption { font-size: 11.5px; color: var(--ink-2); margin-top: 4px; }
+.m-notes { margin: 0; }
+.models-more { margin-top: clamp(48px, 7vw, 96px); }
+.m-more-head { margin-bottom: 24px; }
+.m-more-head h2 { font-size: clamp(28px, 3.6vw, 44px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; margin: 0; }
+.m-more-head p { margin: 0; font-size: 15px; line-height: 1.5; }
+@media (max-width: 520px) { .models .topbar .center { display: none; } }
+@media (max-width: 520px) {
+  .models .topbar { grid-template-columns: 1fr auto; position: sticky; height: 56px; padding: 0 14px; }
+  .models .topbar .logo-link small { display: none; }
+}

@@ -130,7 +130,7 @@ function WalkwayMark({ pinch, width, state, target, rects, room }: { pinch: { x:
 
 /** The id the new listing item is selected by; room furniture uses its own id. */
 export const NEW_ITEM = 'item';
-const SELECT_BLUE = '#0071e3';
+const SELECT_BLUE = '#a0701f';
 const FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 /** A press turns into a drag only after this much travel, so a tap just selects (HIG: about 3 pt). */
 const DRAG_START_PX = 4;
