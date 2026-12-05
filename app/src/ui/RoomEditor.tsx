@@ -1,18 +1,15 @@
-// "Create your room": the user's own room, measured with the phone camera (Android Chrome), with Apple's
-// Measure app (iPhone, typed in here), from a photo with an A4 sheet as the ruler (any phone), or typed
-// from a tape. Every length says how it was measured. The plan updates as you type, so a wrong wall or
-// corner is visible at once. A share link moves the room to another device.
+// "Create your room": the user's own room, typed in from a tape measure or filled in from a floor plan.
+// Every length says where it came from. The plan updates as you type, so a wrong wall or corner is
+// visible at once. A share link moves the room to another device.
 import { useMemo, useState } from 'react';
-import { measureWithCamera, useArSupport } from '../ar/measure';
 import type { FixedItem, MeasuredHow, Room, RoomDoor, RoomWindow } from '../data/types';
-import { PhotoMeasure } from '../photo/PhotoMeasure';
 import { PlanImport } from '../plan/PlanImport';
 import type { ConfirmedPlan } from '../plan/PlanConfirm';
 import { evaluateRoom, findBestSpot, footprint } from '../muat/roomChecks';
 import { useApp } from '../store';
 import { CenteredPage } from './bits';
 import { PlanSvg, wallStart } from './PlanSvg';
-import { decodeRoom, encodeRoom, exampleKeys, measuredSummary, roomFacts } from '../data/roomShare';
+import { currentMarks, decodeRoom, encodeRoom, exampleKeys, measuredSummary, roomFacts } from '../data/roomShare';
 
 export { roomFacts };
 
@@ -25,19 +22,17 @@ const blank = (): Draft => ({
   doors: [], windows: [], fixed: [], schema: 2,
 });
 
-/** A room saved before example sizes were tracked: every length in it was typed, so say so. */
+/** A saved room, brought up to date: lengths from the removed camera measuring count as typed, and in a
+ * room saved before example sizes were tracked every length was typed, so say so. */
 function upgrade(r: Room): Draft {
-  if (r.schema === 2) return { ...r };
-  const measured: Record<string, MeasuredHow> = { ...(r.measured ?? {}) };
+  const measured = currentMarks(r.measured);
+  if (r.schema === 2) return { ...r, measured };
   for (const k of exampleKeys(r)) measured[k] ??= 'typed';
   return { ...r, measured, schema: 2 };
 }
 
 const WALLS = ['Door wall', 'Right wall', 'Far wall', 'Left wall'];
 const wallLen = (d: { width: number | null; depth: number | null }, w: number) => (w % 2 === 0 ? d.width : d.depth) ?? 0;
-
-/** iPhone, or an iPad (which says it is a Mac but has a touch screen). */
-const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 function toRoom(d: Draft): Room | null {
   if (!d.width || !d.depth) return null;
@@ -51,22 +46,15 @@ function toRoom(d: Draft): Room | null {
 }
 
 const HOW_LABEL: Record<MeasuredHow, [string, string, string]> = {
-  camera: ['camera', 'measured', 'Measured with the phone camera'],
-  'measure-app': ['Measure app', 'app', "Measured with Apple's Measure app and typed in"],
-  photo: ['photo', 'stated', 'Measured from a photo with an A4 sheet: approximate, check tight spots with a tape'],
   plan: ['plan', 'stated', 'From a floor plan: plan sizes are nominal (often to the middle of the walls), check tight spots with a tape'],
   typed: ['typed', 'stated', 'Typed in by you'],
 };
 const EXAMPLE_LABEL: [string, string, string] = ['example', 'placeholder', 'Our typical size, not measured. Replace it with what you measure.'];
 
-// ---------- a length field with optional camera and photo buttons ----------
-function Len({ label, value, onChange, how, ar, prompt, hint, photo, typedAs = 'typed', example, required, min = 1, max = 2000 }: {
+// ---------- a length field that says where its number came from ----------
+function Len({ label, value, onChange, how, hint, example, required, min = 1, max = 2000 }: {
   label: string; value: number | null; onChange: (v: number | null, how: MeasuredHow) => void;
-  how?: MeasuredHow; ar: boolean | null; prompt?: string; hint?: string;
-  /** Where to tape the A4 sheet for this length (it must lie on that surface); no photo button without it. */
-  photo?: string;
-  /** What a typed value counts as: 'measure-app' when the user said they are reading Apple's Measure app. */
-  typedAs?: MeasuredHow;
+  how?: MeasuredHow; hint?: string;
   /** The value starts at our example size: with no `how`, it is shown as "example", not "typed". */
   example?: boolean;
   /** Can't be emptied (a door always has a width): clearing it keeps the value and asks for one. */
@@ -75,7 +63,6 @@ function Len({ label, value, onChange, how, ar, prompt, hint, photo, typedAs = '
 }) {
   const [text, setText] = useState<string | null>(null);
   const [err, setErr] = useState('');
-  const [photoOpen, setPhotoOpen] = useState(false);
   const shown = text ?? (value === null ? '' : String(Math.round(value * 10) / 10));
   const commit = (s: string) => {
     // Leaving the field without editing it changes nothing (an example stays an example).
@@ -90,19 +77,7 @@ function Len({ label, value, onChange, how, ar, prompt, hint, photo, typedAs = '
     setErr('');
     // Retyped the same number: keep how it was measured, unless it was our example (now it's theirs).
     if (value !== null && how && s.trim() === String(Math.round(value * 10) / 10)) return;
-    onChange(n, typedAs);
-  };
-  const camera = async () => {
-    setErr('');
-    try {
-      const cm = await measureWithCamera(prompt ?? `Measure: ${label.toLowerCase()}`);
-      if (cm !== null) {
-        if (cm < min || cm > max) setErr(`The camera read ${Math.round(cm)} cm, outside ${min}–${max} cm. Try again.`);
-        else onChange(cm, 'camera');
-      }
-    } catch (e) {
-      setErr(`Couldn't start the camera: ${e instanceof Error ? e.message : String(e)}`);
-    }
+    onChange(n, 'typed');
   };
   return (
     <div className="field len">
@@ -117,18 +92,8 @@ function Len({ label, value, onChange, how, ar, prompt, hint, photo, typedAs = '
           })()}
         </span>
       </label>
-      {(ar || photo) && (
-        <span className="row wrap" style={{ gap: 6 }}>
-          {ar && <button type="button" className="btn cam" onClick={camera}>Measure with camera</button>}
-          {photo && <button type="button" className="btn cam" onClick={() => { setErr(''); setPhotoOpen(true); }}>Measure from a photo</button>}
-        </span>
-      )}
       {hint && <div className="small muted">{hint}</div>}
       {err && <div className="small" style={{ color: 'var(--no)' }}>{err}</div>}
-      {photoOpen && photo && (
-        <PhotoMeasure title={label} where={photo} min={min} max={max} onClose={() => setPhotoOpen(false)}
-          onUse={(cm) => { setPhotoOpen(false); setText(null); onChange(cm, 'photo'); }} />
-      )}
     </div>
   );
 }
@@ -158,19 +123,6 @@ export function RoomEditor() {
   const [planOpen, setPlanOpen] = useState(() => window.location.hash.includes('?plan'));
   const closePlan = () => { setPlanOpen(false); if (window.location.hash.includes('?plan')) history.replaceState(null, '', '#/room'); };
   const [note, setNote] = useState('');
-  const ar = useArSupport();
-  const ios = isIOS();
-  // On iPhone the user says whether typed lengths come from Apple's Measure app or a tape. Until they
-  // say, typed lengths are just "typed". Changing the answer relabels the lengths already typed.
-  const [typedFrom, setTypedFromState] = useState<'measure-app' | 'typed' | null>(() => {
-    const v = Object.values(saved?.measured ?? {});
-    return v.includes('measure-app') ? 'measure-app' : null;
-  });
-  const typedAs: MeasuredHow = typedFrom ?? 'typed';
-  const setTypedFrom = (t: 'measure-app' | 'typed') => {
-    setTypedFromState(t);
-    setD((x) => ({ ...x, measured: Object.fromEntries(Object.entries(x.measured ?? {}).map(([k, v]) => [k, v === 'typed' || v === 'measure-app' ? t : v])) }));
-  };
 
   const set = (patch: Partial<Draft>) => { setNote(''); setD((x) => ({ ...x, ...patch })); };
   const mark = (key: string, how: MeasuredHow) => setD((x) => ({ ...x, measured: { ...(x.measured ?? {}), [key]: how } }));
@@ -277,34 +229,14 @@ export function RoomEditor() {
           <button className="btn plan-btn" onClick={() => setPlanOpen(true)}>Start from a floor plan <span className="muted small">AI reads it, you check it</span></button>
           {note && <div className="panel small" role="status" style={{ background: 'var(--yes-bg)' }}>{note}</div>}
           {planOpen && <PlanImport onImport={importPlan} onClose={closePlan} />}
-          <div className="panel how">
-            {ar === null ? <div className="small muted">Checking whether this phone can measure with its camera…</div>
-              : ar ? <div className="small"><strong>This phone can measure with its camera.</strong> Tap "Measure with camera", point at the floor, then tap where the length starts and where it ends. Phone measurements can be off by a few centimetres, so check a tight spot with a tape. Heights can be measured from a photo.</div>
-              : ios ? (
-                <div className="small">
-                  <strong>On iPhone, measure with Apple's Measure app.</strong> It's built into iPhone and uses the camera the same way. Safari doesn't let a web page do this itself, so you read the length there and type it here.
-                  <ol className="how-steps">
-                    <li>Open <strong>Measure</strong> (swipe down on the Home Screen and search "Measure").</li>
-                    <li>Move the iPhone slowly until it finds the floor or wall.</li>
-                    <li>Aim the dot at where the length starts and tap <strong>+</strong>. Aim at where it ends and tap <strong>+</strong> again.</li>
-                    <li>Type the length it shows into the field here.</li>
-                  </ol>
-                  <div className="row wrap" style={{ gap: 8, marginTop: 6 }}>
-                    <span className="muted">I'm typing lengths from:</span>
-                    <Seg value={typedFrom} options={[['measure-app', 'Measure app'], ['typed', 'A tape']]} onChange={setTypedFrom} />
-                  </div>
-                  <div style={{ marginTop: 6 }}>No Measure app, or a wall too long for it? Use <strong>Measure from a photo</strong>: tape an A4 sheet on the wall and take one photo.</div>
-                </div>
-              )
-              : <div className="small"><strong>Type the measurements in, or measure from a photo.</strong> This browser cannot measure with the camera (that works in Chrome on Android phones with ARCore). Use a tape, or tap "Measure from a photo" and use a sheet of A4 paper on the wall as the ruler.</div>}
-          </div>
+          <div className="panel how small"><strong>Measure with a tape</strong> and type each length in cm.</div>
 
           <section className="panel">
             <h2>1 · The walls</h2>
             <div className="small muted" style={{ marginBottom: 8 }}>Stand in the doorway, facing into the room. Measure along the floor, corner to corner.</div>
-            <Len label="Door wall, corner to corner" value={d.width} how={how('width')} ar={ar} typedAs={typedAs} photo="the door wall, low down, about halfway along" prompt="Door wall: tap the floor in one corner, then in the other corner." onChange={(v, h) => { set({ width: v }); mark('width', h); }} min={100} max={1500} />
-            <Len label="Side wall, corner to corner" value={d.depth} how={how('depth')} ar={ar} typedAs={typedAs} photo="the side wall, low down, about halfway along" prompt="Side wall: tap the floor at the corner by the door wall, then at the far corner." onChange={(v, h) => { set({ depth: v }); mark('depth', h); }} min={100} max={1500} />
-            <Len label="Ceiling height" value={d.ceiling} how={how('ceiling')} ar={false} typedAs={typedAs} photo="any wall, about halfway up, so the photo shows the floor and the ceiling" hint={ar ? 'The camera only measures along the floor. Use a photo or a tape, or leave it empty.' : 'Optional. Leave it empty if you can’t measure it.'} onChange={(v, h) => { set({ ceiling: v }); mark('ceiling', h); }} min={180} max={600} />
+            <Len label="Door wall, corner to corner" value={d.width} how={how('width')} onChange={(v, h) => { set({ width: v }); mark('width', h); }} min={100} max={1500} />
+            <Len label="Side wall, corner to corner" value={d.depth} how={how('depth')} onChange={(v, h) => { set({ depth: v }); mark('depth', h); }} min={100} max={1500} />
+            <Len label="Ceiling height" value={d.ceiling} how={how('ceiling')} hint="Optional. Leave it empty if you can’t measure it." onChange={(v, h) => { set({ ceiling: v }); mark('ceiling', h); }} min={180} max={600} />
           </section>
 
           <section className="panel">
@@ -314,8 +246,8 @@ export function RoomEditor() {
                 <div className="row between"><strong>{door.label}</strong><button className="link small" onClick={() => set({ doors: d.doors.filter((x) => x.id !== door.id) })}>Remove</button></div>
                 <div className="small muted">Which wall</div>
                 <Seg value={door.wall} options={WALLS.map((w, i) => [i as RoomDoor['wall'], w.replace(' wall', '')])} onChange={(w) => { updDoor(door.id, { wall: w }); setFocusWall(w); }} />
-                <Len label="From the blue corner to the door opening" value={door.offset} how={how(`door:${door.id}:offset`)} ar={ar} typedAs={typedAs} photo={`the ${WALLS[door.wall].toLowerCase()}, between the corner and the door`} prompt="Tap the floor in the corner, then at the edge of the door opening." example required onChange={(v, h) => { if (v !== null) { updDoor(door.id, { offset: v }); mark(`door:${door.id}:offset`, h); } }} min={0} max={1500} />
-                <Len label="Door opening, frame to frame" value={door.width} how={how(`door:${door.id}:width`)} ar={ar} typedAs={typedAs} photo={`the ${WALLS[door.wall].toLowerCase()}, beside the door`} prompt="Tap the floor at one side of the door frame, then at the other side." example required onChange={(v, h) => { if (v !== null) { updDoor(door.id, { width: v }); mark(`door:${door.id}:width`, h); } }} min={40} max={300} />
+                <Len label="From the blue corner to the door opening" value={door.offset} how={how(`door:${door.id}:offset`)} example required onChange={(v, h) => { if (v !== null) { updDoor(door.id, { offset: v }); mark(`door:${door.id}:offset`, h); } }} min={0} max={1500} />
+                <Len label="Door opening, frame to frame" value={door.width} how={how(`door:${door.id}:width`)} example required onChange={(v, h) => { if (v !== null) { updDoor(door.id, { width: v }); mark(`door:${door.id}:width`, h); } }} min={40} max={300} />
                 <div className="row wrap" style={{ gap: 8, marginTop: 6 }}>
                   <Seg value={door.swingsIn} options={[[true, 'Opens into the room'], [false, 'Opens out']]} onChange={(v) => updDoor(door.id, { swingsIn: v })} />
                   <button type="button" className="btn small-btn" onClick={() => updDoor(door.id, { hinge: door.hinge === 'start' ? 'end' : 'start' })}>Flip hinge side</button>
@@ -331,9 +263,9 @@ export function RoomEditor() {
               <div key={w.id} className="sub-card" onPointerDown={() => setFocusWall(w.wall)}>
                 <div className="row between"><strong>Window {i + 1}</strong><button className="link small" onClick={() => set({ windows: d.windows.filter((x) => x.id !== w.id) })}>Remove</button></div>
                 <Seg value={w.wall} options={WALLS.map((x, k) => [k as RoomWindow['wall'], x.replace(' wall', '')])} onChange={(v) => { updWin(w.id, { wall: v }); setFocusWall(v); }} />
-                <Len label="From the blue corner to the window" value={w.offset} how={how(`win:${w.id}:offset`)} ar={ar} typedAs={typedAs} photo={`the ${WALLS[w.wall].toLowerCase()}, between the corner and the window`} prompt="Tap the floor in the corner, then on the floor under the window's edge." example required onChange={(v, h) => { if (v !== null) { updWin(w.id, { offset: v }); mark(`win:${w.id}:offset`, h); } }} min={0} max={1500} />
-                <Len label="Window width" value={w.width} how={how(`win:${w.id}:width`)} ar={ar} typedAs={typedAs} photo={`the ${WALLS[w.wall].toLowerCase()}, just below the window`} prompt="Tap the floor under one edge of the window, then under the other." example required onChange={(v, h) => { if (v !== null) { updWin(w.id, { width: v }); mark(`win:${w.id}:width`, h); } }} min={20} max={800} />
-                <Len label="Sill height above the floor" value={w.sill} how={how(`win:${w.id}:sill`)} ar={false} typedAs={typedAs} photo={`the ${WALLS[w.wall].toLowerCase()}, just below the window`} onChange={(v, h) => { updWin(w.id, { sill: v }); mark(`win:${w.id}:sill`, h); }} min={0} max={300} />
+                <Len label="From the blue corner to the window" value={w.offset} how={how(`win:${w.id}:offset`)} example required onChange={(v, h) => { if (v !== null) { updWin(w.id, { offset: v }); mark(`win:${w.id}:offset`, h); } }} min={0} max={1500} />
+                <Len label="Window width" value={w.width} how={how(`win:${w.id}:width`)} example required onChange={(v, h) => { if (v !== null) { updWin(w.id, { width: v }); mark(`win:${w.id}:width`, h); } }} min={20} max={800} />
+                <Len label="Sill height above the floor" value={w.sill} how={how(`win:${w.id}:sill`)} onChange={(v, h) => { updWin(w.id, { sill: v }); mark(`win:${w.id}:sill`, h); }} min={0} max={300} />
               </div>
             ))}
             <button className="btn" onClick={() => { const id = `win-${Date.now().toString(36)}`; set({ windows: [...d.windows, { id, wall: 2, offset: 50, width: 100, sill: null, bearing: null }] }); setFocusWall(2); }}>+ Add a window</button>
@@ -351,9 +283,9 @@ export function RoomEditor() {
                     <button className="link small" onClick={() => set({ fixed: d.fixed.filter((x) => x.id !== f.id) })}>Remove</button>
                   </span>
                 </div>
-                <Len label="Width (along its front)" value={f.l} how={how(`fixed:${f.id}:l`)} ar={ar} typedAs={typedAs} prompt={`${f.label}: tap the floor at one end of its front, then at the other end.`} example required onChange={(v, h) => { if (v !== null) { updFixed(f.id, { l: v }); mark(`fixed:${f.id}:l`, h); } }} min={10} max={400} />
-                <Len label="Depth (front to back)" value={f.w} how={how(`fixed:${f.id}:w`)} ar={ar} typedAs={typedAs} prompt={`${f.label}: tap the floor at its front, then at its back.`} example required onChange={(v, h) => { if (v !== null) { updFixed(f.id, { w: v }); mark(`fixed:${f.id}:w`, h); } }} min={10} max={400} />
-                <Len label="Height" value={f.h} how={how(`fixed:${f.id}:h`)} ar={false} typedAs={typedAs} example required onChange={(v, h) => { if (v !== null) { updFixed(f.id, { h: v }); mark(`fixed:${f.id}:h`, h); } }} min={5} max={400} />
+                <Len label="Width (along its front)" value={f.l} how={how(`fixed:${f.id}:l`)} example required onChange={(v, h) => { if (v !== null) { updFixed(f.id, { l: v }); mark(`fixed:${f.id}:l`, h); } }} min={10} max={400} />
+                <Len label="Depth (front to back)" value={f.w} how={how(`fixed:${f.id}:w`)} example required onChange={(v, h) => { if (v !== null) { updFixed(f.id, { w: v }); mark(`fixed:${f.id}:w`, h); } }} min={10} max={400} />
+                <Len label="Height" value={f.h} how={how(`fixed:${f.id}:h`)} example required onChange={(v, h) => { if (v !== null) { updFixed(f.id, { h: v }); mark(`fixed:${f.id}:h`, h); } }} min={5} max={400} />
                 {f.kind === 'wardrobe' && (
                   <Seg value={!!f.frontDoors} options={[[true, 'Swing doors'], [false, 'Sliding doors']]} onChange={(v) => updFixed(f.id, { frontDoors: v ? { count: 2, width: f.l / 2 } : undefined })} />
                 )}
@@ -393,7 +325,7 @@ export function RoomEditor() {
 export function SharedRoom({ code }: { code: string }) {
   const setRoom = useApp((s) => s.setRoom), saved = useApp((s) => s.room);
   const room = useMemo(() => decodeRoom(code), [code]);
-  if (!room) return <CenteredPage><h1>This room link is broken</h1><p className="muted">Send it again from the phone that measured it.</p><a className="btn" href="#/">Back</a></CenteredPage>;
+  if (!room) return <CenteredPage><h1>This room link is broken</h1><p className="muted">Send it again from the device the room was made on.</p><a className="btn" href="#/">Back</a></CenteredPage>;
   return (
     <CenteredPage>
         <h1>A room was sent to you</h1>
@@ -414,7 +346,7 @@ export function Welcome() {
         <h1>Will it fit your room?</h1>
         <p className="lead">Measure your room once. Then see any furniture listing in it at its true size, with the delivery cost to your floor, before you pay.</p>
         <ol className="steps">
-          <li><strong>Measure your room.</strong> With the phone camera on Android, the Measure app on iPhone, a photo with an A4 sheet as the ruler, or a tape. Or upload a floor plan: AI reads it, you check every measurement.</li>
+          <li><strong>Measure your room.</strong> With a tape measure, or upload a floor plan: AI reads it, you check every measurement.</li>
           <li><strong>Pick a listing.</strong> Real IKEA and Lazada items, or add your own from a screenshot.</li>
           <li><strong>See it in your room.</strong> Walkways, door swings and the ceiling are checked in centimetres.</li>
         </ol>
