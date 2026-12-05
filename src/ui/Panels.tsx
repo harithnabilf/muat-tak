@@ -62,6 +62,7 @@ export function MuatList({ r, thresholds = WALKWAY_DEFAULTS }: { r: MuatResult; 
   return (
     <>
       <ul className="seglist">
+        {!r.walkways.length && <li className="seg row between"><span>Walkways</span><StateBadge state="unknown" text="Not checked: no door yet" /></li>}
         {r.walkways.map((w) => (
           <li key={w.target} className="seg row between">
             <span>Walkway to {w.target.replace(/^the /, 'the ')}</span>
@@ -108,6 +109,7 @@ export function CostCard({ c, listing }: { c: CostResult; listing: Listing }) {
       </table>
       {c.isSubtotal && <div className="small" style={{ marginTop: 8, color: 'var(--close)' }}>Not yet known: {c.unknownLabels.join(', ')}. The real total is higher than this subtotal.</div>}
       {c.warnings.map((w) => <div key={w} className="small" style={{ marginTop: 8, color: 'var(--no)' }}>{w}</div>)}
+      {listing.platform === 'lazada' && <div className="small muted" style={{ marginTop: 8 }}>Delivery is what the listing showed for a Kuala Lumpur postcode on 5 Dec 2026. Other areas, and East Malaysia above all, can cost more or not be served.</div>}
       {listing.platform === 'ikea' && (
         <div className="row wrap" style={{ marginTop: 12 }}>
           <span className="small muted">Your IKEA delivery zone:</span>

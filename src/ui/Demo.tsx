@@ -6,7 +6,7 @@ import { RoomScene } from '../three/RoomScene';
 import { ProductScene } from '../three/ProductScene';
 import { useApp } from '../store';
 import type { Options, VerdictState } from '../verdict';
-import { StateBadge, fmtRM } from './bits';
+import { CostBadge, StateBadge, fmtRM } from './bits';
 import { CostCard, ListingCard, MuatList } from './Panels';
 import { PlanSvg } from './PlanSvg';
 import { RoomBanner, useVerdicts } from './Workspace';
@@ -65,7 +65,7 @@ function DemoStep({ step, n, total, listing, room, opt }: { step: StepId; n: num
         const c = v.cost!;
         return { text: `Berbaloi: ${c.isSubtotal ? 'subtotal' : 'total'} ${fmtRM(c.known)}${c.isSubtotal ? '+' : ''}`, sub: c.isSubtotal ? `Not yet known: ${c.unknownLabels.join(', ').toLowerCase()}. So it's a subtotal, not a total.` : 'Every line has a source: listing, official rate or our estimate.' };
       }
-      case 'pass': return { text: 'Your Muat Pass', sub: 'The layout, both answers and a delivery-day checklist on one page. Every verdict comes from deterministic code, not from an AI guess.' };
+      case 'pass': return { text: 'Your Muat Pass', sub: 'The layout, both answers and a delivery-day checklist on one page. The verdicts are worked out by fixed rules, not guessed by AI. Sizes an AI read from a listing are marked so you can check them.' };
     }
   }, [step, listing, v.muat, v.cost, room, a, facts]);
 
@@ -108,7 +108,7 @@ function DemoStep({ step, n, total, listing, room, opt }: { step: StepId; n: num
                   <div key={k} className="tile" aria-pressed={step === k}>
                     <div className="word">{k === 'muat' ? 'Muat' : 'Berbaloi'}</div>
                     <div className="gloss">{k === 'muat' ? 'fits' : 'worth it'}</div>
-                    {st ? <StateBadge state={st} text={txt} /> : <span className="small muted">…</span>}
+                    {k === 'berbaloi' && v.cost && txt ? <CostBadge subtotal={v.cost.isSubtotal} text={txt} /> : st ? <StateBadge state={st} text={txt} /> : <span className="small muted">…</span>}
                   </div>
                 );
               })}
@@ -145,7 +145,7 @@ export function PassSummary({ listing, v }: { listing: Listing; v: ReturnType<ty
       <h3>{listing.titleEn}</h3>
       <div className="row wrap" style={{ margin: '10px 0' }}>
         <StateBadge state={v.muatState} text={`Muat: ${v.muat.headline.toLowerCase()}`} />
-        {v.cost && <StateBadge state={v.cost.isSubtotal ? 'unknown' : 'yes'} text={`${v.cost.isSubtotal ? 'Subtotal' : 'Total'} ${fmtRM(v.cost.known)}`} />}
+        {v.cost && <CostBadge subtotal={v.cost.isSubtotal} text={`${v.cost.isSubtotal ? 'Subtotal' : 'Total'} ${fmtRM(v.cost.known)}`} />}
       </div>
       <div className="small muted">Delivery-day checklist</div>
       <ol style={{ paddingLeft: 18, margin: '6px 0 0', fontSize: 14, lineHeight: 1.45 }}>{checklist.map((c) => <li key={c}>{c}</li>)}</ol>

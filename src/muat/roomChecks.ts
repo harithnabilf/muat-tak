@@ -8,7 +8,8 @@ export interface Rect { x0: number; y0: number; x1: number; y1: number }
 export interface Placed {
   id: string; label: string; x: number; y: number; l: number; w: number; h: number; rot: 0 | 90 | 180 | 270; accessDepth: number;
   /** Built lying on the floor and then stood up (flat-pack wardrobes and bookcases): needs ceiling for its diagonal. */
-  tiltUp?: boolean;
+  /** Built lying down and stood up (flat-pack): true; arrives assembled: false; not stated: null. */
+  tiltUp?: boolean | null;
   /** The height is not stated by the seller (h is then only a drawing height). */
   heightUnknown?: boolean;
 }
@@ -182,7 +183,7 @@ function widestFrom(g: Grid, starts: number[]): { best: Float32Array; prev: Int3
   const swap = (a: number, b: number) => { [hv[a], hv[b]] = [hv[b], hv[a]]; [hi[a], hi[b]] = [hi[b], hi[a]]; };
   const push = (i: number, v: number) => { hv.push(v); hi.push(i); let k = hv.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (hv[p] >= hv[k]) break; swap(p, k); k = p; } };
   const pop = (): number => { const top = hi[0]; const lv = hv.pop() as number, li = hi.pop() as number; if (hv.length) { hv[0] = lv; hi[0] = li; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < hv.length && hv[l] > hv[m]) m = l; if (r < hv.length && hv[r] > hv[m]) m = r; if (m === k) break; swap(m, k); k = m; } } return top; };
-  for (const s of starts) if (g.clear[s] > 0) { best[s] = 1e9; push(s, best[s]); }
+  for (const s of starts) if (g.clear[s] > best[s]) { best[s] = g.clear[s]; push(s, best[s]); }
   const done = new Uint8Array(g.nx * g.ny);
   while (hv.length) {
     const i = pop();
@@ -227,15 +228,15 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
 
   // Walkways from the room door to each thing you need to reach.
   const g = clearanceGrid(room, items.map((i) => i.rect));
-  const doorZones = room.doors.map((d) => {
+  // Walks start in the doorway itself: the strip of cells just inside each opening. A walk's width
+  // is the narrowest clearance on its way, the doorway included, so an item in front of the door
+  // blocks every walk instead of being stepped around.
+  const doorways = room.doors.map((d) => {
     const [sx, sy] = wallStart(room, d.wall), [tx, ty] = WALL_T[d.wall], [nx, ny] = WALL_N[d.wall];
-    // Start from the area just inside the door (its swing zone): the doorway itself is not a walkway.
-    const a = [sx + tx * d.offset, sy + ty * d.offset], b = [a[0] + tx * d.width + nx * d.width * 0.6, a[1] + ty * d.width + ny * d.width * 0.6];
+    const a = [sx + tx * d.offset, sy + ty * d.offset], b = [a[0] + tx * d.width + nx * CELL, a[1] + ty * d.width + ny * CELL];
     return { x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]) };
   });
-  const starts = doorZones.flatMap((z) => cellsIn(g, z, room));
-  const isStart = new Uint8Array(g.nx * g.ny);
-  for (const c of starts) isStart[c] = 1;
+  const starts = doorways.flatMap((z) => cellsIn(g, z, room));
   const { best, prev } = widestFrom(g, starts);
 
   const targets: { name: string; zone: Rect }[] = room.fixed.map((f) => ({ name: f.kind === 'bed' ? 'the bed' : `the ${f.label.toLowerCase()}`, zone: accessZone(f) }));
@@ -253,7 +254,7 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
     if (bestCell === -1 || v <= 5) return { target: name, width: null, state: 'blocked' as const };
     // Walk back to find where the path is narrowest: that is the pinch to draw.
     let pinch = bestCell, pv = Infinity;
-    for (let c = bestCell; c !== -1; c = prev[c]) if (!isStart[c] && g.clear[c] < pv) { pv = g.clear[c]; pinch = c; }
+    for (let c = bestCell; c !== -1; c = prev[c]) if (g.clear[c] < pv) { pv = g.clear[c]; pinch = c; }
     if (pv === Infinity) pv = g.clear[bestCell];
     const width = Math.round((2 * v) / CELL) * CELL;
     const px = (pinch % g.nx + 0.5) * CELL, py = (Math.floor(pinch / g.nx) + 0.5) * CELL;
@@ -272,13 +273,27 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
   }
   if (!room.doors.length) { bump('unknown'); reasons.push('The room has no door yet, so walkways cannot be checked. Add the door in Your room.'); }
   // Height: against the ceiling, and the diagonal needed to stand a flat-pack item up after building it on the floor.
-  if (placed && !placed.heightUnknown) {
-    const need = placed.tiltUp ? Math.hypot(placed.h, Math.min(placed.l, placed.w)) : placed.h;
+  let tooTall = false;
+  if (placed && placed.heightUnknown) {
+    bump('unknown'); reasons.push("The listing doesn't state its height, so it is not checked against the ceiling");
+  } else if (placed) {
+    const ceil = room.ceiling;
+    // A room without a measured ceiling is checked against 200 cm, about the height of a door, and says so.
+    const limit = ceil ?? 200;
+    const ceilText = ceil === null ? 'the ceiling is not measured (checked against 200 cm, about the height of a door)' : `the ceiling is ${Math.round(ceil)} cm`;
+    const diag = Math.hypot(placed.h, Math.min(placed.l, placed.w));
+    const need = placed.tiltUp ? diag : placed.h;
     const what = placed.tiltUp ? `Standing it up after building it on the floor needs ${Math.round(need)} cm (its height and depth on the diagonal)` : `It is ${Math.round(need)} cm tall`;
-    if (room.ceiling === null) {
-      if (need > 200) { bump('unknown'); reasons.push(`${what}, and the ceiling is not measured yet`); }
-    } else if (need > room.ceiling) { bump('no'); reasons.push(`${what}; the ceiling is ${Math.round(room.ceiling)} cm`); }
-    else if (room.ceiling - need < tolerance) { bump('close'); reasons.push(`${what}; the ceiling is ${Math.round(room.ceiling)} cm, less than ${tolerance} cm to spare`); }
+    if (need > limit) { tooTall = ceil !== null; bump(ceil === null ? 'unknown' : 'no'); reasons.push(`${what}; ${ceilText}`); }
+    else if (ceil === null) reasons.push(`${what}; ${ceilText}`);
+    else if (ceil - need < tolerance) { bump('close'); reasons.push(`${what}; ${ceilText}, less than ${tolerance} cm to spare`); }
+    // Not stated whether it comes flat-packed: if it does, it has to be stood up.
+    if (placed.tiltUp === null && diag > limit) {
+      bump('unknown'); reasons.push(`If it arrives flat-packed, standing it up needs ${Math.round(diag)} cm; ${ceilText}. Ask the seller whether it comes assembled`);
+    }
+  }
+  if (placed && room.doors.length && doorways.some((z) => overlap(footprint(placed), { x0: z.x0, y0: z.y0, x1: z.x1, y1: z.y1 }))) {
+    bump('no'); reasons.push('It stands in the doorway');
   }
   for (const w of walkways) {
     if (!room.doors.length) break;
@@ -290,8 +305,10 @@ export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, t
     : state === 'close' ? 'Fits, but tight'
     : state === 'unknown' ? "Can't tell yet: a measurement is missing"
     : overlaps.length ? `Doesn't fit here: it overlaps ${overlaps.join(' and ')}`
-    : reasons.some((r) => r.includes('ceiling')) ? "Doesn't fit under the ceiling"
+    : tooTall ? "Doesn't fit under the ceiling"
     : 'Fits, but blocks the way';
+  // Without a door there is no way in, so no walkway is reported (the reason above says why).
+  if (!room.doors.length) return { state, headline, reasons, overlaps, swings, walkways: [], narrowest: null };
   return { state, headline, reasons, overlaps, swings, walkways, narrowest };
 }
 
@@ -300,7 +317,7 @@ function score(r: MuatResult): number {
   if (r.overlaps.length) return -1e6;
   const swingPenalty = r.swings.filter((s) => s.maxAngle < 90).length;
   const blocked = r.walkways.filter((w) => w.width === null).length;
-  const narrow = Math.min(...r.walkways.map((w) => w.width ?? 0));
+  const narrow = r.walkways.length ? Math.min(...r.walkways.map((w) => w.width ?? 0)) : 0;
   return -1e4 * (swingPenalty + blocked) + narrow;
 }
 

@@ -17,7 +17,7 @@ const ICONS: Record<VerdictState, React.ReactNode> = {
 export const STATE_WORDS: Record<VerdictState, string> = {
   yes: 'Yes',
   handling: 'Yes, with handling',
-  close: 'Too close to call',
+  close: 'Tight',
   no: 'No',
   unknown: 'Unknown',
 };
@@ -29,6 +29,11 @@ export function StateBadge({ state, text, big }: { state: VerdictState; text?: s
       {text ?? STATE_WORDS[state]}
     </span>
   );
+}
+
+/** A price is not a verdict: a full total is shown plainly, a subtotal in the unknown style. */
+export function CostBadge({ subtotal, text }: { subtotal: boolean; text: string }) {
+  return subtotal ? <StateBadge state="unknown" text={text} /> : <span className="badge plain" role="status">{text}</span>;
 }
 
 const SRC_WORDS: Record<SourceStatus, string> = {

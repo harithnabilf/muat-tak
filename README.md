@@ -11,7 +11,7 @@ Measure your room once, with your phone. Then see any furniture listing in it at
 
 Built for Malaysian renters, especially students in rented rooms, who buy furniture on Shopee, Lazada, Taobao or IKEA.
 
-Every verdict can be **yes**, **too close to call** (inside the measuring tolerance), **no**, or **unknown** (it names exactly what to measure or ask). Unknown is a valid answer and is never rounded up or down.
+Every verdict can be **yes**, **yes, with handling**, **tight** (a narrow walkway, or less than the measuring tolerance to spare), **no**, or **unknown** (it names exactly what to measure or ask). Unknown is a valid answer and is never rounded up or down.
 
 Entry for the ATOX × TAMAPUSC Malaysia AI Hackathon 2026 (Kuala Lumpur, 5–6 December 2026), Hi3D Special Track.
 
@@ -52,7 +52,7 @@ The app works fully offline on saved listings, and anyone can add a listing by t
 | Job | Done by |
 |---|---|
 | Read a listing (up to 4 screenshots or pasted text, any language) into sizes, boxes, price, what it was read from, and what is missing | Vision LLM through the server-side proxy: Gemini Flash-Lite, then Gemini Flash, Mistral Small and an OpenRouter free model if one fails. Model names are taken from each provider's model list at start-up, not hard-coded. |
-| Turn a product photo into a 3D model | Hi3D |
+| Turn a product photo into a 3D model | Hi3D (v3.0 quality). One model so far: the UNICO ALISA sofa, made from the seller's Lazada photo. Every other listing is a stand-in, and `#/models` says which. |
 | Draft the question to the seller in the listing's language | The same LLM call, for what the listing leaves out; deterministic templates for fees offline |
 | Decide Muat and Berbaloi | Deterministic code, no LLM |
 

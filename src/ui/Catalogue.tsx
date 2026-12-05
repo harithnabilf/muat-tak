@@ -1,13 +1,12 @@
 // Browse the team's Lazada catalogue and see at a glance which items have a clear spot in your room.
-// The room check runs one listing at a time in the background so the sheet opens at once.
+// The room check runs in a background worker, one listing at a time, so the sheet opens at once.
 import { useEffect, useMemo, useState } from 'react';
 import { CATALOG } from '../data/catalog';
-import type { Listing } from '../data/types';
-import { findBestSpot } from '../muat/roomChecks';
+import type { Room } from '../data/types';
 import { useApp, useHasRoom, useRoom } from '../store';
 import type { VerdictState } from '../verdict';
 import { KindIcon, StateBadge, fmtRM } from './bits';
-import { itemOf } from './Workspace';
+import type { FitMessage } from './catalogueFit.worker';
 
 const GROUPS: { key: string; label: string }[] = [
   { key: 'all', label: 'All' },
@@ -30,34 +29,19 @@ const FIT_WORDS: Record<VerdictState, string> = {
   unknown: "Can't tell yet",
 };
 
-/** The best wall spot's verdict, or null when the size isn't known. No spot at all is 'no'. */
-function quickFit(l: Listing, room: ReturnType<typeof useRoom>): VerdictState | null {
-  const base = itemOf(l);
-  if (!base) return null;
-  const best = findBestSpot(room, base, 20);
-  return best ? best.result.state : 'no';
-}
-
 export function Catalogue({ onClose }: { onClose: () => void }) {
   const room = useRoom(), hasRoom = useHasRoom();
   const setListing = useApp((s) => s.setListing);
   const [group, setGroup] = useState('all');
-  const [fits, setFits] = useState<Record<string, VerdictState | null>>({});
+  // Answers belong to the room they were worked out for; a changed room starts again from nothing.
+  const [res, setRes] = useState<{ room: Room | null; fits: Record<string, VerdictState | null> }>({ room: null, fits: {} });
+  const fits = res.room === room ? res.fits : {};
 
-  // Check every listing against the room, a few at a time, without freezing the page.
   useEffect(() => {
-    let i = 0, alive = true;
-    setFits({});
-    const step = () => {
-      if (!alive) return;
-      const batch: Record<string, VerdictState | null> = {};
-      const end = Math.min(CATALOG.length, i + 3);
-      for (; i < end; i++) batch[CATALOG[i].id] = quickFit(CATALOG[i], room);
-      setFits((f) => ({ ...f, ...batch }));
-      if (i < CATALOG.length) setTimeout(step, 0);
-    };
-    const t = setTimeout(step, 30);
-    return () => { alive = false; clearTimeout(t); };
+    const w = new Worker(new URL('./catalogueFit.worker.ts', import.meta.url), { type: 'module' });
+    w.onmessage = (e: MessageEvent<FitMessage>) => setRes((r) => (r.room === room ? { room, fits: { ...r.fits, [e.data.id]: e.data.fit } } : { room, fits: { [e.data.id]: e.data.fit } }));
+    w.postMessage(room);
+    return () => w.terminate();
   }, [room]);
 
   const shown = useMemo(() => CATALOG.filter((l) => group === 'all' || l.catalogue === group), [group]);

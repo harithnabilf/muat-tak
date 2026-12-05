@@ -137,6 +137,7 @@ export function AddListing({ onClose }: { onClose: () => void }) {
                 <button className="btn primary" disabled={busy || (!images.length && !text.trim())} onClick={read}>{busy ? 'Reading…' : 'Read listing'}</button>
                 <span className="small muted">Read by {health.providers.join(', then ')} through our server. Usually 5 to 30 seconds.</span>
               </div>
+              <p className="small muted" style={{ margin: '6px 0 0' }}>Your screenshots and text are sent to these AI services to be read. Our server keeps only the values read from them, so the same listing is not read twice. Crop out your address, phone number and anything else personal first.</p>
               {err && <p className="small" style={{ color: 'var(--no)' }}>{err}</p>}
             </>
           )}

@@ -119,6 +119,7 @@ a:hover { text-decoration: underline; }
 .badge.close { color: var(--close); background: var(--close-bg); }
 .badge.no { color: var(--no); background: var(--no-bg); }
 .badge.unknown { color: var(--unk); background: var(--unk-bg); }
+.badge.plain { color: var(--ink); background: var(--line-2); padding-left: 9px; }
 .badge.big { font-size: 15px; padding: 5px 12px 5px 8px; }
 .badge.big svg { width: 18px; height: 18px; }
 
@@ -341,4 +342,16 @@ button.link { background: none; border: 0; color: var(--accent-ink); cursor: poi
 @media (max-width: 520px) {
   .cat-row { grid-template-columns: 36px 1fr; }
   .cat-fit { grid-column: 2; }
+  /* Phones: the name on one row, the links on the next, nothing wider than the screen. */
+  .topbar { grid-template-columns: 1fr; height: auto; padding: 6px 12px 8px; row-gap: 4px; position: static; }
+  .wordmark small { display: none; }
+  .topbar .right { justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+  .topbar .right .btn { padding: 8px 12px; font-size: 13px; }
+  .sheet { padding: 20px 16px 16px; }
+  .sheet-foot { margin: 16px -16px -16px; padding: 12px 16px; }
+}
+/* Touch screens: every control is at least 44 points tall, as the Human Interface Guidelines ask. */
+@media (pointer: coarse) {
+  .btn, .segmented button, .pill { min-height: 44px; }
+  button.link { min-height: 44px; }
 }
