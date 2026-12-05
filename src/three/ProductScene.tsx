@@ -3,6 +3,7 @@ import { Html, OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import type { Listing } from '../data/types';
 import { Furniture } from './Furniture';
+import { StudioLight } from './look';
 
 export function ProductScene({ l }: { l: Listing }) {
   const L = l.assembled.l.value ?? 100, W = l.assembled.w.value ?? 60, H = l.assembled.h.value ?? 80;
@@ -14,11 +15,10 @@ export function ProductScene({ l }: { l: Listing }) {
   const span = x + L / 2;
   const cx = (x - L / 2 - 30) / 2;
   return (
-    <Canvas shadows camera={{ position: [cx + 40, span * 0.42, span * 0.62], fov: 34, near: 5, far: 6000 }} dpr={[1, 2]}>
+    <Canvas shadows="soft" camera={{ position: [cx + 40, span * 0.42, span * 0.62], fov: 34, near: 5, far: 6000 }} dpr={[1, 2]}>
       <color attach="background" args={['#f3f3f5']} />
-      <hemisphereLight args={['#ffffff', '#d9d4cc', 1.7]} />
-      <directionalLight position={[200, 500, 300]} intensity={1.4} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-600} shadow-camera-right={600} shadow-camera-top={600} shadow-camera-bottom={-600} />
-      <mesh rotation-x={-Math.PI / 2} position={[cx, 0, 0]} receiveShadow><planeGeometry args={[span * 2, 600]} /><meshStandardMaterial color="#ebe8e2" /></mesh>
+      <StudioLight span={span * 0.7} centre={[cx, 0, 0]} />
+      <mesh rotation-x={-Math.PI / 2} position={[cx, 0, 0]} receiveShadow><planeGeometry args={[span * 2, 600]} /><meshStandardMaterial color="#ebe8e2" roughness={0.9} /></mesh>
       <group>
         <Furniture kind={l.kind} l={L} w={W} h={H} colour={l.colour} glb={l.model?.glb} />
         <Html center position={[0, H + 22, 0]}><div className="label3d big">Assembled {Math.round(L)} × {Math.round(W)} × {l.assembled.h.value === null ? '?' : Math.round(H)} cm</div></Html>

@@ -1,8 +1,10 @@
 // Furniture drawn at true scale (cm). The true dimension box is always drawn; the model sits inside
-// it as the visual. Until a Hi3D model arrives, a parametric stand-in is drawn from the dimensions.
-import { Edges, useGLTF } from '@react-three/drei';
+// it as the visual. Until a Hi3D model arrives, a stand-in is built from real parts (legs, cushions,
+// doors, a quilted top) at the listing's dimensions, with wood, fabric and metal surfaces.
+import { Edges, RoundedBox, useGLTF } from '@react-three/drei';
 import { Suspense, useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { cardboard, quilt, weave, woodGrain } from './look';
 
 export interface FurnitureProps {
   kind: string;
@@ -17,92 +19,144 @@ export interface FurnitureProps {
   onProportions?: (ratio: { l: number; w: number; h: number }) => void;
 }
 
-function Part({ p, s, c, o = 1 }: { p: [number, number, number]; s: [number, number, number]; c: string; o?: number }) {
+type Finish = 'fabric' | 'wood' | 'metal' | 'plain' | 'card' | 'quilt';
+
+function Surface({ c, m, o }: { c: string; m: Finish; o: number }) {
+  const t = { transparent: o < 1, opacity: o };
+  if (m === 'fabric') return <meshPhysicalMaterial color={c} roughness={0.95} sheen={0.6} sheenRoughness={0.7} sheenColor="#ffffff" bumpMap={weave()} bumpScale={0.4} {...t} />;
+  if (m === 'quilt') return <meshPhysicalMaterial color={c} roughness={0.95} sheen={0.4} sheenRoughness={0.8} sheenColor="#ffffff" bumpMap={quilt()} bumpScale={1.2} {...t} />;
+  if (m === 'wood') return <meshStandardMaterial color={c} map={woodGrain()} roughness={0.5} {...t} />;
+  if (m === 'metal') return <meshStandardMaterial color={c} metalness={0.85} roughness={0.32} {...t} />;
+  if (m === 'card') return <meshStandardMaterial color="#ffffff" map={cardboard()} roughness={0.95} {...t} />;
+  return <meshStandardMaterial color={c} roughness={0.6} {...t} />;
+}
+
+/** One part: a box with softened edges. p is its centre, s its size, r the edge radius (cm). */
+function Block({ p, s, c, m = 'plain', r = 0.4, o = 1, rx = 0 }: { p: [number, number, number]; s: [number, number, number]; c: string; m?: Finish; r?: number; o?: number; rx?: number }) {
+  const radius = Math.max(0.05, Math.min(r, ...s.map((v) => v / 2 - 0.05)));
   return (
-    <mesh position={p} castShadow receiveShadow>
-      <boxGeometry args={s} />
-      <meshStandardMaterial color={c} roughness={0.85} transparent={o < 1} opacity={o} />
-    </mesh>
+    <RoundedBox args={s} radius={radius} smoothness={radius > 1.5 ? 5 : 2} position={p} rotation-x={rx} castShadow receiveShadow>
+      <Surface c={c} m={m} o={o} />
+    </RoundedBox>
   );
 }
+
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 function Parametric({ kind, l, w, h, colour = '#c8c3ba', ghost }: FurnitureProps) {
   const o = ghost ? 0.35 : 1;
   const c = colour;
-  const dark = useMemo(() => new THREE.Color(c).multiplyScalar(0.82).getStyle(), [c]);
+  const dark = useMemo(() => new THREE.Color(c).multiplyScalar(0.8).getStyle(), [c]);
+  // Every part stays inside l × w × h: the drawing never looks bigger or smaller than the listing.
   if (kind === 'sofa') {
-    const arm = Math.min(14, l * 0.09), seatH = h * 0.62, back = Math.min(22, w * 0.25);
+    const legH = clamp(h * 0.12, 4, 12);
+    const seatH = h * 0.62;
+    const cushT = clamp((seatH - legH) * 0.45, 8, 16);
+    const baseTop = seatH - cushT;
+    const arm = Math.min(16, l * 0.09), armTop = Math.min(h - 2, seatH + 20);
+    const back = Math.min(20, w * 0.22);
+    const inner = l - 2 * arm;
+    const n = inner > 160 ? 3 : inner > 90 ? 2 : 1, cw = inner / n;
+    const bh = (h - seatH) * 0.85, bd = Math.min(16, (w - back) * 0.3);
     return (
       <group>
-        <Part p={[0, seatH * 0.35, 0]} s={[l, seatH * 0.7, w]} c={dark} o={o} />
-        <Part p={[0, seatH * 0.85, back / 2]} s={[l - 2 * arm, seatH * 0.3, w - back]} c={c} o={o} />
-        <Part p={[0, h / 2 + 2, -w / 2 + back / 2]} s={[l - 2 * arm, h - 4, back]} c={c} o={o} />
-        <Part p={[-l / 2 + arm / 2, h * 0.4, 0]} s={[arm, h * 0.8, w]} c={dark} o={o} />
-        <Part p={[l / 2 - arm / 2, h * 0.4, 0]} s={[arm, h * 0.8, w]} c={dark} o={o} />
+        {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz], i) => (
+          <Block key={`leg${i}`} p={[sx * (l / 2 - 7), legH / 2, sz * (w / 2 - 7)]} s={[4, legH, 4]} c="#3a2e24" m="wood" r={1} o={o} />
+        ))}
+        <Block p={[0, (legH + baseTop) / 2, 0]} s={[l, baseTop - legH, w]} c={dark} m="fabric" r={2} o={o} />
+        <Block p={[-l / 2 + arm / 2, (legH + armTop) / 2, 0]} s={[arm, armTop - legH, w]} c={c} m="fabric" r={Math.min(6, arm / 2.2)} o={o} />
+        <Block p={[l / 2 - arm / 2, (legH + armTop) / 2, 0]} s={[arm, armTop - legH, w]} c={c} m="fabric" r={Math.min(6, arm / 2.2)} o={o} />
+        <Block p={[0, (legH + h) / 2, -w / 2 + back / 2]} s={[inner + 0.2, h - legH, back]} c={c} m="fabric" r={Math.min(5, back / 2.2)} o={o} />
+        {Array.from({ length: n }, (_, i) => (
+          <group key={`seat${i}`}>
+            <Block p={[-inner / 2 + cw * (i + 0.5), baseTop + cushT / 2, back / 2]} s={[cw - 0.8, cushT, w - back - 0.5]} c={c} m="fabric" r={Math.min(5, cushT / 2.2)} o={o} />
+            <Block p={[-inner / 2 + cw * (i + 0.5), seatH + bh / 2, -w / 2 + back + bd / 2 + 1]} s={[cw - 1.2, bh, bd]} c={c} m="fabric" r={Math.min(6, bd / 2.2)} o={o} rx={-0.1} />
+          </group>
+        ))}
       </group>
     );
   }
   if (kind === 'wardrobe') {
+    const plH = Math.min(8, h * 0.05), hd = 1.6, dd = 1.8;
+    const bodyD = w - hd - dd;
+    const nd = l < 55 ? 1 : l < 130 ? 2 : 3, dw = (l - 1) / nd;
     return (
       <group>
-        <Part p={[0, h / 2, 0]} s={[l, h, w]} c={c} o={o} />
-        <Part p={[0, h / 2, w / 2 + 0.3]} s={[0.6, h - 6, 0.6]} c={dark} o={o} />
-        <Part p={[-3, h * 0.55, w / 2 + 1]} s={[1.2, 14, 1.5]} c="#8e8e93" o={o} />
-        <Part p={[3, h * 0.55, w / 2 + 1]} s={[1.2, 14, 1.5]} c="#8e8e93" o={o} />
+        <Block p={[0, plH / 2, -w / 2 + (bodyD - 2) / 2]} s={[l - 2, plH, bodyD - 2]} c={dark} m="wood" r={0.2} o={o} />
+        <Block p={[0, plH + (h - plH) / 2, -w / 2 + bodyD / 2]} s={[l, h - plH, bodyD]} c={dark} m="wood" r={0.3} o={o} />
+        {Array.from({ length: nd }, (_, i) => {
+          const x = -l / 2 + 0.5 + dw * (i + 0.5);
+          const hx = x + (i % 2 === 0 && i < nd - 1 ? 1 : -1) * (dw / 2 - 4);
+          return (
+            <group key={i}>
+              <Block p={[x, plH + (h - plH) / 2, w / 2 - hd - dd / 2]} s={[dw - 0.5, h - plH - 1.2, dd]} c={c} m="wood" r={0.3} o={o} />
+              <Block p={[hx, plH + (h - plH) * 0.55, w / 2 - hd / 2]} s={[1.2, Math.min(22, h * 0.12), hd]} c="#a1a1a6" m="metal" r={0.5} o={o} />
+            </group>
+          );
+        })}
       </group>
     );
   }
   if (kind === 'bookcase') {
-    const t = 1.6, shelves = Math.max(2, Math.round(h / 38));
+    const t = 1.8, shelves = Math.max(2, Math.round(h / 38));
     return (
       <group>
-        <Part p={[-l / 2 + t / 2, h / 2, 0]} s={[t, h, w]} c={c} o={o} />
-        <Part p={[l / 2 - t / 2, h / 2, 0]} s={[t, h, w]} c={c} o={o} />
-        <Part p={[0, h / 2, -w / 2 + 0.5]} s={[l, h, 1]} c={dark} o={o} />
+        <Block p={[-l / 2 + t / 2, h / 2, 0]} s={[t, h, w]} c={c} m="wood" r={0.2} o={o} />
+        <Block p={[l / 2 - t / 2, h / 2, 0]} s={[t, h, w]} c={c} m="wood" r={0.2} o={o} />
+        <Block p={[0, h / 2, -w / 2 + 0.5]} s={[l - 2 * t, h, 1]} c={dark} m="wood" r={0.1} o={o} />
         {Array.from({ length: shelves + 1 }, (_, i) => (
-          <Part key={i} p={[0, 4 + (i * (h - 6)) / shelves, 0]} s={[l - 2 * t, t, w]} c={c} o={o} />
+          <Block key={i} p={[0, t / 2 + (i * (h - t)) / shelves, 0.5]} s={[l - 2 * t, t, w - 1]} c={c} m="wood" r={0.2} o={o} />
         ))}
       </group>
     );
   }
   if (kind === 'desk') {
-    const leg = 5;
+    const top = 2.5, leg = 4, metal = '#3a3a3c';
     return (
       <group>
-        <Part p={[0, h - 1.5, 0]} s={[l, 3, w]} c={c} o={o} />
-        {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz], i) => (
-          <Part key={i} p={[sx * (l / 2 - leg), (h - 3) / 2, sz * (w / 2 - leg)]} s={[leg, h - 3, leg]} c="#d6d6d6" o={o} />
+        <Block p={[0, h - top / 2, 0]} s={[l, top, w]} c={c} m="wood" r={0.4} o={o} />
+        {[-1, 1].map((sx) => (
+          <group key={sx}>
+            {[-1, 1].map((sz) => <Block key={sz} p={[sx * (l / 2 - leg / 2 - 3), (h - top) / 2, sz * (w / 2 - leg / 2 - 3)]} s={[leg, h - top, leg]} c={metal} m="metal" r={0.4} o={o} />)}
+            <Block p={[sx * (l / 2 - leg / 2 - 3), h - top - 2, 0]} s={[leg, 4, w - 6]} c={metal} m="metal" r={0.4} o={o} />
+          </group>
         ))}
+        <Block p={[0, h - top - 4, -w / 2 + 5]} s={[l - 10, 6, 1.5]} c={metal} m="metal" r={0.3} o={o} />
       </group>
     );
   }
   if (kind === 'bed' && h < 35) {
-    // A mattress on its own: one quilted block with a darker band.
+    // A mattress on its own: a quilted top over a plain band.
+    const band = h * 0.4;
     return (
       <group>
-        <Part p={[0, h * 0.15, 0]} s={[l, h * 0.3, w]} c="#8e8e93" o={o} />
-        <Part p={[0, h * 0.65, 0]} s={[l, h * 0.7, w]} c="#f4f1ea" o={o} />
+        <Block p={[0, band / 2, 0]} s={[l, band, w]} c="#9a9a9f" m="fabric" r={Math.min(3, band / 2.2)} o={o} />
+        <Block p={[0, band + (h - band) / 2 - 0.5, 0]} s={[l - 0.6, h - band + 1, w - 0.6]} c="#f7f5f0" m="quilt" r={Math.min(5, (h - band) / 2.2)} o={o} />
       </group>
     );
   }
   if (kind === 'bed') {
+    const fH = Math.min(30, h * 0.5), mTop = h - 8;
     return (
       <group>
-        <Part p={[0, 12, 0]} s={[l, 24, w]} c={dark} o={o} />
-        <Part p={[0, 24 + (h - 24) / 2, 0]} s={[l - 4, h - 24, w - 4]} c="#f4f1ea" o={o} />
-        <Part p={[-l / 2 + 22, h + 4, 0]} s={[30, 8, w - 20]} c="#ffffff" o={o} />
+        <Block p={[0, fH / 2, 0]} s={[l, fH, w]} c={dark} m="wood" r={1} o={o} />
+        <Block p={[0, (fH + mTop) / 2, 0]} s={[l - 4, mTop - fH, w - 4]} c="#f7f5f0" m="quilt" r={Math.min(5, (mTop - fH) / 2.2)} o={o} />
+        <Block p={[25, mTop + 1.5, 0]} s={[l - 54, 5, w - 1]} c="#dfe3e8" m="fabric" r={2.4} o={o} />
+        {(w > 120 ? [-1, 1] : [0]).map((k) => (
+          <Block key={k} p={[-l / 2 + 26, mTop + 3.5, k * w * 0.24]} s={[36, 9, w > 120 ? w * 0.42 : w - 20]} c="#ffffff" m="fabric" r={4} o={o} />
+        ))}
       </group>
     );
   }
   if (kind === 'box') {
     return (
       <group>
-        <Part p={[0, h / 2, 0]} s={[l, h, w]} c={c} o={o} />
-        <Part p={[0, h + 0.2, 0]} s={[l + 0.2, 0.4, Math.min(8, w * 0.25)]} c="#9c7a45" o={o} />
+        <Block p={[0, h / 2, 0]} s={[l, h, w]} c={c} m="card" r={0.5} o={o} />
+        <Block p={[0, h - 0.05, 0]} s={[l - 0.4, 0.2, Math.min(5, w * 0.25)]} c="#9c7a45" r={0.05} o={o} />
       </group>
     );
   }
-  return <Part p={[0, h / 2, 0]} s={[l, h, w]} c={c} o={o} />;
+  return <Block p={[0, h / 2, 0]} s={[l, h, w]} c={c} r={1.5} o={o} />;
 }
 
 function Glb({ url, l, w, h, onProportions }: FurnitureProps & { url: string }) {
