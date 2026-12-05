@@ -1,0 +1,101 @@
+// Listing and room data. Every number carries where it came from.
+
+export type SourceStatus = 'stated' | 'official' | 'estimated' | 'unknown' | 'placeholder' | 'measured';
+
+export interface Sourced<T> {
+  value: T | null;
+  status: SourceStatus;
+  /** Where the value came from, e.g. "IKEA product page, read 5 Dec 2026". */
+  source?: string;
+}
+
+export interface ListingBox {
+  label: string;
+  l: Sourced<number>;
+  w: Sourced<number>;
+  h: Sourced<number>;
+  kg: Sourced<number>;
+  count: number;
+}
+
+export type Platform = 'taobao' | 'shopee' | 'lazada' | 'ikea' | 'other';
+
+export interface Listing {
+  id: string;
+  platform: Platform;
+  url: string;
+  titleOriginal: string;
+  titleEn: string;
+  kind: 'sofa' | 'wardrobe' | 'bookcase' | 'desk' | 'bed' | 'other';
+  price: Sourced<number>;
+  currency: 'MYR' | 'CNY';
+  fxRate?: { rate: number; date: string; source: string };
+  /** Assembled size: l = width along the wall, w = depth, h = height. */
+  assembled: { l: Sourced<number>; w: Sourced<number>; h: Sourced<number> };
+  shipsAssembled: Sourced<boolean>;
+  boxes: ListingBox[];
+  shipping: Sourced<number>;
+  shippingNote?: string;
+  upstairsFee: Sourced<number>;
+  assemblyFee: Sourced<number>;
+  mayStandOnEnd: Sourced<boolean>;
+  missing: { field: string; askSeller: { original: string; en: string } }[];
+  model?: { glb: string; hi3dLink?: string; source?: string };
+  /** Read date and how the listing got in (saved page, screenshot, etc). */
+  provenance: string;
+  placeholder?: boolean;
+  colour?: string;
+}
+
+export interface Pt { x: number; y: number }
+
+export interface RoomDoor {
+  id: string;
+  label: string;
+  /** Wall index (0 = y=0 wall, going anticlockwise: 0 bottom, 1 right, 2 top, 3 left) and offset of the hinge along it. */
+  wall: 0 | 1 | 2 | 3;
+  offset: number; // cm from the wall's start corner to the opening's start
+  width: number; // leaf width
+  hinge: 'start' | 'end'; // hinge at the start or end of the opening along the wall
+  swingsIn: boolean;
+}
+
+export interface RoomWindow {
+  id: string;
+  wall: 0 | 1 | 2 | 3;
+  offset: number;
+  width: number;
+  sill: number;
+  bearing: number | null; // compass direction the window faces, degrees
+}
+
+export interface FixedItem {
+  id: string;
+  label: string;
+  x: number; // centre
+  y: number;
+  l: number; // along x when rot = 0
+  w: number;
+  h: number;
+  rot: 0 | 90 | 180 | 270;
+  /** Front-facing access zone depth (where you stand to use it), cm. */
+  accessDepth: number;
+  /** Swing doors on the front face, e.g. a wardrobe with two 40 cm doors. */
+  frontDoors?: { width: number; count: number };
+  kind: 'bed' | 'wardrobe' | 'desk' | 'other';
+  colour?: string;
+}
+
+export interface Room {
+  id: string;
+  name: string;
+  source: string;
+  placeholder: boolean;
+  /** Rectangular room, x along wall 0, y along wall 1. */
+  width: number;
+  depth: number;
+  ceiling: number;
+  doors: RoomDoor[];
+  windows: RoomWindow[];
+  fixed: FixedItem[];
+}

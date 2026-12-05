@@ -1,0 +1,308 @@
+// Muat: does the assembled item fit the room without blocking a door or the way through?
+// Deterministic geometry, no AI. Lengths in cm. Furniture turns in 90 degree steps, so every
+// footprint is an axis-aligned rectangle.
+import type { FixedItem, Room, RoomDoor } from '../data/types';
+import type { VerdictState } from '../solver/types';
+
+export interface Rect { x0: number; y0: number; x1: number; y1: number }
+export interface Placed { id: string; label: string; x: number; y: number; l: number; w: number; h: number; rot: 0 | 90 | 180 | 270; accessDepth: number }
+
+export const WALKWAY_DEFAULTS = { green: 60, amber: 45 }; // our defaults, adjustable; not a standard
+export const CELL = 5;
+
+type AnyItem = Pick<FixedItem, 'x' | 'y' | 'l' | 'w' | 'rot'>;
+
+export function footprint(it: AnyItem): Rect {
+  const side = it.rot === 0 || it.rot === 180;
+  const ex = (side ? it.l : it.w) / 2, ey = (side ? it.w : it.l) / 2;
+  return { x0: it.x - ex, y0: it.y - ey, x1: it.x + ex, y1: it.y + ey };
+}
+
+/** Unit vector the item's front faces. rot 0: +y, 90: -x, 180: -y, 270: +x. */
+export function frontDir(rot: number): [number, number] {
+  return rot === 0 ? [0, 1] : rot === 90 ? [-1, 0] : rot === 180 ? [0, -1] : [1, 0];
+}
+
+export function accessZone(it: AnyItem & { accessDepth: number }): Rect {
+  const f = footprint(it);
+  const [fx, fy] = frontDir(it.rot);
+  const d = it.accessDepth;
+  if (fx === 1) return { x0: f.x1, y0: f.y0, x1: f.x1 + d, y1: f.y1 };
+  if (fx === -1) return { x0: f.x0 - d, y0: f.y0, x1: f.x0, y1: f.y1 };
+  if (fy === 1) return { x0: f.x0, y0: f.y1, x1: f.x1, y1: f.y1 + d };
+  return { x0: f.x0, y0: f.y0 - d, x1: f.x1, y1: f.y0 };
+}
+
+const overlap = (a: Rect, b: Rect, eps = 0.01) => a.x0 < b.x1 - eps && b.x0 < a.x1 - eps && a.y0 < b.y1 - eps && b.y0 < a.y1 - eps;
+const inside = (px: number, py: number, r: Rect) => px > r.x0 && px < r.x1 && py > r.y0 && py < r.y1;
+function pointRectDist(px: number, py: number, r: Rect): number {
+  const dx = Math.max(r.x0 - px, 0, px - r.x1), dy = Math.max(r.y0 - py, 0, py - r.y1);
+  return Math.hypot(dx, dy);
+}
+
+const WALL_T: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const WALL_N: [number, number][] = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+function wallStart(room: Room, wall: number): [number, number] {
+  return wall === 0 ? [0, 0] : wall === 1 ? [room.width, 0] : wall === 2 ? [room.width, room.depth] : [0, room.depth];
+}
+
+export interface Swing {
+  id: string;
+  label: string;
+  hinge: [number, number];
+  closed: [number, number];
+  open: [number, number]; // direction the leaf swings towards
+  width: number;
+  owner?: string; // the item the door belongs to (ignored as an obstacle)
+}
+
+export function roomDoorSwings(room: Room): Swing[] {
+  return room.doors.filter((d) => d.swingsIn).map((d: RoomDoor) => {
+    const [sx, sy] = wallStart(room, d.wall), [tx, ty] = WALL_T[d.wall], n = WALL_N[d.wall];
+    const s: [number, number] = [sx + tx * d.offset, sy + ty * d.offset];
+    const e: [number, number] = [s[0] + tx * d.width, s[1] + ty * d.width];
+    return d.hinge === 'start'
+      ? { id: d.id, label: d.label, hinge: s, closed: [tx, ty], open: n, width: d.width }
+      : { id: d.id, label: d.label, hinge: e, closed: [-tx, -ty], open: n, width: d.width };
+  });
+}
+
+export function itemDoorSwings(it: FixedItem): Swing[] {
+  if (!it.frontDoors) return [];
+  const f = footprint(it);
+  const [fx, fy] = frontDir(it.rot);
+  const sx = -fy, sy = fx; // along the front face
+  const cx = (f.x0 + f.x1) / 2 + fx * ((f.x1 - f.x0) / 2), cy = (f.y0 + f.y1) / 2 + fy * ((f.y1 - f.y0) / 2);
+  const half = (it.rot === 0 || it.rot === 180 ? f.x1 - f.x0 : f.y1 - f.y0) / 2;
+  const out: Swing[] = [];
+  const { width, count } = it.frontDoors;
+  if (count >= 1) out.push({ id: `${it.id}-d1`, label: `${it.label} door`, hinge: [cx - sx * half, cy - sy * half], closed: [sx, sy], open: [fx, fy], width, owner: it.id });
+  if (count >= 2) out.push({ id: `${it.id}-d2`, label: `${it.label} door`, hinge: [cx + sx * half, cy + sy * half], closed: [-sx, -sy], open: [fx, fy], width, owner: it.id });
+  return out;
+}
+
+export interface SwingResult {
+  swing: Swing;
+  maxAngle: number; // degrees the leaf can open before it hits something (90 = fully)
+  intrusion: number; // how far something reaches into the swing arc, cm
+  blockedBy?: string;
+}
+
+export function checkSwing(room: Room, swing: Swing, obstacles: { id: string; label: string; rect: Rect }[]): SwingResult {
+  const obs = obstacles.filter((o) => o.id !== swing.owner);
+  const at = (deg: number, r: number): [number, number] => {
+    const a = (deg * Math.PI) / 180;
+    return [swing.hinge[0] + r * (swing.closed[0] * Math.cos(a) + swing.open[0] * Math.sin(a)), swing.hinge[1] + r * (swing.closed[1] * Math.cos(a) + swing.open[1] * Math.sin(a))];
+  };
+  let minR = Infinity, by: string | undefined, maxAngle = 90;
+  for (let deg = 0; deg <= 90; deg += 1) {
+    for (let r = 1; r <= swing.width; r += 1) {
+      const [px, py] = at(deg, r);
+      const outside = px < 0 || py < 0 || px > room.width || py > room.depth;
+      const hit = outside ? { label: 'wall' } : obs.find((o) => inside(px, py, o.rect));
+      if (hit) {
+        if (r < minR) { minR = r; by = hit.label; }
+        if (deg - 1 < maxAngle) maxAngle = Math.max(0, deg - 1);
+        break;
+      }
+    }
+  }
+  return { swing, maxAngle, intrusion: minR === Infinity ? 0 : swing.width - minR + 1, blockedBy: by };
+}
+
+export interface Walkway {
+  target: string;
+  width: number | null; // null = no way through
+  state: 'green' | 'amber' | 'red' | 'blocked';
+  pinch?: { x: number; y: number; r: number };
+}
+
+export interface MuatResult {
+  state: VerdictState;
+  headline: string;
+  reasons: string[];
+  overlaps: string[];
+  swings: SwingResult[];
+  walkways: Walkway[];
+  narrowest: Walkway | null;
+}
+
+interface Grid { nx: number; ny: number; clear: Float32Array }
+
+/** Solid wall pieces: the four walls with the door openings cut out. */
+function wallSegments(room: Room): [number, number, number, number][] {
+  const segs: [number, number, number, number][] = [];
+  const len = [room.width, room.depth, room.width, room.depth];
+  for (let w = 0; w < 4; w++) {
+    const [sx, sy] = wallStart(room, w), [tx, ty] = WALL_T[w];
+    const gaps = room.doors.filter((d) => d.wall === w).map((d) => [d.offset, d.offset + d.width]).sort((a, b) => a[0] - b[0]);
+    let t = 0;
+    for (const [g0, g1] of [...gaps, [len[w], len[w]]]) {
+      if (g0 > t) segs.push([sx + tx * t, sy + ty * t, sx + tx * g0, sy + ty * g0]);
+      t = Math.max(t, g1);
+    }
+  }
+  return segs;
+}
+
+function segDist(px: number, py: number, [ax, ay, bx, by]: [number, number, number, number]): number {
+  const vx = bx - ax, vy = by - ay;
+  const t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy || 1)));
+  return Math.hypot(px - (ax + t * vx), py - (ay + t * vy));
+}
+
+function clearanceGrid(room: Room, rects: Rect[]): Grid {
+  const nx = Math.round(room.width / CELL), ny = Math.round(room.depth / CELL);
+  const clear = new Float32Array(nx * ny);
+  const walls = wallSegments(room);
+  for (let j = 0; j < ny; j++) {
+    for (let i = 0; i < nx; i++) {
+      const x = (i + 0.5) * CELL, y = (j + 0.5) * CELL;
+      let c = Infinity;
+      for (const w of walls) { const d = segDist(x, y, w); if (d < c) c = d; }
+      for (const r of rects) { const d = inside(x, y, r) ? 0 : pointRectDist(x, y, r); if (d < c) c = d; }
+      clear[j * nx + i] = c;
+    }
+  }
+  return { nx, ny, clear };
+}
+
+/** Widest path: for every cell, the best possible narrowest clearance on a way from the start cells. */
+function widestFrom(g: Grid, starts: number[]): { best: Float32Array; prev: Int32Array } {
+  const best = new Float32Array(g.nx * g.ny).fill(-1);
+  const prev = new Int32Array(g.nx * g.ny).fill(-1);
+  // Max-heap of (value, cell) pairs; stale pairs are skipped when popped.
+  const hv: number[] = [], hi: number[] = [];
+  const swap = (a: number, b: number) => { [hv[a], hv[b]] = [hv[b], hv[a]]; [hi[a], hi[b]] = [hi[b], hi[a]]; };
+  const push = (i: number, v: number) => { hv.push(v); hi.push(i); let k = hv.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (hv[p] >= hv[k]) break; swap(p, k); k = p; } };
+  const pop = (): number => { const top = hi[0]; const lv = hv.pop() as number, li = hi.pop() as number; if (hv.length) { hv[0] = lv; hi[0] = li; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < hv.length && hv[l] > hv[m]) m = l; if (r < hv.length && hv[r] > hv[m]) m = r; if (m === k) break; swap(m, k); k = m; } } return top; };
+  for (const s of starts) if (g.clear[s] > 0) { best[s] = g.clear[s]; push(s, best[s]); }
+  const done = new Uint8Array(g.nx * g.ny);
+  while (hv.length) {
+    const i = pop();
+    if (done[i]) continue;
+    done[i] = 1;
+    const x = i % g.nx, y = (i - x) / g.nx;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx2 = x + dx, ny2 = y + dy;
+      if (nx2 < 0 || ny2 < 0 || nx2 >= g.nx || ny2 >= g.ny) continue;
+      const j = ny2 * g.nx + nx2;
+      const v = Math.min(best[i], g.clear[j]);
+      if (v > best[j]) { best[j] = v; prev[j] = i; push(j, v); }
+    }
+  }
+  return { best, prev };
+}
+
+function cellsIn(g: Grid, r: Rect, room: Room): number[] {
+  const out: number[] = [];
+  const x0 = Math.max(0, r.x0), y0 = Math.max(0, r.y0), x1 = Math.min(room.width, r.x1), y1 = Math.min(room.depth, r.y1);
+  for (let j = Math.floor(y0 / CELL); j < Math.ceil(y1 / CELL); j++)
+    for (let i = Math.floor(x0 / CELL); i < Math.ceil(x1 / CELL); i++)
+      if (i >= 0 && j >= 0 && i < g.nx && j < g.ny) out.push(j * g.nx + i);
+  return out;
+}
+
+function walkwayState(width: number | null, t = WALKWAY_DEFAULTS): Walkway['state'] {
+  if (width === null) return 'blocked';
+  return width >= t.green ? 'green' : width >= t.amber ? 'amber' : 'red';
+}
+
+export function evaluateRoom(room: Room, placed: Placed | null, tolerance = 3, thresholds = WALKWAY_DEFAULTS): MuatResult {
+  const items: { id: string; label: string; rect: Rect }[] = room.fixed.map((f) => ({ id: f.id, label: f.label, rect: footprint(f) }));
+  const overlaps: string[] = [];
+  if (placed) {
+    const pr = footprint(placed);
+    if (pr.x0 < -0.01 || pr.y0 < -0.01 || pr.x1 > room.width + 0.01 || pr.y1 > room.depth + 0.01) overlaps.push('the wall');
+    for (const it of items) if (overlap(pr, it.rect)) overlaps.push(it.label.toLowerCase());
+    items.push({ id: placed.id, label: placed.label, rect: pr });
+  }
+  const swings = [...roomDoorSwings(room), ...room.fixed.flatMap(itemDoorSwings)].map((s) => checkSwing(room, s, items));
+
+  // Walkways from the room door to each thing you need to reach.
+  const g = clearanceGrid(room, items.map((i) => i.rect));
+  const doorZones = roomDoorSwings(room).length ? room.doors.map((d) => {
+    const [sx, sy] = wallStart(room, d.wall), [tx, ty] = WALL_T[d.wall], [nx, ny] = WALL_N[d.wall];
+    const a = [sx + tx * d.offset, sy + ty * d.offset], b = [a[0] + tx * d.width + nx * 15, a[1] + ty * d.width + ny * 15];
+    return { x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]) };
+  }) : [];
+  const starts = doorZones.flatMap((z) => cellsIn(g, z, room));
+  const { best, prev } = widestFrom(g, starts);
+
+  const targets: { name: string; zone: Rect }[] = room.fixed.map((f) => ({ name: f.kind === 'bed' ? 'the bed' : `the ${f.label.toLowerCase()}`, zone: accessZone(f) }));
+  for (const w of room.windows) {
+    const [sx, sy] = wallStart(room, w.wall), [tx, ty] = WALL_T[w.wall], [nx, ny] = WALL_N[w.wall];
+    const a = [sx + tx * w.offset, sy + ty * w.offset], b = [a[0] + tx * w.width + nx * 50, a[1] + ty * w.width + ny * 50];
+    targets.push({ name: 'the window', zone: { x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]) } });
+  }
+  if (placed) targets.push({ name: `the new ${placed.label.toLowerCase()}`, zone: accessZone(placed) });
+
+  const walkways: Walkway[] = targets.map(({ name, zone }) => {
+    const cells = cellsIn(g, zone, room);
+    let bestCell = -1, v = -1;
+    for (const c of cells) if (best[c] > v) { v = best[c]; bestCell = c; }
+    if (bestCell === -1 || v <= 5) return { target: name, width: null, state: 'blocked' as const };
+    // Walk back to find where the path is narrowest: that is the pinch to draw.
+    let pinch = bestCell, pv = g.clear[bestCell];
+    for (let c = bestCell; c !== -1; c = prev[c]) if (g.clear[c] < pv) { pv = g.clear[c]; pinch = c; }
+    const width = Math.round((2 * v) / CELL) * CELL;
+    const px = (pinch % g.nx + 0.5) * CELL, py = (Math.floor(pinch / g.nx) + 0.5) * CELL;
+    return { target: name, width, state: walkwayState(width, thresholds), pinch: { x: px, y: py, r: pv } };
+  });
+  const narrowest = walkways.reduce<Walkway | null>((m, w) => (m === null || (w.width ?? -1) < (m.width ?? -1) ? w : m), null);
+
+  const reasons: string[] = [];
+  let state: VerdictState = 'yes';
+  const bump = (s: VerdictState) => { const order = ['yes', 'handling', 'close', 'unknown', 'no']; if (order.indexOf(s) > order.indexOf(state)) state = s; };
+  if (overlaps.length) { bump('no'); reasons.push(`Overlaps ${overlaps.join(' and ')}`); }
+  for (const s of swings) {
+    if (s.maxAngle >= 90) continue;
+    if (s.intrusion < tolerance) { bump('close'); reasons.push(`${s.swing.label} only just clears (${Math.round(s.intrusion)} cm into its swing)`); }
+    else { bump('no'); reasons.push(`${s.swing.label} opens only ${s.maxAngle}°: the ${s.blockedBy?.toLowerCase()} is ${Math.round(s.intrusion)} cm into its swing`); }
+  }
+  for (const w of walkways) {
+    if (w.state === 'blocked') { bump('no'); reasons.push(`No way through to ${w.target}`); }
+    else if (w.state === 'red') { bump('no'); reasons.push(`Only ${w.width} cm of walkway to ${w.target}`); }
+    else if (w.state === 'amber') { bump('close'); reasons.push(`Tight: ${w.width} cm of walkway to ${w.target}`); }
+  }
+  const headline = state === 'yes' ? 'Fits, with room to walk'
+    : state === 'close' ? 'Fits, but tight'
+    : overlaps.length ? `Doesn't fit here: it overlaps ${overlaps.join(' and ')}`
+    : 'Fits, but blocks the way';
+  return { state, headline, reasons, overlaps, swings, walkways, narrowest };
+}
+
+/** Score for "find best spot": narrowest walkway, with hard rules first. */
+function score(r: MuatResult): number {
+  if (r.overlaps.length) return -1e6;
+  const swingPenalty = r.swings.filter((s) => s.maxAngle < 90).length;
+  const blocked = r.walkways.filter((w) => w.width === null).length;
+  const narrow = Math.min(...r.walkways.map((w) => w.width ?? 0));
+  return -1e4 * (swingPenalty + blocked) + narrow;
+}
+
+/** Brute force over wall-backed positions and the four turns; keeps the one with the widest narrowest walkway. */
+export function findBestSpot(room: Room, item: Omit<Placed, 'x' | 'y' | 'rot'>, step = 10): { placed: Placed; result: MuatResult } | null {
+  let best: { placed: Placed; result: MuatResult; s: number } | null = null;
+  for (const rot of [0, 90, 180, 270] as const) {
+    const side = rot === 0 || rot === 180;
+    const ex = (side ? item.l : item.w) / 2, ey = (side ? item.w : item.l) / 2;
+    // Back against the wall opposite to where the front faces.
+    const [fx, fy] = frontDir(rot);
+    const cands: [number, number][] = [];
+    if (fx !== 0) {
+      const x = fx === 1 ? ex : room.width - ex;
+      for (let y = ey; y <= room.depth - ey + 0.01; y += step) cands.push([x, y]);
+    } else {
+      const y = fy === 1 ? ey : room.depth - ey;
+      for (let x = ex; x <= room.width - ex + 0.01; x += step) cands.push([x, y]);
+    }
+    for (const [x, y] of cands) {
+      const placed: Placed = { ...item, x, y, rot };
+      const result = evaluateRoom(room, placed);
+      const s = score(result);
+      if (!best || s > best.s) best = { placed, result, s };
+    }
+  }
+  return best && best.s > -1e6 ? { placed: best.placed, result: best.result } : null;
+}
