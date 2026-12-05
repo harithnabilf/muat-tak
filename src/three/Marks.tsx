@@ -11,8 +11,8 @@ import { PrayerMat } from './PrayerMat';
 const V = (x: number, y: number, h = 0) => new THREE.Vector3(x, h, -y);
 const COLOUR: Record<Tone, string> = { good: '#1f7a4a', warn: '#c77700', bad: '#d70015', info: '#3a3a3c' };
 const LABEL: Record<Tone, string> = { good: 'label3d green', warn: 'label3d amber', bad: 'label3d red', info: 'label3d' };
-/** Floor tint, RGBA: clear (green), tight (amber). */
-const TINT: Record<number, [number, number, number, number]> = { 1: [52, 199, 89, 88], 2: [255, 159, 10, 96] };
+/** Floor tint, RGBA: clear (green), tight (amber), morning sun (yellow), afternoon sun (orange). */
+const TINT: Record<number, [number, number, number, number]> = { 1: [52, 199, 89, 88], 2: [255, 159, 10, 96], 3: [255, 214, 10, 80], 4: [255, 105, 0, 120] };
 const mid = (a: Pt, b: Pt): Pt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
 function FloorTint({ nx, ny, tones }: { nx: number; ny: number; tones: Uint8Array }) {

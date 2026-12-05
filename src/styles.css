@@ -642,3 +642,5 @@ details.panel.more[open] > summary { margin-bottom: 4px; }
 @media (max-width: 575.98px) {
   .layer-bar { top: auto; bottom: 74px; left: 50%; transform: translateX(-50%); }
 }
+/* Labels on the 3D room stay inside it (a compass letter past a wall can fall off the canvas). */
+.stage { overflow: hidden; }

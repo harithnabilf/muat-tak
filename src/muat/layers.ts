@@ -13,7 +13,8 @@ export type Mark =
   | { kind: 'band'; from: Pt; to: Pt; width: number; tone: Tone; label?: string; h?: number }
   /** A circle on the floor. */
   | { kind: 'ring'; at: Pt; r: number; tone: Tone; label?: string }
-  /** Floor tinted square by square (CELL cm, rows from y = 0): 0 none, 1 good, 2 warn. */
+  /** Floor tinted square by square (CELL cm, rows from y = 0): 0 none, 1 good, 2 warn, 3 morning sun,
+   *  4 afternoon sun. */
   | { kind: 'floor'; nx: number; ny: number; tones: Uint8Array }
   /** A label alone. */
   | { kind: 'note'; at: Pt; tone: Tone; label: string }

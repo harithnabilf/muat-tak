@@ -422,7 +422,9 @@ function score(r: MuatResult): number {
 }
 
 /** Brute force over wall-backed positions and the four turns; keeps the one with the widest narrowest walkway. */
-export function findBestSpot(room: Room, item: Omit<Placed, 'x' | 'y' | 'rot'>, step = 10, thresholds = WALKWAY_DEFAULTS): { placed: Placed; result: MuatResult } | null {
+export function findBestSpot(room: Room, item: Omit<Placed, 'x' | 'y' | 'rot'>, step = 10, thresholds = WALKWAY_DEFAULTS,
+  /** Something else to keep away from (the afternoon sun): subtracted from a spot's score, in cm of walkway. */
+  penalty?: (p: Placed) => number): { placed: Placed; result: MuatResult } | null {
   let best: { placed: Placed; result: MuatResult; s: number } | null = null;
   for (const rot of [0, 90, 180, 270] as const) {
     const side = rot === 0 || rot === 180;
@@ -440,7 +442,7 @@ export function findBestSpot(room: Room, item: Omit<Placed, 'x' | 'y' | 'rot'>, 
     for (const [x, y] of cands) {
       const placed: Placed = { ...item, x, y, rot };
       const result = evaluateRoom(room, placed, 3, thresholds);
-      const s = score(result);
+      const s = score(result) - (penalty ? penalty(placed) : 0);
       if (!best || s > best.s) best = { placed, result, s };
     }
   }

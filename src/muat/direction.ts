@@ -48,8 +48,9 @@ export function suggestedPrayer(room: Room, placed: Placed | null): { angle: num
   return { angle, qibla: p.qibla, from: p.qiblaFrom, spot: f?.spot ?? null, roomy: !!f?.roomy };
 }
 
-/** The qibla layer: the compass points, an arrow along the qibla, and a mat on the spot to pray (the room's
- *  own when it has a place to pray, which the room already draws; else the suggested one). */
+/** The qibla layer: an arrow along the qibla and a mat on the spot to pray (the room's own when it has a
+ *  place to pray, which the room already draws; else the suggested one). The compass points are drawn
+ *  once for this and the sun layer (compassMarks). */
 export function qiblaMarks(room: Room, result: MuatResult, placed: Placed | null): Mark[] {
   const s = suggestedPrayer(room, placed);
   if (!s) return [];
@@ -58,7 +59,7 @@ export function qiblaMarks(room: Room, result: MuatResult, placed: Placed | null
   const [dx, dy] = dirOf(s.angle);
   const from: Pt = spot ? [spot.x, spot.y] : [room.width / 2, room.depth / 2];
   const len = Math.min(room.width, room.depth) * 0.4;
-  const marks: Mark[] = [...compassMarks(room)];
+  const marks: Mark[] = [];
   if (spot && !own) marks.push({ kind: 'mat', spot, tight: !s.roomy, label: 'A clear spot to pray' });
   marks.push({ kind: 'line', from, to: [from[0] + dx * len, from[1] + dy * len], tone: 'good', arrow: true, label: `Qibla ${Math.round(s.qibla)}° ${compassWords(s.qibla)}` });
   return marks;

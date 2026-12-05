@@ -1,6 +1,6 @@
 import { PaletteCheck } from './PaletteCheck';
 import { ChildCheck } from './HouseholdCheck';
-import { FengShuiCard, LayerBar, QiblaCard, WheelchairCard } from './Layers';
+import { FengShuiCard, LayerBar, QiblaCard, SunCard, WheelchairCard } from './Layers';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type * as THREE from 'three';
 import { QuickLookButton } from '../ar/QuickLookButton';
@@ -9,7 +9,8 @@ import type { Listing, Room } from '../data/types';
 import { itemOf } from '../muat/item';
 import { fengShuiFindings } from '../muat/fengShui';
 import { wheelchairMarks, type Mark } from '../muat/layers';
-import { qiblaMarks } from '../muat/direction';
+import { compassMarks, qiblaMarks } from '../muat/direction';
+import { hotPieces, sunMarks, sunOn, sunOver } from '../muat/sun';
 import { turnOnFloor } from '../muat/place';
 import { evaluateRoom, faceIntoRoom, findBestSpot, type Placed } from '../muat/roomChecks';
 import { NEW_ITEM, RoomScene } from '../three/RoomScene';
@@ -65,6 +66,11 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   const setPos = useApp((s) => s.setPos), moveFixed = useApp((s) => s.moveFixed);
   const v = useVerdicts(listing, room, opt);
   const mobility = useApp((s) => s.household.mobility), fengShui = useApp((s) => s.layers.fengShui), qibla = useApp((s) => s.layers.qibla);
+  const sunOnLayer = useApp((s) => s.layers.sun);
+  // Today's sun, worked out once per room (not on every drag step of the new item).
+  const [today] = useState(() => new Date());
+  const sun = useMemo(() => (sunOnLayer ? sunOver(room, today) : null), [sunOnLayer, room, today]);
+  const hot = useMemo(() => (sun ? hotPieces(room, sun, v.placed) : []), [sun, room, v.placed]);
   // Feng Shui reads the item's true-size box, so it applies whether or not the listing has a Hi3D model.
   const findings = useMemo(() => {
     if (!fengShui) return [];
@@ -76,8 +82,15 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   const marks = useMemo<Mark[]>(() => [
     ...(mobility ? wheelchairMarks(room, v.muat) : []),
     ...findings.flatMap((f) => f.marks),
+    ...(sun ? sunMarks(room, sun) : []),
+    ...(qibla || sunOnLayer ? compassMarks(room) : []),
     ...(qibla ? qiblaMarks(room, v.muat, v.placed) : []),
-  ], [mobility, room, v.muat, v.placed, findings, qibla]);
+  ], [mobility, room, v.muat, v.placed, findings, qibla, sun, sunOnLayer]);
+  // Out of the afternoon sun: the best spot, with every bit of sun on the item counted against it.
+  const cool = sun && v.placed && v.base && sunOn(sun, v.placed) > 0 ? () => {
+    const b = findBestSpot(room, v.base!, 10, v.thresholds, (p) => 200 * sunOn(sun, p));
+    if (b) setPos(listing.id, { x: b.placed.x, y: b.placed.y, rot: b.placed.rot });
+  } : undefined;
   const [proportions, setProportions] = useState<{ l: number; w: number; h: number } | null>(null);
   const itemRef = useRef<THREE.Group>(null);
   // The piece selected in 3D: the new item or furniture already in the room.
@@ -174,6 +187,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
             </div>
             {mobility && <WheelchairCard room={room} result={v.muat} />}
             {fengShui && <FengShuiCard findings={findings} />}
+            {sunOnLayer && <SunCard room={room} sun={sun} hot={hot} day={today} onCool={cool} />}
             {qibla && <QiblaCard room={room} result={v.muat} placed={v.placed} />}
             <details className="panel more">
               <summary>More checks</summary>
