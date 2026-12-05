@@ -68,6 +68,9 @@ describe('a clear spot to pray', () => {
     expect(checkPrayer(room({ heading: null, headingHow: null }), null)!.state).toBe('unknown');
     expect(checkPrayer({ ...room(), prayer: undefined }, null)).toBeNull();
   });
+  it("uses the room's own direction while the place to pray has none, as the qibla and sun layers do", () => {
+    expect(checkPrayer(room({ heading: null, headingHow: null }, { heading: 0 }), null)!.state).toBe('yes');
+  });
   it('keeps clear of furniture', () => {
     const bed = { id: 'bed', label: 'Bed', kind: 'bed' as const, x: 45, y: 245, l: 190, w: 90, h: 45, rot: 270 as const, accessDepth: 55 };
     const r = checkPrayer(room({}, { fixed: [bed] }), null)!;

@@ -38,14 +38,21 @@ export function compassMarks(room: Room): Mark[] {
   });
 }
 
+type Suggested = { angle: number; qibla: number; from: string; spot: PrayerSpot | null; roomy: boolean };
+/** The last answer, for the qibla card and the qibla layer asking about the same room in one render. */
+let lastSuggested: { room: Room; placed: Placed | null; out: Suggested | null } | null = null;
+
 /** Where to pray when the room has no place set yet: the clear spot the prayer check would keep, facing
- *  the qibla from the room's city (Kuala Lumpur until one is chosen). */
-export function suggestedPrayer(room: Room, placed: Placed | null): { angle: number; qibla: number; from: string; spot: PrayerSpot | null; roomy: boolean } | null {
+ *  the qibla from the room's city (Kuala Lumpur until one is chosen). A room with its own place to pray
+ *  has its spot from the prayer check, so none is looked for here. */
+export function suggestedPrayer(room: Room, placed: Placed | null): Suggested | null {
+  if (lastSuggested && lastSuggested.room === room && lastSuggested.placed === placed) return lastSuggested.out;
   const p = room.prayer ?? newPrayer();
   const angle = inRoom(room, p.qibla);
-  if (angle === null) return null;
-  const f = findPrayerSpot(room, placed, angle, room.prayer?.mat ?? MAT_DEFAULT);
-  return { angle, qibla: p.qibla, from: p.qiblaFrom, spot: f?.spot ?? null, roomy: !!f?.roomy };
+  const f = angle === null || room.prayer ? null : findPrayerSpot(room, placed, angle, MAT_DEFAULT);
+  const out = angle === null ? null : { angle, qibla: p.qibla, from: p.qiblaFrom, spot: f?.spot ?? null, roomy: !!f?.roomy };
+  lastSuggested = { room, placed, out };
+  return out;
 }
 
 /** The qibla layer: an arrow along the qibla and a mat on the spot to pray (the room's own when it has a
@@ -54,7 +61,7 @@ export function suggestedPrayer(room: Room, placed: Placed | null): { angle: num
 export function qiblaMarks(room: Room, result: MuatResult, placed: Placed | null): Mark[] {
   const s = suggestedPrayer(room, placed);
   if (!s) return [];
-  const own = room.prayer ? result.prayer?.spot ?? null : null;
+  const own = result.prayer?.spot ?? null;
   const spot = own ?? s.spot;
   const [dx, dy] = dirOf(s.angle);
   const from: Pt = spot ? [spot.x, spot.y] : [room.width / 2, room.depth / 2];

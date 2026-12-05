@@ -225,7 +225,8 @@ type SpotState = 'yes' | 'close' | 'no';
 export function checkPrayer(room: Room, placed: Placed | null): PrayerResult | null {
   const p = room.prayer;
   if (!p) return null;
-  const angle = qiblaInRoom(p);
+  // The room's own direction stands in until the place to pray has one (as roomHeading in direction.ts).
+  const angle = qiblaInRoom({ ...p, heading: p.heading ?? room.heading ?? null });
   if (angle === null) return { state: 'unknown', text: 'Qibla not set', reason: 'Set which way the qibla is in Your room to keep a clear spot to pray.', angle, spot: null, worsenedByItem: false };
   const at = (pl: Placed | null) => {
     const f = findPrayerSpot(room, pl, angle, p.mat);

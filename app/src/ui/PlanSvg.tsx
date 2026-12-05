@@ -154,7 +154,7 @@ export function PlanSvg({ room, item, result, width = 420, selected, onSelect, o
       ))}
       {room.prayer && (() => {
         // Which way the qibla is, in the top corner, whether or not a mat fits.
-        const ang = qiblaInRoom(room.prayer);
+        const ang = qiblaInRoom({ ...room.prayer, heading: room.prayer.heading ?? room.heading ?? null });
         const cx = width - 20, cy = 16, r = 11;
         if (ang === null) return <text x={width - 6} y={20} textAnchor="end" fontSize={10} fill="#6e6e73">Qibla not set</text>;
         const [ux, uy] = dirOf(ang);

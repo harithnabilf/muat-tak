@@ -88,7 +88,7 @@ function Len({ label, value, onChange, how, hint, example, required, min = 1, ma
         </span>
       </label>
       {hint && <div className="small muted">{hint}</div>}
-      {err && <div className="small" style={{ color: 'var(--no)' }}>{err}</div>}
+      {err && <div className="small" role="alert" style={{ color: 'var(--no)' }}>{err}</div>}
     </div>
   );
 }
@@ -199,7 +199,7 @@ function PrayerPlace({ p, update, onRemove, how, mark }: {
           </label>
         </div>
       )}
-      {err && <div className="small" style={{ color: 'var(--no)', marginTop: 6 }}>{err}</div>}
+      {err && <div className="small" role="alert" style={{ color: 'var(--no)', marginTop: 6 }}>{err}</div>}
       <div className="small" style={{ marginTop: 8, fontWeight: 600 }}>{ang === null ? 'The qibla direction is not set yet.' : `Facing the far wall, the qibla is ${fromDoorWall(ang)}.`}</div>
 
       <Len label="Prayer mat width" value={p.mat.w} how={how('matW')} example required min={40} max={200}
@@ -455,24 +455,34 @@ export function RoomEditor() {
 }
 
 export function SharedRoom({ code }: { code: string }) {
-  const saveRoom = useApp((s) => s.saveRoom), rooms = useApp((s) => s.rooms);
+  const saveRoom = useApp((s) => s.saveRoom), selectRoom = useApp((s) => s.selectRoom), rooms = useApp((s) => s.rooms);
   const room = useMemo(() => decodeRoom(code), [code]);
-  // A room sent from another device is added beside yours. The same room sent again replaces its copy.
+  // A room sent from another device is added beside yours. When you already have it (the same room sent
+  // again, perhaps changed on either device since), you choose: keep both, or replace your copy.
+  const copy = room ? rooms.find((r) => r.id === room.id) ?? null : null;
+  // Compared as the link would carry each (the same checks and defaults), not by key order.
+  const canon = (r: Room) => { const d = decodeRoom(encodeRoom(r)); return d ? encodeRoom(d) : ''; };
+  const same = !!room && !!copy && canon(copy) === canon(room);
+  const go = () => { window.location.hash = '#/muat'; };
   const add = () => {
     if (!room) return;
-    const copy = rooms.find((r) => r.id === room.id);
-    const id = !copy || copy.name === room.name ? room.id : newRoomId(rooms);
-    saveRoom({ ...room, id, name: room.name === 'Your room' ? nextRoomName(rooms.filter((r) => r.id !== id)) : room.name });
-    window.location.hash = '#/muat';
+    const id = copy ? newRoomId(rooms) : room.id;
+    const name = room.name === 'Your room' ? nextRoomName(rooms) : copy && copy.name === room.name ? `${room.name} (sent)` : room.name;
+    saveRoom({ ...room, id, name });
+    go();
   };
+  const replace = () => { if (room && copy) { saveRoom({ ...room, name: room.name === 'Your room' ? copy.name : room.name }); go(); } };
+  const open = () => { if (copy) selectRoom(copy.id); go(); };
   if (!room) return <CenteredPage><h1>This room link is broken</h1><p className="muted">Send it again from the device the room was made on.</p><a className="btn" href="#/">Back</a></CenteredPage>;
   return (
     <CenteredPage>
         <h1>A room was sent to you</h1>
         <div style={{ maxWidth: 420, margin: '12px auto' }}><PlanSvg room={room} item={null} result={null} width={420} /></div>
         {roomFacts(room).map((f) => <div key={f} className="small">{f}</div>)}
-        <div className="row" style={{ gap: 8, justifyContent: 'center', marginTop: 16 }}>
-          <button className="btn primary large" onClick={add}>Add this room</button>
+        {copy && <p className="small" style={{ marginTop: 12 }}>{same ? `You already have this room, as “${copy.name}”.` : `You already have this room as “${copy.name}”, and it differs from the one sent. Replacing it can't be undone.`}</p>}
+        <div className="row" style={{ gap: 8, justifyContent: 'center', marginTop: 16, flexWrap: 'wrap' }}>
+          {same ? <button className="btn primary large" onClick={open}>Open “{copy!.name}”</button> : <button className="btn primary large" onClick={add}>{copy ? 'Add as a new room' : 'Add this room'}</button>}
+          {copy && !same && <button className="btn large" onClick={replace}>Replace “{copy.name}”</button>}
           <a className="btn large" href="#/">Not now</a>
         </div>
     </CenteredPage>
@@ -514,7 +524,7 @@ function RoomDirection({ heading, withPrayer, onChange }: { heading: number | nu
           </span>
         </label>
       </div>
-      {err && <div className="small" style={{ color: 'var(--no)' }}>{err}</div>}
+      {err && <div className="small" role="alert" style={{ color: 'var(--no)' }}>{err}</div>}
       {said && <div className="small" style={{ fontWeight: 600 }}>{said}</div>}
     </>
   );

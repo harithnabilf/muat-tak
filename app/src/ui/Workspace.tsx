@@ -67,7 +67,8 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   const v = useVerdicts(listing, room, opt);
   const mobility = useApp((s) => s.household.mobility), fengShui = useApp((s) => s.layers.fengShui), qibla = useApp((s) => s.layers.qibla);
   const sunOnLayer = useApp((s) => s.layers.sun);
-  // Today's sun, worked out once per room (not on every drag step of the new item).
+  // Today's sun: sunOver keeps its last answer while the walls, windows and direction stay the same, so
+  // dragging the new item or the room's furniture doesn't work it out again.
   const [today] = useState(() => new Date());
   const sun = useMemo(() => (sunOnLayer ? sunOver(room, today) : null), [sunOnLayer, room, today]);
   const hot = useMemo(() => (sun ? hotPieces(room, sun, v.placed) : []), [sun, room, v.placed]);

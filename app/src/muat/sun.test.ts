@@ -3,7 +3,7 @@ import { EXAMPLE_ROOM } from '../data/fixtures';
 import type { Room } from '../data/types';
 import { PLACES } from './prayer';
 import { findBestSpot } from './roomChecks';
-import { hotPieces, sunOn, sunOver, sunPatch, sunPosition, windowFacing } from './sun';
+import { hotPieces, isAfternoon, sunOn, sunOver, sunPatch, sunPosition, windowFacing } from './sun';
 
 const KL = PLACES[0];
 /** Malaysia time (UTC+8) on 21 December 2026. */
@@ -19,6 +19,14 @@ describe('the sun over Kuala Lumpur on 21 December', () => {
     expect(best.altitude).toBeCloseTo(63.4, 0);
     expect(best.azimuth).toBeGreaterThan(178);
     expect(best.azimuth).toBeLessThan(182);
+  });
+  it('is still morning sun at 12:30 by the clock, and afternoon sun by 13:30', () => {
+    expect(isAfternoon(sunPosition(myt(12, 30), KL.lat, KL.lon))).toBe(false);
+    expect(isAfternoon(sunPosition(myt(13, 30), KL.lat, KL.lon))).toBe(true);
+    // In June the sun passes north of Kuala Lumpur: the afternoon is still the western half of the sky.
+    const june = (h: number) => sunPosition(new Date(Date.UTC(2026, 5, 21, h - 8)), KL.lat, KL.lon);
+    expect(isAfternoon(june(11))).toBe(false);
+    expect(isAfternoon(june(15))).toBe(true);
   });
   it('sets in the west-south-west, at about 246°', () => {
     const set = minutes(18 * 60, 20 * 60).map((m) => sunPosition(myt(0, m), KL.lat, KL.lon)).find((s) => s.altitude <= 0)!;
