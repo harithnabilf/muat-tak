@@ -127,6 +127,7 @@ describe('what the listing or room leaves out stays unknown', () => {
     const blocked = evaluateRoom(door, { ...wardrobe, x: 140, y: 15, l: 120, w: 30, h: 45, rot: 0 });
     expect(blocked.state).toBe('no');
     expect(blocked.headline).not.toMatch(/ceiling/);
+    expect(blocked.reasons[0]).not.toMatch(/ceiling/);
   });
 });
 
