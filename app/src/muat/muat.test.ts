@@ -104,6 +104,47 @@ describe("the user's own room", () => {
   });
 });
 
+describe('what the listing or room leaves out stays unknown', () => {
+  const room: Room = { ...PLACEHOLDER_ROOM, placeholder: false, fixed: [], ceiling: 260 };
+  const wardrobe: Placed = { id: 'new', label: 'Wardrobe', x: 150, y: 312.5, l: 60, w: 42, h: 180, rot: 180, accessDepth: 55 };
+  it('a listing without a height is not passed under the ceiling', () => {
+    const r = evaluateRoom(room, { ...wardrobe, heightUnknown: true });
+    expect(r.state).toBe('unknown');
+    expect(r.reasons.join(' ')).toMatch(/height/);
+  });
+  it('not knowing whether it comes flat-packed matters only when standing it up would not clear', () => {
+    expect(evaluateRoom({ ...room, ceiling: 240 }, { ...wardrobe, tiltUp: null }).state).toBe('yes');
+    const low = evaluateRoom({ ...room, ceiling: 182 }, { ...wardrobe, tiltUp: null }); // hypot(180, 42) = 185 cm
+    expect(low.state).toBe('unknown');
+    expect(low.reasons.join(' ')).toMatch(/flat-packed.*185 cm/);
+  });
+  it('an unmeasured ceiling is said, even when the item clears 200 cm', () => {
+    const r = evaluateRoom({ ...room, ceiling: null }, wardrobe);
+    expect(r.state).toBe('yes');
+    expect(r.reasons.join(' ')).toMatch(/ceiling is not measured/);
+    // Blocked by something else: the headline must not blame the ceiling.
+    const door = { ...room, ceiling: null, doors: [{ id: 'door', label: 'Room door', wall: 0 as const, offset: 100, width: 80, hinge: 'start' as const, swingsIn: false }] };
+    const blocked = evaluateRoom(door, { ...wardrobe, x: 140, y: 15, l: 120, w: 30, h: 45, rot: 0 });
+    expect(blocked.state).toBe('no');
+    expect(blocked.headline).not.toMatch(/ceiling/);
+  });
+});
+
+describe('walkways start in the doorway', () => {
+  const room: Room = { ...PLACEHOLDER_ROOM, placeholder: false, fixed: [], doors: [{ id: 'door', label: 'Room door', wall: 0, offset: 100, width: 80, hinge: 'start', swingsIn: false }] };
+  it('an item standing in front of an outward door does not fit', () => {
+    const tv: Placed = { id: 'new', label: 'TV cabinet', x: 140, y: 15, l: 120, w: 30, h: 45, rot: 0, accessDepth: 40 };
+    const r = evaluateRoom(room, tv);
+    expect(r.state).toBe('no');
+    expect(r.reasons.join(' ')).toMatch(/doorway/);
+  });
+  it('a walkway is never wider than the room', () => {
+    const inward = { ...room, doors: [{ ...room.doors[0], swingsIn: true }] };
+    const shelf: Placed = { id: 'new', label: 'Shelf', x: 75, y: 60, l: 120, w: 30, h: 60, rot: 270, accessDepth: 55 };
+    for (const w of evaluateRoom(inward, shelf).walkways) if (w.width !== null) expect(w.width).toBeLessThanOrEqual(Math.max(room.width, room.depth));
+  });
+});
+
 describe('the Lazada catalogue', () => {
   it('has no listing twice, and none of the hand-read five again', () => {
     const urls = [...LISTINGS, ...CATALOG].map((l) => l.url);

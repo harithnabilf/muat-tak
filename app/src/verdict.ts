@@ -14,7 +14,7 @@ export function worstState(states: VerdictState[]): VerdictState {
 }
 
 export interface Options {
-  /** Measurement tolerance in cm. A clearance smaller than this is "too close to call". */
+  /** Measurement tolerance in cm. A clearance smaller than this is "tight". */
   tolerance: number;
 }
 

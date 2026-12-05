@@ -1,0 +1,19 @@
+// Checks every catalogue listing against the room off the main thread, so the page never freezes.
+// Each answer is posted as soon as it is known.
+import { CATALOG } from '../data/catalog';
+import type { Room } from '../data/types';
+import { itemOf } from '../muat/item';
+import { findBestSpot } from '../muat/roomChecks';
+import type { VerdictState } from '../verdict';
+
+export type FitMessage = { id: string; fit: VerdictState | null };
+
+self.onmessage = (e: MessageEvent<Room>) => {
+  const room = e.data;
+  for (const l of CATALOG) {
+    const base = itemOf(l);
+    // No size: nothing to check. No spot along any wall: 'no'.
+    const fit: VerdictState | null = base ? (findBestSpot(room, base, 20)?.result.state ?? 'no') : null;
+    self.postMessage({ id: l.id, fit } satisfies FitMessage);
+  }
+};
