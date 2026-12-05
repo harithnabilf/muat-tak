@@ -4,6 +4,8 @@ import { QuickLookButton } from '../ar/QuickLookButton';
 import { computeCost } from '../berbaloi/cost';
 import type { Listing, Room } from '../data/types';
 import { itemOf } from '../muat/item';
+import { bedTips, deskTips, openingTips } from '../muat/fengShui';
+import { fengShuiGuide } from '../data/fengShuiGuide';
 import { turnOnFloor } from '../muat/place';
 import { evaluateRoom, findBestSpot, type Placed } from '../muat/roomChecks';
 import { NEW_ITEM, RoomScene } from '../three/RoomScene';
@@ -47,9 +49,19 @@ export function RoomBanner({ room }: { room: Room }) {
 }
 
 export function Workspace({ listing, room, opt }: { listing: Listing; room: Room; opt: Options }) {
+  const [fengShui, setFengShui] = useState(false);
   const view = useApp((s) => s.view), setView = useApp((s) => s.setView);
   const setPos = useApp((s) => s.setPos), moveFixed = useApp((s) => s.moveFixed);
   const v = useVerdicts(listing, room, opt);
+  const beds = room.fixed.filter(f => f.kind === 'bed');
+  const newBed = listing.kind === 'bed' && v.placed && !listing.model && v.placed.h >= 35 ? [v.placed] : [];
+  const desks = room.fixed.filter(f => f.kind === 'desk');
+  const newDesk = listing.kind === 'desk' && v.placed && !listing.model ? [v.placed] : [];
+  const tips = fengShui ? [
+    ...[...beds, ...newBed].flatMap(bed => bedTips(room, bed)),
+    ...[...desks, ...newDesk].flatMap(desk => deskTips(room, desk)),
+    ...openingTips(room),
+  ] : [];
   const [proportions, setProportions] = useState<{ l: number; w: number; h: number } | null>(null);
   const itemRef = useRef<THREE.Group>(null);
   // The piece selected in 3D: the new item or furniture already in the room.
@@ -122,6 +134,22 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
             <h2>Muat · {v.muat.headline}</h2>
             {v.muat.reasons.length > 0 && <div style={{ marginBottom: 8 }}>{v.muat.reasons.map((r) => <div key={r} className="small">{r}</div>)}</div>}
             <MuatList r={v.muat} />
+            <label style={{ display: 'block', marginTop: 12 }}>
+              <input type="checkbox" checked={fengShui} onChange={e => setFengShui(e.target.checked)} /> Chinese Feng Shui (风水) tips
+            </label>
+            {fengShui && <div className="small" aria-live="polite">
+              <p>Explore traditional placement preferences for beds, desks and room openings.</p>
+              {tips.length ? <ul>{tips.map((tip, index) => <li key={index}>{tip}</li>)}</ul>
+                : <p>No suggestions for the current layout. Tips use the beds, desks and openings shown.</p>}
+              <p>Traditional interpretations vary by school. These suggestions express cultural preferences and do not predict health, luck or wealth.</p>
+              <details><summary>Check your room · 常见风水自查 ({fengShuiGuide.length})</summary>
+                {fengShuiGuide.map(rule => <details key={rule.title} style={{ margin: '10px 0' }}>
+                  <summary>{rule.title}</summary><p>{rule.question}</p><p>{rule.meaning}</p><p>{rule.action}</p>
+                  <a href={rule.source} target="_blank" rel="noreferrer">Read source</a>
+                  {rule.other && <> · <a href={rule.other} target="_blank" rel="noreferrer">Another school’s view</a></>}
+                </details>)}
+              </details>
+            </div>}
             {mismatch && proportions && <div className="small" style={{ marginTop: 8, color: 'var(--close)' }}>The 3D model's proportions disagree with the size chart (width {Math.round(proportions.l * 100)}%, depth {Math.round(proportions.w * 100)}%, height {Math.round(proportions.h * 100)}% of stated). Check the variant.</div>}
             <div className="small muted" style={{ marginTop: 8 }}>Drag any piece in the room to move it; Turn turns the selected one (R on a keyboard). Room fit uses the assembled size the listing states and the room you measured.</div>
           </div>
