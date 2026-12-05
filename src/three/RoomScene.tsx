@@ -1,10 +1,12 @@
-// The rented room in 3D at true scale (cm). Drag the new item on the floor; door swings and the
-// narrowest walkways are recomputed on every move by the deterministic checks in muat/roomChecks.
+// The rented room in 3D at true scale (cm). Tap a piece to select it, drag it on the floor (5 cm grid,
+// inside the walls, the same rules as the plan); door swings and the narrowest walkways are recomputed
+// on every move by the deterministic checks in muat/roomChecks.
 import { Html, Line, OrbitControls } from '@react-three/drei';
-import { Canvas, type ThreeEvent } from '@react-three/fiber';
-import { useMemo, useRef, useState } from 'react';
+import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import type { Room } from '../data/types';
+import type { FixedItem, Room } from '../data/types';
+import { placeOnFloor } from '../muat/place';
 import { footprint, itemDoorSwings, roomDoorSwings, type MuatResult, type Placed, type Swing } from '../muat/roomChecks';
 import { Furniture } from './Furniture';
 import { planks, StudioLight } from './look';
@@ -126,6 +128,62 @@ function WalkwayMark({ pinch, width, state, target, rects, room }: { pinch: { x:
   );
 }
 
+/** The id the new listing item is selected by; room furniture uses its own id. */
+export const NEW_ITEM = 'item';
+const SELECT_BLUE = '#0071e3';
+const FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+/** A press turns into a drag only after this much travel, so a tap just selects (HIG: about 3 pt). */
+const DRAG_START_PX = 4;
+
+/** A blue footprint on the floor under the selected piece (same blue as the plan's selection). */
+function SelectRing({ l, w }: { l: number; w: number }) {
+  const m = 4, x = l / 2 + m, z = w / 2 + m;
+  const pts = useMemo(() => [[-x, 1, -z], [x, 1, -z], [x, 1, z], [-x, 1, z], [-x, 1, -z]] as [number, number, number][], [x, z]);
+  return (
+    <group>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.7, 0]}>
+        <planeGeometry args={[2 * x, 2 * z]} />
+        <meshBasicMaterial color={SELECT_BLUE} transparent opacity={0.16} depthWrite={false} />
+      </mesh>
+      <Line points={pts} color={SELECT_BLUE} lineWidth={3} />
+    </group>
+  );
+}
+
+interface Drag { id: string; pointerId: number; grab: [number, number]; at: [number, number]; moved: boolean }
+
+/** Follows the pointer that started a drag anywhere on the page, so it never slips off a piece. */
+function DragRig({ drag, onMove, onEnd }: { drag: Drag | null; onMove: (d: Drag, x: number, y: number) => void; onEnd: () => void }) {
+  const { camera, gl } = useThree();
+  const cb = useRef({ onMove, onEnd });
+  cb.current = { onMove, onEnd };
+  useEffect(() => {
+    if (!drag) return;
+    const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
+    const move = (ev: PointerEvent) => {
+      if (ev.pointerId !== drag.pointerId) return;
+      if (!drag.moved) {
+        if (Math.hypot(ev.clientX - drag.at[0], ev.clientY - drag.at[1]) < DRAG_START_PX) return;
+        drag.moved = true;
+      }
+      const r = gl.domElement.getBoundingClientRect();
+      ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+      rc.setFromCamera(ndc, camera);
+      if (rc.ray.intersectPlane(FLOOR, hit)) cb.current.onMove(drag, hit.x, -hit.z);
+    };
+    const end = (ev: PointerEvent) => { if (ev.pointerId === drag.pointerId) cb.current.onEnd(); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+    };
+  }, [drag, camera, gl]);
+  return null;
+}
+
 export interface RoomSceneProps {
   room: Room;
   item: Placed | null;
@@ -134,73 +192,95 @@ export interface RoomSceneProps {
   itemGlb?: string;
   result: MuatResult;
   onMove?: (x: number, y: number) => void;
+  /** Furniture already in the room can be dragged too when this is given. */
+  onMoveFixed?: (id: string, x: number, y: number) => void;
+  /** The selected piece: NEW_ITEM, a room furniture id, or null. */
+  selected?: string | null;
+  onSelect?: (id: string | null) => void;
   onProportions?: (r: { l: number; w: number; h: number }) => void;
   /** Gets the new item's furniture (no labels), e.g. to export it for AR Quick Look. */
   itemRef?: React.Ref<THREE.Group>;
 }
 
-export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, onMove, onProportions, itemRef }: RoomSceneProps) {
-  const [dragging, setDragging] = useState(false);
-  const grab = useRef<[number, number]>([0, 0]);
+export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, onMove, onMoveFixed, selected = null, onSelect, onProportions, itemRef }: RoomSceneProps) {
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
+  const orbit = useRef<{ enabled: boolean } | null>(null);
   const swings = useMemo(() => [...roomDoorSwings(room), ...room.fixed.flatMap(itemDoorSwings)], [room]);
   const rects = useMemo(() => [...room.fixed.map(footprint), ...(item ? [footprint(item)] : [])], [room, item]);
   const bad = result.overlaps.length > 0;
 
-  const onDown = (e: ThreeEvent<PointerEvent>) => {
-    if (!item || !onMove) return;
+  const pieceOf = (id: string): (Placed | FixedItem) | null => (id === NEW_ITEM ? item : room.fixed.find((f) => f.id === id) ?? null);
+  const movable = (id: string) => (id === NEW_ITEM ? !!onMove : !!onMoveFixed);
+
+  const onDown = (id: string) => (e: ThreeEvent<PointerEvent>) => {
+    if (e.button > 0) return; // right button and middle button stay with the camera
+    const it = pieceOf(id);
+    if (!it || !movable(id)) return;
     e.stopPropagation();
-    grab.current = [e.point.x - item.x, -e.point.z - item.y];
-    setDragging(true);
+    onSelect?.(id);
+    const p = e.ray.intersectPlane(FLOOR, new THREE.Vector3());
+    if (!p) return;
+    if (orbit.current) orbit.current.enabled = false; // before the camera sees this press move
+    setDrag({ id, pointerId: e.pointerId, grab: [p.x - it.x, -p.z - it.y], at: [e.clientX, e.clientY], moved: false });
   };
-  const onDrag = (e: ThreeEvent<PointerEvent>) => {
-    if (!dragging || !item || !onMove) return;
-    const f = footprint({ ...item, x: 0, y: 0 });
-    const ex = f.x1, ey = f.y1;
-    let x = e.point.x - grab.current[0], y = -e.point.z - grab.current[1];
-    x = Math.min(room.width - ex, Math.max(ex, Math.round(x / 5) * 5));
-    y = Math.min(room.depth - ey, Math.max(ey, Math.round(y / 5) * 5));
-    // Snap to a wall when close.
-    if (x - ex < 8) x = ex; if (room.width - ex - x < 8) x = room.width - ex;
-    if (y - ey < 8) y = ey; if (room.depth - ey - y < 8) y = room.depth - ey;
-    onMove(x, y);
+  const onDragMove = (d: Drag, fx: number, fy: number) => {
+    const it = pieceOf(d.id);
+    if (!it) return;
+    const [x, y] = placeOnFloor(room, it, fx - d.grab[0], fy - d.grab[1]);
+    if (x === it.x && y === it.y) return;
+    if (d.id === NEW_ITEM) onMove?.(x, y);
+    else onMoveFixed?.(d.id, x, y);
   };
+  const onDragEnd = () => {
+    setDrag(null);
+    if (orbit.current) orbit.current.enabled = true;
+  };
+  const hoverProps = (id: string) => ({
+    onPointerOver: (e: ThreeEvent<PointerEvent>) => { if (movable(id)) { e.stopPropagation(); setHover(id); } },
+    onPointerOut: () => setHover((h) => (h === id ? null : h)),
+    onClick: (e: ThreeEvent<MouseEvent>) => { if (movable(id)) e.stopPropagation(); }, // keeps the floor's tap-to-deselect off pieces
+  });
+  const cursor = drag?.moved ? 'grabbing' : hover ? 'grab' : undefined;
 
   return (
-    <Canvas shadows="soft" camera={{ position: [room.width * 0.5 + 60, 520, 300], fov: 40, near: 5, far: 5000 }} dpr={[1, 2]} onPointerMissed={() => setDragging(false)}>
+    <Canvas shadows="soft" camera={{ position: [room.width * 0.5 + 60, 520, 300], fov: 40, near: 5, far: 5000 }} dpr={[1, 2]} style={{ cursor }}
+      onPointerMissed={() => onSelect?.(null)}>
       <color attach="background" args={['#f3f3f5']} />
       <StudioLight span={Math.max(room.width, room.depth) * 0.75} centre={[room.width / 2, 0, -room.depth / 2]} />
-      {/* floor: light oak planks, one texture tile per 120 cm */}
-      <mesh rotation-x={-Math.PI / 2} position={[room.width / 2, 0, -room.depth / 2]} receiveShadow>
+      {/* floor: light oak planks, one texture tile per 120 cm. A tap on it (not a camera drag) deselects. */}
+      <mesh rotation-x={-Math.PI / 2} position={[room.width / 2, 0, -room.depth / 2]} receiveShadow onClick={(e) => { if (e.delta < 6) onSelect?.(null); }}>
         <planeGeometry args={[room.width, room.depth]} />
         <meshStandardMaterial map={planks([room.width / 120, room.depth / 120])} roughness={0.55} />
       </mesh>
-      {/* drag surface */}
-      <mesh rotation-x={-Math.PI / 2} position={[room.width / 2, 0.2, -room.depth / 2]} onPointerMove={onDrag} onPointerUp={() => setDragging(false)}>
-        <planeGeometry args={[room.width * 4, room.depth * 4]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
+      <DragRig drag={drag} onMove={onDragMove} onEnd={onDragEnd} />
       <Walls room={room} />
-      {room.fixed.map((f) => (
-        <group key={f.id} position={[f.x, 0, -f.y]} rotation-y={rotY(f.rot)}>
-          <Furniture kind={f.kind} l={f.l} w={f.w} h={f.h} colour={f.colour} boxColour="#86868b" />
-          <Html center position={[0, f.h + 16, 0]}><div className="label3d">{f.label}</div></Html>
-        </group>
-      ))}
+      {room.fixed.map((f) => {
+        const sel = selected === f.id;
+        return (
+          <group key={f.id} position={[f.x, 0, -f.y]} rotation-y={rotY(f.rot)} onPointerDown={onDown(f.id)} {...hoverProps(f.id)}>
+            <Furniture kind={f.kind} l={f.l} w={f.w} h={f.h} colour={f.colour} boxColour={sel ? SELECT_BLUE : '#86868b'} />
+            {sel && <SelectRing l={f.l} w={f.w} />}
+            <Html center position={[0, f.h + 16, 0]}><div className={`label3d ${sel ? 'sel' : ''}`}>{f.label}</div></Html>
+          </group>
+        );
+      })}
       {swings.map((s) => <SwingArc key={s.id} s={s} maxAngle={result.swings.find((r) => r.swing.id === s.id)?.maxAngle ?? 90} />)}
       {item && (
-        <group position={[item.x, 0, -item.y]} rotation-y={rotY(item.rot)} onPointerDown={onDown} onPointerUp={() => setDragging(false)}>
+        <group position={[item.x, 0, -item.y]} rotation-y={rotY(item.rot)} onPointerDown={onDown(NEW_ITEM)} {...hoverProps(NEW_ITEM)}>
           <group ref={itemRef}>
-            <Furniture kind={itemKind} l={item.l} w={item.w} h={item.h} colour={itemColour} glb={itemGlb} boxColour={bad ? '#d70015' : '#1d1d1f'} onProportions={onProportions} />
+            <Furniture kind={itemKind} l={item.l} w={item.w} h={item.h} colour={itemColour} glb={itemGlb} boxColour={bad ? '#d70015' : selected === NEW_ITEM ? SELECT_BLUE : '#1d1d1f'} onProportions={onProportions} />
           </group>
+          {selected === NEW_ITEM && <SelectRing l={item.l} w={item.w} />}
           <Html center position={[0, item.h + 22, 0]}>
-            <div className={`label3d ${bad ? 'red' : ''}`}>{item.label} · {Math.round(item.l)} × {Math.round(item.w)} cm</div>
+            <div className={`label3d ${bad ? 'red' : selected === NEW_ITEM ? 'sel' : ''}`}>{item.label} · {Math.round(item.l)} × {Math.round(item.w)} cm</div>
           </Html>
         </group>
       )}
       {result.walkways.filter((w) => w.pinch && w.width !== null && (w === result.narrowest || w.state !== 'green')).map((w) => (
         <WalkwayMark key={w.target} pinch={w.pinch!} width={w.width!} state={w.state} target={w.target} rects={rects} room={room} />
       ))}
-      <OrbitControls makeDefault enabled={!dragging} target={[room.width / 2, 0, -room.depth / 2]} maxPolarAngle={Math.PI / 2.2} minDistance={200} maxDistance={1400} />
+      <OrbitControls ref={orbit as never} makeDefault enabled={!drag} target={[room.width / 2, 0, -room.depth / 2]} maxPolarAngle={Math.PI / 2.2} minDistance={200} maxDistance={1400} />
     </Canvas>
   );
 }
