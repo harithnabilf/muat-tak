@@ -37,10 +37,12 @@ export function Demo({ listing, room, opt }: { listing: Listing; room: Room; opt
     return () => clearTimeout(t);
   }, [auto, step]);
 
-  return <DemoStep key={step} step={step} n={i} total={STEPS.length} listing={listing} room={room} opt={opt} />;
+  // Buttons for touch screens, where there is no Space or arrow key.
+  const go = (d: number) => setI((x) => Math.min(Math.max(x + d, 0), STEPS.length - 1));
+  return <DemoStep key={step} step={step} n={i} total={STEPS.length} listing={listing} room={room} opt={opt} onPrev={() => go(-1)} onNext={() => go(1)} />;
 }
 
-function DemoStep({ step, n, total, listing, room, opt }: { step: StepId; n: number; total: number; listing: Listing; room: Room; opt: Options }) {
+function DemoStep({ step, n, total, listing, room, opt, onPrev, onNext }: { step: StepId; n: number; total: number; listing: Listing; room: Room; opt: Options; onPrev: () => void; onNext: () => void }) {
   const v = useVerdicts(listing, room, opt);
   const setPos = useApp((s) => s.setPos);
   const a = listing.assembled;
@@ -71,18 +73,19 @@ function DemoStep({ step, n, total, listing, room, opt }: { step: StepId; n: num
 
   return (
     <div className="demo">
-      <div className="demo-body" style={{ gridTemplateColumns: step === 'title' ? '1fr' : '1fr 460px' }}>
+      {/* 12-column grid: stage above the panel on phones and tablets, 7 + 5 on laptops, 8 + 4 from 1200 px */}
+      <div className="demo-body grid-row g-0">
         {step === 'title' && (
-          <div style={{ display: 'grid', placeItems: 'center', textAlign: 'center' }}>
+          <div className="demo-title col-12">
             <div>
-              <div style={{ fontSize: 96, fontWeight: 800, letterSpacing: '-0.045em', lineHeight: 1 }}>Muat Tak?</div>
-              <div style={{ fontSize: 30, color: 'var(--ink-2)', marginTop: 14, fontWeight: 500 }}>Muat · Berbaloi</div>
-              <div style={{ fontSize: 18, color: 'var(--ink-3)', marginTop: 8 }}>fits · worth it</div>
+              <div className="dt-1">Muat Tak?</div>
+              <div className="dt-2">Muat · Berbaloi</div>
+              <div className="dt-3">fits · worth it</div>
             </div>
           </div>
         )}
         {step !== 'title' && (
-          <div className="stage">
+          <div className="stage col-12 col-lg-7 col-xl-8">
             {step === 'pick' ? (
               <ProductScene l={listing} />
             ) : step === 'room' ? (
@@ -99,7 +102,7 @@ function DemoStep({ step, n, total, listing, room, opt }: { step: StepId; n: num
           </div>
         )}
         {step !== 'title' && (
-          <aside className="side" style={{ fontSize: 15 }}>
+          <aside className="side col-12 col-lg-5 col-xl-4" style={{ fontSize: 15 }}>
             <div className="tiles two">
               {(['muat', 'berbaloi'] as const).map((k) => {
                 const st: VerdictState | null = k === 'muat' ? v.muatState : v.cost ? (v.cost.isSubtotal ? 'unknown' : 'yes') : null;
@@ -122,12 +125,19 @@ function DemoStep({ step, n, total, listing, room, opt }: { step: StepId; n: num
         )}
       </div>
       <div className="caption">
-        <div className="step">{n + 1} / {total}</div>
-        <div>
-          <div className="text">{caption.text}</div>
-          {caption.sub && <div className="sub">{caption.sub}</div>}
+        <div className="grid-row gx-4 gy-3 align-items-center">
+          <div className="step col-auto">{n + 1} / {total}</div>
+          <div className="col">
+            <div className="text">{caption.text}</div>
+            {caption.sub && <div className="sub">{caption.sub}</div>}
+          </div>
+          <div className="keys col-auto d-none d-lg-block"><span className="kbd">Space</span> next · <span className="kbd">←</span> back<br /><span className="kbd">Esc</span> exit</div>
+          <div className="demo-nav col-12 d-lg-none">
+            <a className="btn" href="#/">Exit</a>
+            <button className="btn" onClick={onPrev} disabled={n === 0}>← Back</button>
+            {n + 1 < total ? <button className="btn primary" onClick={onNext}>Next →</button> : <a className="btn primary" href="#/">Done</a>}
+          </div>
         </div>
-        <div className="keys"><span className="kbd">Space</span> next · <span className="kbd">←</span> back<br /><span className="kbd">Esc</span> exit</div>
       </div>
     </div>
   );

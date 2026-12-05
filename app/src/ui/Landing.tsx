@@ -1,6 +1,6 @@
 // The landing page: brand v3 ("Bright room") with an interactive 3D hero and scroll-driven motion.
 // Sample figures are marked as such; every verdict in the app itself comes from deterministic code.
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
 import { CATALOG } from '../data/catalog';
 import { LISTINGS } from '../data/listings';
 import { Logo, Mark } from './brand';
@@ -11,13 +11,14 @@ import './landing.css';
 const HeroMark = lazy(() => import('../three/HeroMark').then((m) => ({ default: m.HeroMark })));
 const StoryRoom = lazy(() => import('../three/StoryRoom').then((m) => ({ default: m.StoryRoom })));
 
-const STORY = [
-  { n: '01', t: 'Measure once.', d: 'Two wall lengths, the ceiling, every door and window. With the phone camera, Apple’s Measure app, a photo with an A4 sheet as the ruler, or a tape. The plan redraws as you type.' },
-  { n: '02', t: 'Drop in any listing.', d: 'IKEA, Lazada, Shopee or Taobao. Read from a screenshot or typed in, then placed in your room at its true size.' },
-  { n: '03', t: 'Get two verdicts.', d: 'Muat: it clears the door swing and the walkway, and fits under the ceiling. Berbaloi: what it costs delivered to your floor, in MYR.' },
+// Key words in bold, so a skim still catches what each step needs and gives.
+const STORY: { n: string; t: string; d: ReactNode }[] = [
+  { n: '01', t: 'Measure once.', d: <><b>Two wall lengths, the ceiling, every door and window.</b> With the phone camera, Apple’s Measure app, a photo with an A4 sheet as the ruler, or a tape. The plan redraws as you type.</> },
+  { n: '02', t: 'Drop in any listing.', d: <><b>IKEA, Lazada, Shopee or Taobao.</b> Read from a screenshot or typed in, then placed in your room at its <b>true size</b>.</> },
+  { n: '03', t: 'Get two verdicts.', d: <><b>Muat:</b> it clears the door swing and the walkway, and fits under the ceiling. <b>Berbaloi:</b> what it costs delivered to your floor, in MYR.</> },
 ];
 
-function Stat({ to, unit, label }: { to: number; unit?: string; label: string }) {
+function Stat({ to, unit, label }: { to: number; unit?: string; label: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const n = useCountUp(ref, to);
   return (
@@ -80,7 +81,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <div className="col-12 col-lg-7 col-xl-6"><div className="l-hero-copy">
             <span className="tag" data-reveal>Muat tak? · Will it fit?</span>
             <h1 data-reveal style={{ ['--d' as string]: '80ms' }}>Check the room before you <em>check out</em>.</h1>
-            <p className="lead" data-reveal style={{ ['--d' as string]: '160ms' }}>Measure your room once with your phone. Then see any furniture listing in it at its true size, with the delivery cost to your floor, before you pay.</p>
+            <p className="lead" data-reveal style={{ ['--d' as string]: '160ms' }}>Measure your room once with your phone. Then see any furniture listing in it at its <b>true size</b>, with the <b>delivery cost to your floor</b>, before you pay.</p>
             <div className="l-actions" data-reveal style={{ ['--d' as string]: '240ms' }}>
               <a className="btn primary large" href={primary.href}>{primary.text}</a>
               <a className="btn large" href="#/example">Look around an example room</a>
@@ -93,7 +94,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
             <Suspense fallback={<div className="l-hero-fallback"><Mark size={180} draw /></div>}>
               <HeroMark scroll={heroP} active={heroOn} />
             </Suspense>
-            <div className="l-hint" aria-hidden="true">Drag to turn · tap the box</div>
+            <div className="l-hint" aria-hidden="true"><span className="h-pointer">Drag to turn · tap the box</span><span className="h-keys">Arrow keys turn · Enter hops</span></div>
           </div></div>
         </div></div>
         <div className="l-scrollcue" aria-hidden="true"><span /></div>
@@ -171,7 +172,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
             <div className="col-12 col-md-6 col-lg-4"><article className="l-vcard" data-reveal>
               <span className="tag">Muat · fits</span>
               <h3>Will it fit the room?</h3>
-              <p>Door swings, the walkway and the ceiling, checked against your plan.</p>
+              <p><b>Door swings, the walkway and the ceiling,</b> checked against your plan.</p>
               <div className="l-vline"><span>Walkway</span><b className="mono">92 cm</b></div>
               <Hatch pct={88} tone="green" />
               <span className="verdict v-fit">Muat · 12 cm to spare</span>
@@ -179,14 +180,14 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
             <div className="col-12 col-md-6 col-lg-4"><article className="l-vcard gold" data-reveal style={{ ['--d' as string]: '120ms' }}>
               <span className="tag light">Berbaloi · worth it</span>
               <h3>What does it really cost?</h3>
-              <p>Price, delivery and the carry to your floor, each marked stated, official, estimated or unknown.</p>
+              <p><b>Price, delivery and the carry to your floor,</b> each marked stated, official, estimated or unknown.</p>
               <div className="l-cost mono"><span>Listing</span><b>RM 899</b><span>Delivery</span><b>RM 60</b><span>3 floors, no lift</span><b>RM 40</b></div>
               <div className="l-total"><span>At your door</span><b className="mono">RM 999</b></div>
             </article></div>
             <div className="col-12 col-lg-4"><article className="l-vcard" data-reveal style={{ ['--d' as string]: '240ms' }}>
               <span className="tag">Unknown · ask</span>
               <h3>Never rounded up.</h3>
-              <p>If a listing leaves out a size, we say which one, and draft the question to the seller in the listing’s language.</p>
+              <p>If a listing leaves out a size, <b>we say which one</b>, and draft the question to the seller in the listing’s language.</p>
               <div className="l-ask">
                 <div className="mono">Tinggi sofa ini berapa cm?</div>
                 <div className="l-ask-en">How tall is this sofa, in cm?</div>
@@ -240,9 +241,9 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
       <section className="l-sec">
         <div className="l-wrap">
           <div className="grid-row g-4">
-            <Stat to={CATALOG.length + LISTINGS.length} label="saved listings to try, IKEA and Lazada, read on 5 Dec 2026" />
-            <Stat to={12} unit="/12" label="IKEA box sizes the AI reader got right from the product page" />
-            <Stat to={0} label="AI calls in a verdict. Muat and Berbaloi are plain arithmetic." />
+            <Stat to={CATALOG.length + LISTINGS.length} label={<><b>saved listings</b> to try, IKEA and Lazada, read on 5 Dec 2026</>} />
+            <Stat to={12} unit="/12" label={<><b>IKEA box sizes</b> the AI reader got right from the product page</>} />
+            <Stat to={0} label={<><b>AI calls</b> in a verdict. Muat and Berbaloi are plain arithmetic.</>} />
           </div>
         </div>
       </section>

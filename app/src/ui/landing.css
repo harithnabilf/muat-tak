@@ -14,7 +14,7 @@
 .l-head.center { margin-inline: auto; }
 .l-sub { font-size: 18px; line-height: 1.55; color: var(--ink-2); margin-top: 18px !important; max-width: 56ch; }
 .l-head.center .l-sub { margin-inline: auto; }
-.l-fine { font-size: 13px; color: var(--ink-3); margin-top: 18px !important; }
+.l-fine { font-size: 13px; color: var(--ink-2); margin-top: 18px !important; }
 .tag { display: inline-flex; align-items: center; height: 30px; padding: 0 13px; border-radius: 99px; background: var(--sand); color: var(--gold); font-size: 13px; font-weight: 500; margin-bottom: 18px; letter-spacing: -0.005em; }
 .tag.dark { background: rgba(226, 192, 137, 0.14); color: var(--honey); }
 .tag.light { background: rgba(255, 255, 255, 0.22); color: #fff; }
@@ -35,6 +35,10 @@
 .lnav-links { display: flex; gap: 26px; margin: 0 auto; }
 .lnav-links a { color: var(--ink-2); font-size: 14px; font-weight: 500; text-decoration: none; transition: color 0.2s; }
 .lnav-links a:hover { color: var(--ink); text-decoration: none; }
+/* A gold underline slides in under the hovered link. */
+.lnav-links a { position: relative; }
+.lnav-links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.25s var(--ease); }
+.lnav-links a:hover::after, .lnav-links a:focus-visible::after { transform: scaleX(1); }
 .lnav-cta { display: flex; gap: 8px; align-items: center; }
 
 /* Hero */
@@ -49,11 +53,16 @@
 .l-hero h1 { font-size: clamp(42px, 6vw, 82px); letter-spacing: -0.05em; line-height: 0.98; }
 .l-hero .lead { font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; color: #3a3a3a; max-width: 46ch; margin-top: 22px; }
 .l-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 30px; }
-.l-meta .pill { cursor: default; background: rgba(255, 255, 255, 0.85); }
+/* Shops we read from: labels, not buttons, so they are drawn dashed and flat. */
+.l-meta .pill { cursor: default; background: transparent; border: 1px dashed rgba(10, 10, 10, 0.28); color: var(--ink-2); }
 .l-hero-3d { position: relative; height: min(640px, 74vh); min-height: 380px; }
 .hero-canvas, .story-canvas { position: absolute !important; inset: 0; touch-action: pan-y; }
 .l-hero-fallback { position: absolute; inset: 0; display: grid; place-items: center; }
 .l-hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); font-size: 12px; font-weight: 500; color: var(--ink-2); background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(255, 255, 255, 0.9); padding: 6px 12px; border-radius: 99px; backdrop-filter: blur(10px); white-space: nowrap; pointer-events: none; }
+.l-hint .h-keys { display: none; }
+.l-hero-3d:has(.hero-canvas:focus-visible) .l-hint .h-keys { display: inline; }
+.l-hero-3d:has(.hero-canvas:focus-visible) .l-hint .h-pointer { display: none; }
+.hero-canvas:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 24px; }
 .l-scrollcue { position: absolute; left: 50%; bottom: 22px; width: 24px; height: 38px; border: 2px solid rgba(10, 10, 10, 0.35); border-radius: 14px; transform: translateX(-50%); opacity: calc(1 - var(--p, 0) * 5); }
 .l-scrollcue span { position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--ink); animation: cue 1.6s var(--ease) infinite; }
 @keyframes cue { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
@@ -69,8 +78,12 @@
 .l-stepline { width: 100%; height: 90px; display: block; margin-bottom: -6px; overflow: visible; }
 .l-stepline path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: miter; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: max(0, calc(1 - (var(--p, 0) - 0.15) * 2.6)); }
 .l-stepline rect { fill: var(--gold); transform-box: fill-box; transform-origin: center; opacity: clamp(0, calc((var(--p, 0) - 0.5) * 8), 1); transform: translateY(calc((1 - clamp(0, calc((var(--p, 0) - 0.5) * 8), 1)) * -24px)); }
-.l-card { height: 100%; background: #fff; border: 1px solid var(--line-2); border-radius: 24px; padding: 26px; box-shadow: var(--shadow); transition: opacity 0.7s var(--ease) var(--d, 0ms), transform 0.9s var(--ease) var(--d, 0ms), box-shadow 0.3s; }
-.l-card:hover { box-shadow: 0 18px 40px rgba(10, 10, 10, 0.08); }
+.l-card { height: 100%; background: #fff; border: 1px solid var(--line-2); border-radius: 24px; padding: 26px; box-shadow: var(--shadow); transition: opacity 0.7s var(--ease) var(--d, 0ms), transform 0.9s var(--ease) var(--d, 0ms), translate 0.3s var(--ease), box-shadow 0.3s, border-color 0.3s; }
+/* Hover lift uses `translate`, apart from the `transform` the scroll reveal animates (with its delay). */
+.l-card:hover { translate: 0 -4px; border-color: rgba(160, 112, 31, 0.35); box-shadow: 0 22px 48px rgba(10, 10, 10, 0.12); }
+.l-card h3, .l-card .l-num { transition: color 0.25s var(--ease); }
+.l-card:hover h3 { color: var(--gold); }
+.l-card:hover .l-num { color: var(--ink); }
 .l-card .l-num { display: inline-block; color: var(--gold); font-size: 14px; margin-bottom: 26px; }
 .l-card p { color: var(--ink-2); line-height: 1.55; margin-top: 10px; font-size: 15.5px; }
 
@@ -102,9 +115,10 @@
 /* Ink section */
 .l-dark { background: var(--ink); color: #fff; }
 .l-dark .l-sub { color: #a3a3a3; }
-.l-dark .l-fine { color: #777; }
+.l-dark .l-fine { color: #9a9a9a; }
 .l-scope { text-align: left; }
-.l-vcard { height: 100%; background: #fff; color: var(--ink); border-radius: 26px; padding: 26px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; transition: opacity 0.7s var(--ease) var(--d, 0ms), transform 0.9s var(--ease) var(--d, 0ms); }
+.l-vcard { height: 100%; background: #fff; color: var(--ink); border-radius: 26px; padding: 26px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; transition: opacity 0.7s var(--ease) var(--d, 0ms), transform 0.9s var(--ease) var(--d, 0ms), translate 0.3s var(--ease), box-shadow 0.3s; }
+.l-vcard:hover { translate: 0 -4px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45); }
 .l-vcard .tag { margin-bottom: 4px; }
 .l-vcard p { color: var(--ink-2); line-height: 1.55; font-size: 15px; }
 .l-vcard.gold { background: var(--cg); color: #fff; }
@@ -131,7 +145,7 @@
 .l-sky { background: linear-gradient(180deg, var(--bg) 0%, #dfe9f3 30%, #cfe0ef 70%, var(--bg) 100%); overflow: hidden; }
 .l-methods { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 10px; max-width: 520px; }
 .l-methods li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; background: rgba(255, 255, 255, 0.78); border: 1px solid #fff; border-radius: 18px; padding: 14px 18px; font-size: 15px; transition: opacity 0.7s var(--ease) var(--d, 0ms), transform 0.9s var(--ease) var(--d, 0ms); }
-.l-methods li span { color: var(--ink-2); }
+.l-methods li span { color: #4a4a4a; }
 .l-phone-wrap { position: relative; display: grid; place-items: center; }
 .l-phone { width: min(310px, 82vw); aspect-ratio: 9 / 19.2; border-radius: 46px; border: 9px solid #111; background: var(--bg); position: relative; overflow: hidden; box-shadow: 0 40px 80px rgba(30, 50, 80, 0.28); transform: translate3d(0, calc((0.5 - var(--p, 0.5)) * 140px), 0) rotate(calc(9deg - var(--p, 0.5) * 18deg)); will-change: transform; }
 .l-phone::before { content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 84px; height: 24px; border-radius: 99px; background: #111; z-index: 2; }
@@ -156,7 +170,7 @@
 /* Stats */
 .l-stat { height: 100%; border-top: 2px solid var(--ink); padding-top: 18px; }
 .l-stat-n { font-family: var(--mono); font-size: clamp(56px, 8vw, 104px); letter-spacing: -0.06em; line-height: 1; font-weight: 400; }
-.l-stat-n small { font-size: 0.4em; color: var(--ink-3); letter-spacing: -0.02em; }
+.l-stat-n small { font-size: 0.4em; color: var(--ink-2); letter-spacing: -0.02em; }
 .l-stat-l { color: var(--ink-2); font-size: 15px; line-height: 1.5; margin-top: 12px; max-width: 30ch; }
 
 /* CTA + footer */
@@ -172,7 +186,7 @@
 @keyframes mk-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes mk-drop { 0% { transform: translateY(-14px); opacity: 0; } 60% { transform: translateY(1px); opacity: 1; } 100% { transform: none; opacity: 1; } }
 
-@media (max-width: 960px) {
+@media (max-width: 991.98px) {
   .lnav-links { display: none; }
   .lnav-cta { margin-left: auto; }
   .l-hero { padding-top: 90px; }
@@ -187,7 +201,7 @@
   .l-story-steps li.on { display: grid; }
   .l-verdict-float { left: 12px; right: 12px; min-width: 0; }
 }
-@media (max-width: 520px) {
+@media (max-width: 575.98px) {
   .lnav { gap: 10px; }
   .lnav-cta .btn { padding: 8px 12px; font-size: 13px; }
   .l-methods li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
@@ -200,3 +214,8 @@
 }
 .story-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .story-tag { position: absolute; left: 0; top: 0; will-change: transform; }
+
+/* Key words in the copy: bold and full ink, so a skim still catches them. */
+.l-hero .lead b, .l-card p b, .l-vcard p b, .l-story-steps p b, .l-stat-l b { color: var(--ink); font-weight: 600; }
+.l-vcard.gold p b { color: #fff; }
+.l-total span { font-weight: 600; }

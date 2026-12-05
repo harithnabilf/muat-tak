@@ -179,6 +179,7 @@ export function StoryRoom({ scroll, phase, active = true }: { scroll: MutableRef
         dpr={[1, 2]}
         camera={{ position: [380, 610, 770], fov: 30, near: 5, far: 5000 }}
         gl={{ alpha: true, antialias: true }}
+        role="img"
         aria-label="An example room in 3D: the walls rise, a sofa drops in, and the walkway and door are checked as you scroll."
       >
         <PresentationControls global={false} cursor snap speed={1.2} polar={[-0.15, 0.2]} azimuth={[-0.5, 0.5]}>

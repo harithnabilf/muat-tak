@@ -66,3 +66,21 @@ export function KindIcon({ kind, size = 28 }: { kind: string; size?: number }) {
   if (kind === 'tv') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M3 18h26v7H3zM16 18v7M6 25v2M26 25v2M9 5h14v10H9z" /></svg>;
   return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M6 8h20v16H6z" /></svg>;
 }
+
+/**
+ * A centred page (welcome, sign-in, a shared room) on the 12-column grid: the full width on phones,
+ * 10 columns on large phones, 8 or 9 on tablets, then 7 or 6 (narrow: 5, then 4) on laptops and up.
+ */
+export function CenteredPage({ narrow = false, className = '', cardClass = '', children }: { narrow?: boolean; className?: string; cardClass?: string; children: React.ReactNode }) {
+  return (
+    <div className={`welcome ${className}`.trim()}>
+      <div className="container">
+        <div className="grid-row justify-content-center">
+          <div className={narrow ? 'col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4' : 'col-12 col-sm-10 col-md-9 col-lg-7 col-xl-6'}>
+            <div className={`welcome-card ${cardClass}`.trim()}>{children}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
