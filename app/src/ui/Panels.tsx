@@ -20,7 +20,13 @@ export function ListingCard({ l }: { l: Listing }) {
   const boxes = l.boxes.reduce((n, b) => n + b.count, 0);
   return (
     <div className="product">
-      <div className="eyebrow">{PLATFORM[l.platform]}{l.placeholder ? ' · example listing' : ''}</div>
+      <div className="row between eyebrow-row">
+        <div className="eyebrow">{PLATFORM[l.platform]}{l.placeholder ? ' · example listing' : ''}</div>
+        <div className="product-links">
+          {l.url && <a href={l.url} target="_blank" rel="noreferrer">Open listing ↗</a>}
+          {!LISTING_IDS.has(l.id) && <button className="link" onClick={() => remove(l.id)}>Remove</button>}
+        </div>
+      </div>
       <h2 className="product-title">{l.titleEn}</h2>
       {l.titleOriginal !== l.titleEn && <div className="product-sub" lang={l.platform === 'taobao' ? 'zh' : undefined}>{l.titleOriginal}</div>}
       <dl className="facts">
@@ -38,10 +44,6 @@ export function ListingCard({ l }: { l: Listing }) {
           <StateBadge state="unknown" text="Seller didn't state" /> {l.missing.map((m) => m.field).join(', ')}
         </div>
       )}
-      <div className="product-links">
-        {l.url && <a href={l.url} target="_blank" rel="noreferrer">Open listing ↗</a>}
-        {!LISTING_IDS.has(l.id) && <button className="link" onClick={() => remove(l.id)}>Remove</button>}
-      </div>
       {boxes > 0 && (
         <details className="disclose">
           <summary>Shipping boxes ({boxes})</summary>
