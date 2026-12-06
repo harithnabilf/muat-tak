@@ -4,8 +4,9 @@
 // If neither answers, the app offers typing the numbers in instead.
 import { useEffect, useState } from 'react';
 
-/** The public reader (deployed by tools/deploy-reader.sh). VITE_READER_URL overrides it at build time; empty turns it off. */
-export const PUBLIC_READER: string = (import.meta.env.VITE_READER_URL ?? 'https://muat-tak-reader.harithnabilf.workers.dev').trim().replace(/\/+$/, '');
+/** A public reader (a Worker deployed by tools/deploy-reader.sh), set at build time with VITE_READER_URL.
+ * Empty by default: the public reader was switched off after the hackathon, so the public site has no AI. */
+export const PUBLIC_READER: string = (import.meta.env.VITE_READER_URL ?? '').trim().replace(/\/+$/, '');
 
 export interface Health { ok: boolean; providers: string[]; base: string; public: boolean }
 

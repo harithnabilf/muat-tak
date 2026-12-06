@@ -13,9 +13,11 @@ Built for Malaysian renters, especially students in rented rooms, who buy furnit
 
 Every verdict can be **yes**, **yes, with handling**, **tight** (a narrow walkway, or less than the measuring tolerance to spare), **no**, or **unknown** (it names exactly what to measure or ask). Unknown is a valid answer and is never rounded up or down.
 
-Entry for the ATOX × TAMAPUSC Malaysia AI Hackathon 2026 (Kuala Lumpur, 5–6 December 2026), Hi3D Special Track.
+Entry for the ATOX × TAMAPUSC Malaysia AI Hackathon 2026 (Kuala Lumpur, 5–6 December 2026), Hi3D Special Track. **It won third place.**
 
 **Try it:** https://harithnabilf.github.io/muat-tak/
+
+> **The public site has no AI since the hackathon ended.** The room editor, the 3D room, both verdicts, the needs layers, Arrange, the catalogue and the sample floor plan all work as before. Reading a listing or floor plan with AI and Ask Muat Tak? are hidden there: add a listing by typing its numbers in. To use the AI features, run the app locally with your own free Gemini key (below).
 
 ## Run it
 
@@ -27,7 +29,7 @@ npm run build      # static build in dist/, works offline from any static server
 npm run serve      # build, then serve the app and the /api reader on http://localhost:8787
 ```
 
-The app works fully offline on saved listings, and anyone can add a listing by typing its numbers in. Anyone can also read a listing from screenshots or pasted text with the AI reader. It runs behind a small proxy that holds the API keys: locally inside `npm run dev` and `npm run serve` (`server/`), and for the public site as a free Cloudflare Worker (`worker/`, deployed with `tools/deploy-reader.sh`, keys kept as Worker secrets, a few reads a minute per visitor). The app tries the local proxy first, then the public one. Locally, keys are read from `GEMINI_API_KEY`, `MISTRAL_API_KEY` and `OPENROUTER_API_KEY` in the environment, a file named by `MUAT_ENV`, or the first `.env.local` or `.env` in this folder or its parents. They never reach the browser.
+The app works fully offline on saved listings, and anyone can add a listing by typing its numbers in. With an AI key (locally, see below) it can also read a listing from screenshots or pasted text. It runs behind a small proxy that holds the API keys: locally inside `npm run dev` and `npm run serve` (`server/`). During the hackathon the public site also used a free Cloudflare Worker (`worker/`, deployed with `tools/deploy-reader.sh`, keys kept as Worker secrets, a few reads a minute per visitor); it has been taken down. To run your own, deploy it and build the site with `VITE_READER_URL=<its address>`. The app tries the local proxy first, then that public one if the build names it. Locally, keys are read from `GEMINI_API_KEY`, `MISTRAL_API_KEY` and `OPENROUTER_API_KEY` in the environment, a file named by `MUAT_ENV`, or the first `.env.local` or `.env` in this folder or its parents. They never reach the browser.
 
 - Opening the app goes straight in: you look around an example room (typical numbers, not measured) until you save your own, and **Create your room** is the main button.
 - `#/room` edits the room you are looking at, `#/room?new` adds another (the room menu in the top bar switches between them and the example room). `#/room/<code>` adds a room sent from another device.
@@ -42,7 +44,7 @@ The app works fully offline on saved listings, and anyone can add a listing by t
 Take a screenshot of any listing, tap **Share**, pick **Muat Tak?**, and the app opens with "Add a listing" already reading it. Nothing to open first and no files to choose. If the screenshot was a floor plan, one tap sends it to the plan reader instead.
 
 - **Android.** Install the site from Chrome (`#/app` has an Install button when Chrome offers one; otherwise ⋮ → Add to Home screen → Install). Chrome turns it into a real installed app, and the web app manifest's `share_target` puts it in Android's share sheet. The share is posted to the app's service worker ([public/sw.js](public/sw.js)), which keeps the images in the site's Cache Storage on the phone and opens `#/shared`; they leave the phone only when the listing is read. The service worker caches nothing else, so a new deploy is never stale.
-- **iPhone.** iOS gives web pages no place in the share sheet (WebKit has not implemented Web Share Target as of iOS 27), and a native app can't be built or shipped for free. So the share sheet entry is an Apple Shortcut made once in the Shortcuts app, in five steps that `#/app` lists: Convert Image to JPEG (metadata off), Get Contents of URL (POST the image to the reader's `/api/share`), Open URLs. The reader keeps the screenshot in Workers KV for at most 15 minutes ([worker/share.ts](worker/share.ts)); Safari opens `#/shared/<id>`, the app fetches it, and deletes it when the sheet closes. Uploads are images only (checked by their bytes), at most four and 8 MB, and rate-limited per visitor; only the site can fetch or delete one. The shortcut opens Safari, so the app should be used in Safari, where the room is saved, not from a Home Screen icon (iOS keeps that storage apart).
+- **iPhone** (needs the public reader, so it is off on the public site now). iOS gives web pages no place in the share sheet (WebKit has not implemented Web Share Target as of iOS 27), and a native app can't be built or shipped for free. So the share sheet entry is an Apple Shortcut made once in the Shortcuts app, in five steps that `#/app` lists: Convert Image to JPEG (metadata off), Get Contents of URL (POST the image to the reader's `/api/share`), Open URLs. The reader keeps the screenshot in Workers KV for at most 15 minutes ([worker/share.ts](worker/share.ts)); Safari opens `#/shared/<id>`, the app fetches it, and deletes it when the sheet closes. Uploads are images only (checked by their bytes), at most four and 8 MB, and rate-limited per visitor; only the site can fetch or delete one. The shortcut opens Safari, so the app should be used in Safari, where the room is saved, not from a Home Screen icon (iOS keeps that storage apart).
 
 ## How it decides
 
@@ -101,7 +103,7 @@ Checked on 25 questions (English, Malay, Chinese, Manglish, follow-ups, no-lift 
 ## Limitations
 
 - Saved listings, screenshot reading and typed-in listings, not live scraping.
-- The public AI reader runs on free API quotas (about 500 reads a day on Gemini Flash-Lite, then the fallbacks). When they run out, it says so and the listing can still be typed in.
+- The public site has no AI reader or Ask Muat Tak? since the hackathon ended. Locally they run on free API quotas (about 500 reads a day on Gemini Flash-Lite, then the fallbacks); when they run out, the app says so and the listing can still be typed in.
 - Rectangular rooms only. Furniture turns in 90° steps.
 - No camera measuring: a room is measured with a tape or read from a floor plan.
 - Floor plan import is for one rectangular room at a time, from an image (PDFs: take a screenshot). The accuracy figures come from our own clean drawings; real listing plans and photos of paper plans have not been scored yet. Which way a door opens is often read wrong, so it is always asked. Furniture sizes come from the drawing and heights are typical until measured.

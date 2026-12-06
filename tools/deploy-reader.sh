@@ -59,4 +59,4 @@ if [ -z "$SUB" ]; then echo "No workers.dev subdomain on this account yet: open 
 URL="https://$NAME.$SUB.workers.dev"
 echo "Done: $URL"
 curl -s "$URL/api/health"; echo
-grep -q "$URL" app/src/reader/api.ts || echo "Set PUBLIC_READER in app/src/reader/api.ts to $URL, then publish the site."
+echo "Build the site with VITE_READER_URL=$URL to use it (the default build has no public reader)."
