@@ -929,17 +929,14 @@ summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bor
   position: absolute; top: 2px; right: 6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; display: grid; place-items: center;
   background: #ff9f0a; color: #1d1d1f; font-size: 10px; font-weight: 700; line-height: 1;
 }
-.layer-bar button.layer-children[aria-pressed='true'] { background: #0a6e5c; }
-
-/* Young children. */
-.child-card { border: 1.5px solid #0a6e5c; }
-.child-card .layer-icon { background: #0a6e5c; }
+/* Young children: black like the other needs. */
+.child-card { border: 1.5px solid var(--ink); }
 .child-sum { font-size: 15px; font-weight: 600; margin: 0 0 6px !important; }
 .child-sum.todo { color: var(--close); }
 .child-sum.ok { color: var(--yes); }
 .child-list { margin: 8px 0 4px; padding-left: 18px; line-height: 1.5; color: var(--ink-2); }
-.child-prompt { display: flex; align-items: center; gap: 12px; border: 1.5px dashed #9fcfc4; background: #f2faf8; }
-.child-prompt .layer-icon { background: #0a6e5c; flex: none; }
+.child-prompt { display: flex; align-items: center; gap: 12px; border: 1.5px dashed #c7c7cc; background: var(--bg); }
+.child-prompt .layer-icon { flex: none; }
 .child-prompt-text { flex: 1; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
 .child-prompt-text strong { font-size: 15px; }
 
@@ -1068,3 +1065,15 @@ summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bor
 .shop-link.shopee:hover { border-color: #ee4d2d; color: #ee4d2d; }
 .shop-link.ikea:hover { border-color: #0058a3; color: #0058a3; }
 @media (pointer: coarse) { .shop-link, .fix-chip { min-height: 44px; } }
+
+/* Add to room: the main thing to do with a listing, so it must not be missed. A full-width black pill under the
+   listing, and the same button in the bar over the 3D room, where the eye already is (on phones, its own row
+   straight under the room). */
+.keep-row .keep-btn { flex: 1 1 100%; justify-content: center; gap: 8px; min-height: 50px; padding: 12px 22px; font-size: 17px; font-weight: 600; box-shadow: 0 6px 18px rgba(10, 10, 10, 0.16); }
+.keep-row .keep-btn + .small.muted { flex-basis: 100%; }
+.stage-bar .btn.stage-keep { font-weight: 600; box-shadow: 0 4px 14px rgba(10, 10, 10, 0.22); }
+.stage-kept { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 980px; font-size: 14px; font-weight: 600; color: var(--yes); background: var(--yes-bg); white-space: nowrap; }
+@media (max-width: 575.98px) {
+  .stage .stage-bar { flex-wrap: wrap; }
+  .stage .stage-bar > .stage-keep, .stage .stage-bar > .stage-kept { order: -1; flex: 1 1 100%; min-height: 50px; font-size: 17px; }
+}

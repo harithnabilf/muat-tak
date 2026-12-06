@@ -18,11 +18,21 @@ function priceRM(l: Listing): number | null {
   return l.fxRate ? l.price.value * l.fxRate.rate : null;
 }
 
-/** Under the listing: keep it in the room, so the next listing is checked with this one standing there. */
-export function KeepButton({ listing, at }: { listing: Listing; at: Pos | null }) {
+const PlusIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+);
+
+/** Under the listing: keep it in the room, so the next listing is checked with this one standing there.
+ *  `stage`: the same button in the bar over the 3D room, where the eye already is. */
+export function KeepButton({ listing, at, stage }: { listing: Listing; at: Pos | null; stage?: boolean }) {
   const kept = useKept().includes(listing.id);
   const keep = useApp((s) => s.keepInRoom), takeOut = useApp((s) => s.takeOutOfRoom);
   if (!at) return null;
+  if (stage) {
+    return kept
+      ? <span className="stage-kept" role="status"><span aria-hidden="true">✓</span> In your room</span>
+      : <button className="btn primary stage-keep" onClick={() => keep(listing.id, at)} title="Keep it in the room, then pick more listings to see them together"><PlusIcon /> Add to room</button>;
+  }
   if (kept) {
     return (
       <div className="keep-row">
@@ -34,7 +44,7 @@ export function KeepButton({ listing, at }: { listing: Listing; at: Pos | null }
   }
   return (
     <div className="keep-row">
-      <button className="btn primary keep-btn" onClick={() => keep(listing.id, at)}><span aria-hidden="true">＋</span> Add to room</button>
+      <button className="btn primary keep-btn" onClick={() => keep(listing.id, at)}><PlusIcon /> Add to room</button>
       <span className="small muted">Keep it here, then pick more listings to see them together.</span>
     </div>
   );
