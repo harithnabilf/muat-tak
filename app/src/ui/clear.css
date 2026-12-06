@@ -139,3 +139,10 @@ details.panel.more .more-sub { margin-left: 8px; font-weight: 400; color: var(--
 @media (max-width: 575.98px) { .room-btn .room-btn-ex { display: none; } }
 a.shelf-action { color: inherit; text-decoration: none; }
 .shelf-pic.plus.three { font-size: 17px; font-weight: 700; letter-spacing: 0.02em; }
+
+/* A new room: one card, the floor plan first; typing the measurements is the quiet way round. */
+.plan-start { min-height: calc(100vh - 60px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px 24px 64px; text-align: center; }
+.plan-start h1 { margin: 10px 0 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
+.plan-start p { margin: 0 0 8px; max-width: 380px; }
+.plan-start .manual-link { margin-top: 28px; color: var(--ink-2); }
+@media (max-width: 575.98px) { .plan-start h1 { font-size: 26px; } }

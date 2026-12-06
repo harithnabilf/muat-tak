@@ -170,7 +170,12 @@ export function RoomEditor() {
   const [shared, setShared] = useState('');
   // "#/room?plan" (a floor plan shared from the phone) opens the plan sheet at once.
   const [planOpen, setPlanOpen] = useState(() => window.location.hash.includes('?plan'));
-  const closePlan = () => { setPlanOpen(false); if (window.location.hash.includes('?plan')) history.replaceState(null, '', '#/room'); };
+  const [first, setFirst] = useState<Blob | 'sample' | undefined>(undefined);
+  const closePlan = () => { setPlanOpen(false); setFirst(undefined); if (window.location.hash.includes('?plan')) history.replaceState(null, '', '#/room'); };
+  /** Open the plan sheet on a picture chosen here (or the sample), so it starts reading at once. */
+  const startPlan = (f: Blob | 'sample') => { setFirst(f); setPlanOpen(true); };
+  // A new room starts from its floor plan; typing the measurements is there for when there is none.
+  const [manual, setManual] = useState(false);
   const [note, setNote] = useState('');
 
   const set = (patch: Partial<Draft>) => { setNote(''); setD((x) => ({ ...x, ...patch })); };
@@ -256,6 +261,28 @@ export function RoomEditor() {
   const markerWall = focusWall;
   const marker = room && markerWall !== null ? wallStart(room, markerWall) : null;
 
+  if (!saved && !room && !manual) return (
+    <div className="editor">
+      <header className="topbar">
+        <a className="btn" href="#/">← Back</a>
+        <div className="center" style={{ fontWeight: 600 }}>New room</div>
+        <div className="right" />
+      </header>
+      <div className="plan-start">
+        <div className="pm-sheet plan-icon" aria-hidden="true"><span>PLAN</span></div>
+        <h1>Upload your floor plan</h1>
+        <p className="muted">A screenshot or a photo of it. Your room is built in 3D from the plan.</p>
+        <label className="btn primary large">
+          Choose a plan image
+          <input type="file" accept="image/*" className="vh" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) startPlan(f); }} />
+        </label>
+        <button className="link" onClick={() => startPlan('sample')}>Try our sample plan</button>
+        <button className="link small manual-link" onClick={() => setManual(true)}>No plan? Type the measurements</button>
+      </div>
+      {planOpen && <PlanImport first={first} onImport={importPlan} onClose={closePlan} />}
+    </div>
+  );
+
   return (
     <div className="editor">
       <header className="topbar">
@@ -272,7 +299,7 @@ export function RoomEditor() {
           ) : (
             <div className="plan-empty">
               <div style={{ fontSize: 17, fontWeight: 600 }}>Your plan appears here</div>
-              <div className="muted small">Upload a plan, or type the two wall lengths.</div>
+              <div className="muted small">Type the two wall lengths.</div>
             </div>
           )}
           {room && <div className="small muted" style={{ textAlign: 'center' }}>The door wall is at the bottom. {marker ? 'Distances along a wall start at the gold corner.' : 'Drag furniture to move it.'}</div>}
@@ -280,18 +307,9 @@ export function RoomEditor() {
         </div>
 
         <div className="editor-steps col-12 col-md-7 col-lg-5 col-xl-4">
-          {room ? (
-            <button className="btn plan-btn" onClick={() => setPlanOpen(true)}>Replace from a floor plan</button>
-          ) : (
-            <section className="panel plan-cta">
-              <h2>Have a floor plan?</h2>
-              <p className="small muted">Upload a picture of it and the room is built for you.</p>
-              <button className="btn primary large" onClick={() => setPlanOpen(true)}>Upload a floor plan</button>
-            </section>
-          )}
+          <button className="btn plan-btn" onClick={() => setPlanOpen(true)}>{room ? 'Replace from a floor plan' : 'Upload a floor plan instead'}</button>
           {note && <div className="panel small" role="status" style={{ background: 'var(--yes-bg)' }}>{note}</div>}
-          {planOpen && <PlanImport onImport={importPlan} onClose={closePlan} />}
-          {!room && <h3 className="steps-h">Or measure it with a tape</h3>}
+          {planOpen && <PlanImport first={first} onImport={importPlan} onClose={closePlan} />}
 
           <label className="field room-name">
             <span className="lbl">Room name</span>
