@@ -32,14 +32,27 @@ export async function loadPhoto(f: File): Promise<{ url: string; w: number; h: n
   }
 }
 
+/** Open sheets holding the page scroll lock. A count, not a saved "previous" value: sheets nest
+ * (plan import → plan check) and close together, and React may run the outer sheet's cleanup first,
+ * which used to leave the page locked for good after an import. */
+let scrollLocks = 0;
+function lockScroll() {
+  if (scrollLocks++ === 0) document.body.style.overflow = 'hidden';
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    if (--scrollLocks === 0) document.body.style.overflow = '';
+  };
+}
+
 /** A modal sheet: locks page scroll, focuses `first`, keeps Tab inside the sheet, closes on Escape,
  * gives focus back on close. */
 export function useSheet(first: RefObject<HTMLElement | null>, onClose: () => void) {
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; }, [onClose]);
   useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockScroll();
     const back = document.activeElement as HTMLElement | null;
     first.current?.focus();
     const esc = (e: KeyboardEvent) => {
@@ -56,7 +69,7 @@ export function useSheet(first: RefObject<HTMLElement | null>, onClose: () => vo
       else if (!e.shiftKey && at === z) { e.preventDefault(); a.focus(); }
     };
     window.addEventListener('keydown', esc);
-    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', esc); back?.focus?.(); };
+    return () => { unlock(); window.removeEventListener('keydown', esc); back?.focus?.(); };
   }, [first]);
 }
 
