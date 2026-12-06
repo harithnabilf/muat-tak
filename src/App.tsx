@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { allListings, roomKey, useApp, useOptions, useRoom, type View } from './store';
 import { AskGemini, SparkIcon } from './chat/AskGemini';
+import { chatBase } from './chat/api';
 import { AddListing } from './ui/AddListing';
 import { Catalogue } from './ui/Catalogue';
 import { CATALOG } from './data/catalog';
@@ -37,6 +38,9 @@ export default function App() {
   const [addingAt, setAddingAt] = useState<string | null>(null);
   const [browsingAt, setBrowsingAt] = useState<string | null>(null);
   const [askingAt, setAskingAt] = useState<string | null>(null);
+  // Ask Muat Tak? needs an AI server (the local proxy, or a public reader); without one the button is hidden.
+  const [canAsk, setCanAsk] = useState(false);
+  useEffect(() => { let live = true; chatBase().then((b) => live && setCanAsk(!!b)); return () => { live = false; }; }, []);
   // The rail listing open in 3D, if any, and the page it was opened on.
   const [viewingAt, setViewingAt] = useState<{ at: string; id: string } | null>(null);
   const adding = addingAt === hash, browsing = browsingAt === hash, asking = askingAt === hash;
@@ -68,7 +72,7 @@ export default function App() {
       <header className="topbar">
         <a className="logo-link" href="#/" aria-label="Muat Tak?"><span className="logo-full"><Logo height={24} /></span><Mark size={30} className="logo-mark" /></a>
         <div className="right">
-          <button className="btn ask-btn" onClick={() => setAskingAt(hash)} aria-label="Ask Muat Tak?"><SparkIcon size={16} /><span className="ask-text">Ask Muat Tak?</span></button>
+          {canAsk && <button className="btn ask-btn" onClick={() => setAskingAt(hash)} aria-label="Ask Muat Tak?"><SparkIcon size={16} /><span className="ask-text">Ask Muat Tak?</span></button>}
           <RoomMenu />
           {!hasRooms && <a className="btn primary" href="#/room">Create your room</a>}
           <AccountButton />

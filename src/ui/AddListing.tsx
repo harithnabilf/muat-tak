@@ -142,7 +142,7 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
         )}
         <section className="sheet-sec">
           <h3>1. Read it from the listing</h3>
-          {health === null && <p className="small muted">Reading screenshots isn't available right now. Paste the listing text, or type the details below.</p>}
+          {health === null && <p className="small muted">Reading listings with AI isn't available here. Type the details below.</p>}
           {health === null && images.length > 0 && (
             <div className="thumbs">{images.map((src, i) => <div key={i} className="thumbimg"><img src={src} alt={`Shared screenshot ${i + 1}`} /></div>)}</div>
           )}

@@ -41,6 +41,12 @@ function Android() {
 }
 
 function IPhone() {
+  if (!PUBLIC_READER) return (
+    <section className="ga-card" aria-labelledby="ga-iphone">
+      <h2 id="ga-iphone">iPhone</h2>
+      <p>Sharing from iPhone needs our server, which is off on this site. Open Muat Tak? in Safari and add a listing there.</p>
+    </section>
+  );
   return (
     <section className="ga-card" aria-labelledby="ga-iphone">
       <h2 id="ga-iphone">iPhone</h2>
