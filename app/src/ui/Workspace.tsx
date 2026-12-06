@@ -247,18 +247,24 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
       </div>
       <aside className="side col-12 col-lg-5 col-xl-4">
         <ListingCard l={listing} />
-        <KeepButton listing={listing} at={v.placed ? { x: v.placed.x, y: v.placed.y, rot: v.placed.rot } : null} />
+        {!hidden && <KeepButton listing={listing} at={v.placed ? { x: v.placed.x, y: v.placed.y, rot: v.placed.rot } : null} />}
         <div className="tiles two" role="group" aria-label="Verdicts">
           <Tile word="Room fit" state={v.muatState} text={FIT_WORDS[v.muatState]} active={view === 'muat'} onClick={() => setView('muat')} />
           <Tile word="Cost" state={null} badge={v.cost ? <div className="tile-sub">{costSub}</div> : undefined} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
         </div>
         {view === 'muat' && (
           <>
-            <section className="panel verdict">
+            {hidden ? (
+              <section className="panel verdict">
+                <h2 className="sec-h unknown">Taken out of the room</h2>
+                <p className="small muted">The room is shown without it. Put it back to check where it fits.</p>
+                <button className="btn" onClick={() => setHiddenId(null)}>Put it back</button>
+              </section>
+            ) : <section className="panel verdict">
               <h2 className={`sec-h ${v.muatState}`}>{fitHeadline(v.muat)}</h2>
               <MuatList r={v.muat} />
               {mismatch && proportions && <p className="small warn">The 3D model's shape doesn't match the listed size. Check you picked the right variant.</p>}
-            </section>
+            </section>}
             {mobility && <WheelchairCard room={room} result={v.muat} />}
             {children && <ChildCard findings={childFind} />}
             {fengShui && <FengShuiCard findings={findings} />}

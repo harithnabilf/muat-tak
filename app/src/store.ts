@@ -156,6 +156,8 @@ export function migrateSaved(old: unknown, version: number): Partial<Saved> {
   };
 }
 
+/** Wheelchair and Children as you last set them in each example room (this visit only): picking the room again keeps them. */
+const exampleHousehold: Partial<Record<ExampleId, AppState['household']>> = {};
 const snap = (s: AppState): LayoutSnap => ({ rooms: s.rooms, exampleMoves: s.exampleMoves, exampleRemoved: s.exampleRemoved, positions: s.positions, inRoom: s.inRoom });
 
 export const useApp = create<AppState>()(
@@ -179,7 +181,11 @@ export const useApp = create<AppState>()(
         };
       }),
       setLayer: (layer, on) => set((s) => ({ layers: { ...s.layers, [layer]: on } })),
-      setHousehold: (option, enabled) => set(s => ({ household: { ...s.household, [option]: enabled } })),
+      setHousehold: (option, enabled) => set((s) => {
+        const household = { ...s.household, [option]: enabled };
+        if (s.roomId === null) exampleHousehold[s.exampleId] = household; // an example room keeps your switches when you come back to it
+        return { household };
+      }),
       listingId: LISTINGS[0].id,
       view: 'muat',
       positions: {},
@@ -220,7 +226,7 @@ export const useApp = create<AppState>()(
         ownNeeds: s.roomId !== null ? { household: s.household, layers: s.layers } : s.ownNeeds,
         roomId: null, exampleId: id, undo: null, exampleMoves: {}, exampleRemoved: [],
         positions: without(s.positions, EXAMPLE_KEY), inRoom: without(s.inRoom, EXAMPLE_KEY),
-        household: { ...(EXAMPLES.find((e) => e.id === id) ?? EXAMPLES[0]).household },
+        household: { ...(exampleHousehold[id] ?? (EXAMPLES.find((e) => e.id === id) ?? EXAMPLES[0]).household) },
         layers: { fengShui: false, sun: false, qibla: false },
       })),
       deleteRoom: (id) => set((s) => {
