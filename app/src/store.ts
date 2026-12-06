@@ -8,6 +8,7 @@ import type { FixedItem, Listing, Room } from './data/types';
 import { DEFAULT_OPTIONS, type Options } from './verdict';
 import { findBestSpot, WALKWAY_DEFAULTS, WHEELCHAIR_WALKWAY } from './muat/roomChecks';
 import { itemOf, KIND_LABEL } from './muat/item';
+import { SAVED_LISTING } from './reader/saved';
 
 export type View = 'muat' | 'berbaloi';
 export interface Pos { x: number; y: number; rot: 0 | 90 | 180 | 270 }
@@ -173,6 +174,8 @@ export const useApp = create<AppState>()(
           roomId: null, exampleId: 'single', exampleMoves: {}, exampleRemoved: [], undo: null,
           household: { youngChildren: false, mobility: false }, layers: { fengShui: false, sun: false, qibla: false }, ownNeeds: null,
           listingId: LISTINGS[0].id, view: 'muat', ikeaZone: 'A', includeAssembly: false,
+          // The demo's own listing, added in an earlier run, goes too.
+          extraListings: s.extraListings.filter((l) => l.titleOriginal !== SAVED_LISTING.raw.titleOriginal),
         };
       }),
       setLayer: (layer, on) => set((s) => ({ layers: { ...s.layers, [layer]: on } })),

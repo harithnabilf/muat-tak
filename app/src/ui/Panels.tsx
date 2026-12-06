@@ -7,6 +7,8 @@ import type { MuatResult } from '../muat/roomChecks';
 import { useApp } from '../store';
 import { Src, fmtRM } from './bits';
 
+const orList = (xs: string[]) => (xs.length < 2 ? xs[0] : `${xs.slice(0, -1).join(', ')} or ${xs.at(-1)}`);
+
 const PLATFORM: Record<string, string> = { ikea: 'IKEA Malaysia', taobao: 'Taobao', shopee: 'Shopee', lazada: 'Lazada', other: 'Other' };
 
 // Listings that come with the app can't be removed; only ones you added can.
@@ -28,7 +30,7 @@ export function ListingCard({ l }: { l: Listing }) {
       </div>
       <h2 className="product-title">{l.titleEn}</h2>
       <p className="product-line"><span className="product-price">{price}</span><span className="product-size">{cm(d.l.value)} × {cm(d.w.value)} × {cm(d.h.value)} cm</span></p>
-      {l.missing.length > 0 && <p className="small missing">The seller doesn't say the {l.missing.map((m) => m.field).join(', ')}.</p>}
+      {l.missing.length > 0 && <p className="small missing">The seller doesn't say the {orList(l.missing.map((m) => m.field.charAt(0).toLowerCase() + m.field.slice(1)))}.</p>}
     </div>
   );
 }
