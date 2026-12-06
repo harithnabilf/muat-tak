@@ -15,7 +15,7 @@ export interface ConfirmedPlan {
   room: Room;
   /** How each length got here: 'plan' as read, 'typed' where the person corrected it. Typical sizes have no entry. */
   measured: Record<string, MeasuredHow>;
-  /** The room's name as the plan writes it ("WHEELCHAIR ROOM"), when the AI read one. */
+  /** The room's name: as the plan writes it ("MASTER BEDROOM") when the AI read one, or the sample plan's own. */
   name?: string;
 }
 

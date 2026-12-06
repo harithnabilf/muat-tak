@@ -328,12 +328,13 @@ def studio_cm():
 # ---------- The app's sample plan: the wheelchair user's room (src/data/fixtures.ts, ACCESS) as a plan ----------
 # 3.8 x 4.0 m with a 100 cm door. As the example starts: the desk stands in the door's swing and the
 # wardrobe in front of the window, so the room opens with the door blocked. No chair: the wheelchair is
-# the desk's chair. Not part of the scored validation set; it is the plan the demo uploads.
+# the desk's chair. Labelled as a plain bedroom, as a real plan would be; the app names the room it makes
+# "Wheelchair room" (samplePlan.ts). Not part of the scored validation set; it is the plan the demo uploads.
 def wheelchair_room():
     W, D = 380, 400
     pl = Plan(W, D, 2.0, margin=130)
     pl.walls([(0, 0, W, D)])
-    r = pl.room('Wheelchair room', 0, 0, W, D, W, D)
+    r = pl.room('Bedroom', 0, 0, W, D, W, D)
     pl.door(r, 'bottom', 260, 100, hinge='end')
     pl.window(r, 'top', 110, 140)
     pl.furn(r, 'bed', 'Bed', 0, 105, 100, 295, head='top')
@@ -342,7 +343,7 @@ def wheelchair_room():
     f = font('arial.ttf', 22)
     dim_h(pl, 0, W, -48, '3800', f)
     dim_v(pl, 0, D, -48, '4000', f)
-    pl.d.text(pl.p(W / 2 + 10, 230), 'WHEELCHAIR ROOM', fill=(30, 30, 34), font=font('arialbd.ttf', 24), anchor='mm')
+    pl.d.text(pl.p(W / 2 + 10, 230), 'BEDROOM', fill=(30, 30, 34), font=font('arialbd.ttf', 24), anchor='mm')
     pl.d.text((pl.img.width - 20, pl.img.height - 18), 'All dimensions in mm', fill=(110, 110, 116), font=font('arial.ttf', 16), anchor='rm')
     pl.img.save(os.path.join(OUT, 'wheelchair-room.png'), optimize=True)
     print('wheelchair-room', pl.img.size)
