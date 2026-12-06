@@ -4,9 +4,8 @@ import { CATALOG } from '../data/catalog';
 import { LISTINGS } from '../data/listings';
 import type { Listing } from '../data/types';
 import type { MuatResult } from '../muat/roomChecks';
-import { WALKWAY_DEFAULTS } from '../muat/roomChecks';
 import { useApp } from '../store';
-import { Src, StateBadge, fmtRM } from './bits';
+import { Src, fmtRM } from './bits';
 
 const PLATFORM: Record<string, string> = { ikea: 'IKEA Malaysia', taobao: 'Taobao', shopee: 'Shopee', lazada: 'Lazada', other: 'Other' };
 
@@ -16,98 +15,55 @@ const LISTING_IDS = new Set([...LISTINGS, ...CATALOG].map((x) => x.id));
 export function ListingCard({ l }: { l: Listing }) {
   const remove = useApp((s) => s.removeListing);
   const d = l.assembled;
-  const cm = (v: number | null) => (v === null ? '—' : Math.round(v));
-  const boxes = l.boxes.reduce((n, b) => n + b.count, 0);
+  const cm = (v: number | null) => (v === null ? '?' : Math.round(v));
+  const price = l.price.value === null ? 'Price not stated' : l.currency === 'CNY' ? `¥${l.price.value}` : fmtRM(l.price.value);
   return (
     <div className="product">
       <div className="row between eyebrow-row">
-        <div className="eyebrow">{PLATFORM[l.platform]}{l.placeholder ? ' · example listing' : ''}</div>
+        <div className="eyebrow">{PLATFORM[l.platform]}</div>
         <div className="product-links">
           {l.url && <a href={l.url} target="_blank" rel="noreferrer">Open listing ↗</a>}
           {!LISTING_IDS.has(l.id) && <button className="link" onClick={() => remove(l.id)}>Remove</button>}
         </div>
       </div>
       <h2 className="product-title">{l.titleEn}</h2>
-      <dl className="facts">
-        <div>
-          <dt>Price</dt>
-          <dd>{l.price.value === null ? '—' : l.currency === 'CNY' ? `¥${l.price.value}` : fmtRM(l.price.value)} <Src status={l.price.status} source={l.price.source} /></dd>
-        </div>
-        <div>
-          <dt>Assembled, W × D × H</dt>
-          <dd>{cm(d.l.value)} × {cm(d.w.value)} × {d.h.value === null ? <span className="warn">?</span> : cm(d.h.value)} cm</dd>
-        </div>
-      </dl>
-      {l.missing.length > 0 && (
-        <div className="row small wrap missing">
-          <StateBadge state="unknown" text="Seller didn't state" /> {l.missing.map((m) => m.field).join(', ')}
-        </div>
-      )}
-      {boxes > 0 && (
-        <details className="disclose">
-          <summary>Shipping boxes ({boxes})</summary>
-          {l.boxes.map((b, i) => (
-            <div key={i} className="row between box-row">
-              <span>{b.count > 1 ? `${b.count} × ` : ''}{b.label}</span>
-              <span className="num">
-                {[b.l.value, b.w.value, b.h.value].map((v) => (v === null ? '?' : Math.round(v))).join(' × ')} cm · {b.kg.value ?? '?'} kg <Src status={b.l.status} source={b.l.source} />
-              </span>
-            </div>
-          ))}
-        </details>
-      )}
+      <p className="product-line"><span className="product-price">{price}</span><span className="product-size">{cm(d.l.value)} × {cm(d.w.value)} × {cm(d.h.value)} cm</span></p>
+      {l.missing.length > 0 && <p className="small missing">The seller doesn't say the {l.missing.map((m) => m.field).join(', ')}.</p>}
     </div>
   );
 }
 
-/** One row per door: a wardrobe's two doors share a label, so they show as one row with the narrower opening. */
-function swingRows(swings: MuatResult['swings']) {
-  const rows: { id: string; owner?: string; label: string; count: number; maxAngle: number; existing: boolean }[] = [];
-  for (const s of swings) {
-    const row = s.swing.owner ? rows.find((x) => x.owner === s.swing.owner) : undefined;
-    if (row) { row.count++; row.maxAngle = Math.min(row.maxAngle, s.maxAngle); row.existing &&= Boolean(s.existing); row.label = `${s.swing.label}s`; }
-    else rows.push({ id: s.swing.id, owner: s.swing.owner, label: s.swing.label, count: 1, maxAngle: s.maxAngle, existing: Boolean(s.existing) });
-  }
-  return rows;
+/** The listing's shipping boxes, for the cost view: what arrives at the door. */
+function Boxes({ l }: { l: Listing }) {
+  const n = l.boxes.reduce((k, b) => k + b.count, 0);
+  if (!n) return null;
+  return (
+    <details className="disclose">
+      <summary>Arrives in {n} box{n > 1 ? 'es' : ''}</summary>
+      {l.boxes.map((b, i) => (
+        <div key={i} className="row between box-row">
+          <span>{b.count > 1 ? `${b.count} × ` : ''}{b.label}</span>
+          <span className="num">{[b.l.value, b.w.value, b.h.value].map((v) => (v === null ? '?' : Math.round(v))).join(' × ')} cm · {b.kg.value ?? '?'} kg</span>
+        </div>
+      ))}
+    </details>
+  );
 }
 
-export function MuatList({ r, thresholds = WALKWAY_DEFAULTS }: { r: MuatResult; thresholds?: typeof WALKWAY_DEFAULTS }) {
+/** Room fit, as Apple's apps report status: people expect it to fit, so only what is wrong is listed. When
+ *  nothing is, the headline alone says so. Problems the room already had are said once, quietly. */
+export function MuatList({ r }: { r: MuatResult }) {
+  const tone = (t: string) => (/^Tight|only just clears|less than \d+ cm to spare/.test(t) ? 'close' : r.state === 'unknown' ? 'unknown' : 'no');
   return (
     <>
-      {r.existing.length > 0 && (
-        <p className="footnote" style={{ marginTop: 0, marginBottom: 8 }}>
-          Already in your room before this item, so not counted against it: {r.existing.map((x) => x[0].toLowerCase() + x.slice(1)).join('; ')}.
-        </p>
+      {r.reasons.length > 0 && (
+        <ul className="fit-problems">
+          {r.reasons.map((t) => <li key={t} className={`fit-problem ${tone(t)}`}>{t.replace(/^Tight: /, '')}</li>)}
+        </ul>
       )}
-      <ul className="seglist">
-        {!r.walkways.length && <li className="seg row between"><span>Walkways</span><StateBadge state="unknown" text="Not checked: no door yet" /></li>}
-        {r.walkways.map((w) => (
-          <li key={w.target} className="seg row between">
-            <span>Walkway to {w.target.replace(/^the /, 'the ')}{w.existing && <span className="small muted"> · {w.byDoor ? 'set by the door' : 'already so'}</span>}</span>
-            {/* Narrow before this item came (often the doorway itself): the room's problem, not the item's, so it is
-                shown plainly rather than red beside a "Yes". The Wheelchair card says what it means for a chair. */}
-            {w.existing && w.state !== 'green'
-              ? <span className="badge plain" role="status">{w.width === null ? 'Blocked' : `${w.width} cm`}</span>
-              : <StateBadge state={w.state === 'green' ? 'yes' : w.state === 'amber' ? 'close' : 'no'} text={w.width === null ? 'Blocked' : `${w.width} cm`} />}
-          </li>
-        ))}
-        {r.prayer && (
-          <li className="seg row between">
-            <span title={r.prayer.reason}>Place to pray, facing the qibla</span>
-            <StateBadge state={r.prayer.state} text={r.prayer.text} />
-          </li>
-        )}
-        {swingRows(r.swings).map((s) => (
-          <li key={s.id} className="seg row between">
-            <span>{s.label}{s.existing && <span className="small muted"> · already so</span>}</span>
-            <StateBadge state={s.maxAngle >= 90 ? 'yes' : 'no'} text={s.maxAngle >= 90 ? (s.count > 1 ? 'Open fully' : 'Opens fully') : `Opens ${s.maxAngle}°`} />
-          </li>
-        ))}
-      </ul>
-      {r.prayer && <div className="small" style={{ marginTop: 10, color: r.prayer.state === 'yes' ? 'var(--ink-2)' : r.prayer.state === 'unknown' ? 'var(--unk)' : r.prayer.state === 'close' ? 'var(--close)' : 'var(--no)' }}>{r.prayer.reason}</div>}
-      <p className="footnote">
-        Walkways: {thresholds.green} cm or more is clear, {thresholds.amber}–{thresholds.green} cm is tight, under {thresholds.amber} cm is blocked.
-      </p>
+      {r.existing.length > 0 && (
+        <p className="footnote">Already so before this item: {r.existing.map((x) => x[0].toLowerCase() + x.slice(1)).join('; ')}.</p>
+      )}
     </>
   );
 }
@@ -125,7 +81,7 @@ export function CostCard({ c, listing }: { c: CostResult; listing: Listing }) {
             <tr key={x.id}>
               <td>
                 <div>{x.label}</div>
-                <div style={{ marginTop: 3 }}><Src status={x.status} title={x.source} />{x.note && <span className="small muted"> {x.note}</span>}</div>
+                {(x.status === 'estimated' || x.status === 'unknown' || x.note) && <div style={{ marginTop: 3 }}>{(x.status === 'estimated' || x.status === 'unknown') && <Src status={x.status} title={x.source} />}{x.note && <span className="small muted"> {x.note}</span>}</div>}
               </td>
               <td className="v">{x.value === null ? <span style={{ color: 'var(--unk)' }}>unknown</span> : fmtRM(x.value)}</td>
             </tr>
@@ -151,6 +107,7 @@ export function CostCard({ c, listing }: { c: CostResult; listing: Listing }) {
           <label className="small row"><input type="checkbox" checked={asm} onChange={(e) => setAsm(e.target.checked)} /> Add assembly</label>
         </div>
       )}
+      <Boxes l={listing} />
       {c.sellerQuestions.length > 0 && (
         <div style={{ marginTop: 14 }}>
           <div className="small muted">Ask the seller</div>
