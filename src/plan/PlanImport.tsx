@@ -53,7 +53,8 @@ async function grayOf(url: string, w: number, h: number): Promise<Gray | null> {
 let nextId = 0;
 const newId = () => `${Date.now().toString(36)}${(nextId++).toString(36)}`;
 
-export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan) => void; onClose: () => void }) {
+/** `first`: a plan already chosen on the page behind (a picture, or the sample), opened as the sheet opens. */
+export function PlanImport({ onImport, onClose, first }: { onImport: (c: ConfirmedPlan) => void; onClose: () => void; first?: Blob | 'sample' }) {
   const health = useReaderHealth();
   const live = health !== 'checking' && health !== null;
   const [useAi, setUseAi] = useState(true);
@@ -70,6 +71,8 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
   const [seedNotes, setSeedNotes] = useState<string[]>([]);
   const [toScale, setToScale] = useState(false);
   const [loadErr, setLoadErr] = useState('');
+  // Opening the plan chosen before the sheet opened: the start screen isn't shown meanwhile.
+  const [waiting, setWaiting] = useState(!!first);
   const [checking, setChecking] = useState<{ plan: PlanRoom; prefix: string } | null>(null);
   // A plan read cleanly (one room, both walls) goes straight on to the room in 3D; the dots stay a Back away.
   const [straightOn, setStraightOn] = useState(false);
@@ -114,9 +117,11 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
     try {
       photo = await loadPhoto(f as File);
     } catch {
+      setWaiting(false);
       setLoadErr("This image can't be opened. For a PDF, take a screenshot of the page with the plan.");
       return;
     }
+    setWaiting(false);
     const mine = ++job.current; // only an image that opened replaces the one on screen
     byHand(photo.w, photo.h);
     setSize({ w: photo.w, h: photo.h });
@@ -159,6 +164,7 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
       if (!r.ok) throw new Error();
       await open(await r.blob(), { raw: SAMPLE_PLAN.raw, by: SAMPLE_PLAN.readBy });
     } catch {
+      setWaiting(false);
       setLoadErr("The sample plan couldn't be loaded.");
     }
   };
@@ -168,6 +174,8 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
     if (health === 'checking') return;
     const shared = takePlan();
     if (shared) void open(shared.image);
+    else if (first === 'sample') void sample();
+    else if (first) void open(first);
   }, [health]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onMove = (id: string, p: P) => {
@@ -255,7 +263,9 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
         <button className="btn primary" disabled={!plan || reading} onClick={() => plan && setChecking({ plan, prefix: `plan-${Date.now().toString(36)}-` })}>Next</button>
       </header>
 
-      {!url || !size || !door ? (
+      {waiting && !url ? (
+        <div className="pm-start"><div className="muted">Opening your plan…</div></div>
+      ) : !url || !size || !door ? (
         <div className="pm-start">
           <div className="pm-sheet plan-icon" aria-hidden="true"><span>PLAN</span></div>
           <h2>Start from a floor plan</h2>
