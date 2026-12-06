@@ -43,10 +43,10 @@ export function useVerdicts(listing: Listing | undefined, room: Room, opt: Optio
   return { placed, base, muat, muatState, cost, thresholds };
 }
 
-function Tile({ word, gloss, state, text, badge, sub, active, onClick }: { word: string; gloss: string; state: VerdictState | null; text?: string; badge?: ReactNode; sub?: string; active: boolean; onClick: () => void }) {
+function Tile({ word, gloss, state, text, badge, sub, active, onClick }: { word: string; gloss?: string; state: VerdictState | null; text?: string; badge?: ReactNode; sub?: string; active: boolean; onClick: () => void }) {
   return (
     <button className="tile" aria-pressed={active} onClick={onClick}>
-      <div className="word">{word} <span className="gloss">{gloss}</span></div>
+      <div className="word">{word}{gloss && <> <span className="gloss">{gloss}</span></>}</div>
       {badge ?? (state ? <StateBadge state={state} text={text} /> : <span className="small muted">Working…</span>)}
       {sub && <div className="tile-sub">{sub}</div>}
     </button>
@@ -219,6 +219,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
                   <button className="btn" onClick={turn} aria-label={`Turn the ${(v.placed?.label ?? 'item').toLowerCase()} 90 degrees`} title="Turn the selected piece 90° (R)">Turn 90°</button>
                   <button className="btn" onClick={() => { const b = v.base && findBestSpot(room, v.base, 10, v.thresholds); if (b) setPos(listing.id, { x: b.placed.x, y: b.placed.y, rot: b.placed.rot }); }} title="Move the new item to its best spot">Best spot</button>
                   <ArrangeButton busy={arrange.busy} anyNeed={needsOn.length > 0} onClick={runArrange} />
+                  <KeepButton stage listing={listing} at={v.placed ? { x: v.placed.x, y: v.placed.y, rot: v.placed.rot } : null} />
                   {v.placed && <QuickLookButton target={itemRef} version={`${listing.id}:${v.placed.l}x${v.placed.w}x${v.placed.h}:${listing.colour ?? ''}:${listing.model?.glb ?? ''}`} />}
                 </>
               )}
@@ -233,13 +234,13 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
         <KeepButton listing={listing} at={v.placed ? { x: v.placed.x, y: v.placed.y, rot: v.placed.rot } : null} />
         <InRoomCard activeId={listing.id} />
         <div className="tiles two" role="group" aria-label="Verdicts">
-          <Tile word="Muat" gloss="fits" state={v.muatState} active={view === 'muat'} onClick={() => setView('muat')} />
-          <Tile word="Berbaloi" gloss="worth it" state={null} badge={v.cost ? <><div className="tile-sub">{costSub}</div><div className="tile-note">{costText}</div></> : undefined} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
+          <Tile word="Room fit" state={v.muatState} active={view === 'muat'} onClick={() => setView('muat')} />
+          <Tile word="Cost" state={null} badge={v.cost ? <><div className="tile-sub">{costSub}</div><div className="tile-note">{costText}</div></> : undefined} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
         </div>
         {view === 'muat' && (
           <>
             <section className="panel verdict">
-              <h2 className={`sec-h ${v.muatState}`}><strong>Muat.</strong> {v.muat.headline}</h2>
+              <h2 className={`sec-h ${v.muatState}`}><strong>Room fit.</strong> {v.muat.headline}</h2>
               {v.muat.reasons.length > 0 && <div className="reasons">{v.muat.reasons.map((r) => <p key={r}>{r}</p>)}</div>}
               <MuatList r={v.muat} thresholds={v.thresholds} />
               {mismatch && proportions && <p className="small warn">The 3D model's shape doesn't match the listed size. Check you picked the right variant.</p>}

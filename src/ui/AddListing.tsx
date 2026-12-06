@@ -206,7 +206,7 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
           {d.missing.length > 0 && (
             <>
               <h4>Ask the seller</h4>
-              <ul className="small">{d.missing.map((m, i) => <li key={i}><b>{m.field}:</b> {m.askSeller.original}{m.askSeller.original !== m.askSeller.en && <span className="muted"> ({m.askSeller.en})</span>}</li>)}</ul>
+              <ul className="small">{d.missing.map((m, i) => <li key={i}><b>{m.field}:</b> {m.askSeller.en}</li>)}</ul>
             </>
           )}
         </section>
