@@ -52,6 +52,13 @@ function Boxes({ l }: { l: Listing }) {
 
 const andList = (xs: string[]) => (xs.length < 2 ? xs[0] : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 
+/** The fit headline, said plainly: what it overlaps, or what goes wrong, without "Fits, but" when it doesn't. */
+export function fitHeadline(r: MuatResult): string {
+  if (r.state !== 'no') return r.headline;
+  if (r.overlaps.length) return `Overlaps ${andList(r.overlaps.map((o) => (o.startsWith('the ') ? o : `the ${o}`)))}`;
+  return r.headline.replace(/^Fits, but (\w)/, (_, c: string) => c.toUpperCase());
+}
+
 /** The reasons, said once each: walkways with the same problem in one line, a wardrobe's two doors as one. */
 export function tidyReasons(reasons: string[]): string[] {
   const out: string[] = [], ways = new Map<string, string[]>(), doors = new Map<string, number>();
@@ -71,7 +78,8 @@ export function MuatList({ r }: { r: MuatResult }) {
   const tone = (t: string) => (/^Tight|only just clears|less than \d+ cm to spare/.test(t) ? 'close' : r.state === 'unknown' ? 'unknown' : 'no');
   // A note (the ceiling taken as a door's height because it wasn't measured) is said quietly, not as a problem.
   const isNote = (t: string) => /is not measured/.test(t);
-  const reasons = tidyReasons(r.reasons.filter((t) => !isNote(t)));
+  // The headline already names what it overlaps, so that line isn't said twice.
+  const reasons = tidyReasons(r.reasons.filter((t) => !isNote(t) && !(r.overlaps.length && /^Overlaps /.test(t))));
   const notes = r.reasons.filter(isNote);
   return (
     <>

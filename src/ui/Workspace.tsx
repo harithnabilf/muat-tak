@@ -20,7 +20,7 @@ import { NEW_ITEM, RoomScene } from '../three/RoomScene';
 import { allListings, keptId, roomFromState, roomKey, useApp, usePositions, useThresholds, type Pos } from '../store';
 import type { Options, VerdictState } from '../verdict';
 import { StateBadge, fmtRM } from './bits';
-import { CostCard, ListingCard, MuatList } from './Panels';
+import { CostCard, ListingCard, MuatList, fitHeadline } from './Panels';
 
 /** Where a listing was placed in the room being looked at, read when it is needed (not on every render). */
 const savedPos = (id: string) => { const s = useApp.getState(); return s.positions[roomKey(s)]?.[id]; };
@@ -235,7 +235,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
         {view === 'muat' && (
           <>
             <section className="panel verdict">
-              <h2 className={`sec-h ${v.muatState}`}>{v.muatState === 'no' ? v.muat.headline.replace(/^Fits, but (\w)/, (_, c: string) => c.toUpperCase()).replace(/^Doesn't fit here: it overlaps (.+)$/, 'Overlaps the $1') : v.muat.headline}</h2>
+              <h2 className={`sec-h ${v.muatState}`}>{fitHeadline(v.muat)}</h2>
               <MuatList r={v.muat} />
               {mismatch && proportions && <p className="small warn">The 3D model's shape doesn't match the listed size. Check you picked the right variant.</p>}
             </section>
