@@ -55,20 +55,6 @@ export function Src({ status, title, text, source }: { status: SourceStatus; tit
 export const fmtRM = (n: number) => `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 export const fmtCm = (n: number | null | undefined) => (n === null || n === undefined ? '—' : `${Math.round(n)} cm`);
 
-export function KindIcon({ kind, size = 28 }: { kind: string; size?: number }) {
-  const s = { width: size, height: size };
-  const common = { fill: 'none', stroke: '#0a0a0a', strokeWidth: 1.6, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
-  if (kind === 'sofa') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M6 14v-3a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v3M4 15a2 2 0 0 1 4 0v3h16v-3a2 2 0 0 1 4 0v8H4zM7 23v2M25 23v2" /></svg>;
-  if (kind === 'wardrobe') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M8 4h16v22H8zM16 4v22M14 14v3M18 14v3M9 26v2M23 26v2" /></svg>;
-  if (kind === 'bookcase') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M9 3h14v26H9zM9 10h14M9 16h14M9 22h14" /></svg>;
-  if (kind === 'bed') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M4 22V9M4 17h24v5M28 22v-5M8 17v-3h7v3" /></svg>;
-  if (kind === 'desk') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M3 11h26M5 11v14M27 11v14M19 11v8h8" /></svg>;
-  if (kind === 'drawers') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M6 5h20v21H6zM6 10.5h20M6 15.5h20M6 20.5h20M14 8h4M14 13h4M14 18h4M14 23h4" /></svg>;
-  if (kind === 'chair') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M10 4h12v11H10zM8 17h16M16 17v6M9 27l7-4 7 4M16 23v4" /></svg>;
-  if (kind === 'tv') return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M3 18h26v7H3zM16 18v7M6 25v2M26 25v2M9 5h14v10H9z" /></svg>;
-  return <svg viewBox="0 0 32 32" style={s}><path {...common} d="M6 8h20v16H6z" /></svg>;
-}
-
 /**
  * A centred page (welcome, sign-in, a shared room) on the 12-column grid: the full width on phones,
  * 10 columns on large phones, 8 or 9 on tablets, then 7 or 6 (narrow: 5, then 4) on laptops and up.

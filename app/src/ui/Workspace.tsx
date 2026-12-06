@@ -1,6 +1,9 @@
 import { PaletteCheck } from './PaletteCheck';
-import { ChildCheck } from './HouseholdCheck';
-import { FengShuiCard, LayerBar, QiblaCard, SunCard, WheelchairCard } from './Layers';
+import { ChildCard, ChildPrompt, childPieces } from './HouseholdCheck';
+import { FengShuiCard, LayerBar, NAMES, QiblaCard, SunCard, WheelchairCard, type LayerId } from './Layers';
+import { ArrangeButton, InRoomCard, KeepButton, RoomToast, useArrange } from './RoomTools';
+import { childFindings, childToDo } from '../muat/children';
+import type { ArrangePiece } from '../muat/arrange';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type * as THREE from 'three';
 import { QuickLookButton } from '../ar/QuickLookButton';
@@ -14,8 +17,7 @@ import { hotPieces, sunMarks, sunOn, sunOver } from '../muat/sun';
 import { turnOnFloor } from '../muat/place';
 import { evaluateRoom, faceIntoRoom, findBestSpot, type Placed } from '../muat/roomChecks';
 import { NEW_ITEM, RoomScene } from '../three/RoomScene';
-import { activeRoom, roomKey, useApp, usePositions, useThresholds, withMoves, type Pos } from '../store';
-import { EXAMPLE_ROOM } from '../data/fixtures';
+import { allListings, keptId, roomFromState, roomKey, useApp, usePositions, useThresholds, type Pos } from '../store';
 import type { Options, VerdictState } from '../verdict';
 import { StateBadge, fmtRM } from './bits';
 import { CostCard, ListingCard, MuatList } from './Panels';
@@ -52,10 +54,13 @@ function Tile({ word, gloss, state, text, badge, sub, active, onClick }: { word:
 }
 
 export function RoomBanner({ room }: { room: Room }) {
+  const changed = useApp((s) => s.exampleRemoved.length > 0 || Object.keys(s.exampleMoves).length > 0 || (s.inRoom.example ?? []).length > 0);
+  const reset = useApp((s) => s.resetExample);
   if (!room.placeholder) return null;
   return (
     <div className="placeholder-banner">
       Example room. Pick a listing to see if it fits, or <a href="#/room">create your room</a>.
+      {changed && <> <button className="link" onClick={reset}>Reset it</button></>}
     </div>
   );
 }
@@ -65,7 +70,9 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   const setPos = useApp((s) => s.setPos), moveFixed = useApp((s) => s.moveFixed);
   const v = useVerdicts(listing, room, opt);
   const mobility = useApp((s) => s.household.mobility), fengShui = useApp((s) => s.layers.fengShui), qibla = useApp((s) => s.layers.qibla);
-  const sunOnLayer = useApp((s) => s.layers.sun);
+  const sunOnLayer = useApp((s) => s.layers.sun), children = useApp((s) => s.household.youngChildren);
+  const extra = useApp((s) => s.extraListings);
+  const removeFixed = useApp((s) => s.removeFixed), setListing = useApp((s) => s.setListing), clearUndo = useApp((s) => s.clearUndo);
   // Today's sun: sunOver keeps its last answer while the walls, windows and direction stay the same, so
   // dragging the new item or the room's furniture doesn't work it out again.
   const [today] = useState(() => new Date());
@@ -79,13 +86,16 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     const desks = [...room.fixed.filter((f) => f.kind === 'desk'), ...(listing.kind === 'desk' && p ? [p] : [])];
     return fengShuiFindings(room, beds, desks);
   }, [fengShui, room, v.placed, listing.kind]);
+  // Young children: worked out from the room and the listings' own words, nothing to fill in.
+  const childFind = useMemo(() => (children ? childFindings(room, childPieces(room, v.placed, listing, extra), v.muat) : []), [children, room, v.placed, listing, extra, v.muat]);
   const marks = useMemo<Mark[]>(() => [
     ...(mobility ? wheelchairMarks(room, v.muat) : []),
+    ...childFind.flatMap((f) => f.marks),
     ...findings.flatMap((f) => f.marks),
     ...(sun ? sunMarks(room, sun) : []),
     ...(qibla || sunOnLayer ? compassMarks(room) : []),
     ...(qibla ? qiblaMarks(room, v.muat, v.placed) : []),
-  ], [mobility, room, v.muat, v.placed, findings, qibla, sun, sunOnLayer]);
+  ], [mobility, room, v.muat, v.placed, findings, qibla, sun, sunOnLayer, childFind]);
   // Out of the afternoon sun: the best spot, with every bit of sun on the item counted against it.
   const cool = sun && v.placed && v.base && sunOn(sun, v.placed) > 0 ? () => {
     const b = findBestSpot(room, v.base!, 10, v.thresholds, (p) => 200 * sunOn(sun, p));
@@ -108,13 +118,45 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     const f = room.fixed.find((g) => g.id === id);
     if (!f) return;
     pin();
+    if (useApp.getState().undo) clearUndo(); // a move after an arrange or a remove: its undo would lose this move
     moveFixed(id, { x, y, rot: f.rot });
+  };
+  /** Take the selected piece out: the room's own furniture, or a listing kept in it. Undo is offered. */
+  const remove = () => {
+    if (!fixedSel) return;
+    pin();
+    removeFixed(fixedSel.id, fixedSel.label);
+    setPicked(null);
+  };
+  // A listing kept in the room that has no spot of its own here yet (the room's walls changed) is pinned
+  // where it was put, so it doesn't move about as other pieces do.
+  useEffect(() => {
+    const s = useApp.getState(), pos = s.positions[roomKey(s)];
+    for (const f of room.fixed) if (f.listingId && !pos?.[f.listingId]) setPos(f.listingId, { x: f.x, y: f.y, rot: f.rot });
+  }, [room, setPos]);
+
+  // Arrange: every piece (the room's furniture, the kept listings and this one) for the needs switched on.
+  const arrange = useArrange();
+  const needsOn = (['wheelchair', 'children', 'fengShui', 'sun', 'qibla'] as LayerId[]).filter((id) => (id === 'wheelchair' ? mobility : id === 'children' ? children : id === 'fengShui' ? fengShui : id === 'sun' ? sunOnLayer : qibla));
+  const runArrange = () => {
+    const all = allListings(extra), words = (id?: string) => { const l = all.find((x) => x.id === id); return l ? `${l.titleEn} ${l.titleOriginal}` : undefined; };
+    const pieces: ArrangePiece[] = [
+      ...room.fixed.map((f) => ({ ...f, text: words(f.listingId) })),
+      ...(v.placed ? [{ id: keptId(listing.id), label: v.placed.label, kind: listing.kind, l: v.placed.l, w: v.placed.w, h: v.placed.h, accessDepth: v.placed.accessDepth, x: v.placed.x, y: v.placed.y, rot: v.placed.rot, text: words(listing.id) }] : []),
+    ];
+    const names = needsOn.map((id) => NAMES[id]);
+    const label = names.length ? `Arranged for ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}` : 'Arranged for clear walkways';
+    const notes: string[] = [];
+    if (!names.length) notes.push('Switch on Wheelchair, Children, Feng Shui, Sun or Qibla above to arrange for them too.');
+    if ((sunOnLayer || qibla) && !sun && !room.heading && !room.prayer) notes.push("Sun and Qibla need to know which way the room faces: set it in Edit room, step 7.");
+    setPicked(null);
+    arrange.run(room, pieces, { wheelchair: mobility, fengShui, sun, children, qibla }, label, notes);
   };
   /** Let go of a dragged piece: one pushed front-first against a wall turns round to face the room
    *  (beds stay as they are). Read from the store: the room passed in may be a render behind the drop. */
   const onDrop = (id: string) => {
     const s = useApp.getState();
-    const r = activeRoom(s) ?? withMoves(EXAMPLE_ROOM, s.exampleMoves);
+    const r = roomFromState(s);
     if (id === NEW_ITEM) {
       const p = savedPos(listing.id);
       if (!p || !v.base || v.base.bothSides) return;
@@ -131,8 +173,9 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     if (fixedSel) { pin(); moveFixed(fixedSel.id, turnOnFloor(room, fixedSel)); }
     else if (v.placed) setPos(listing.id, turnOnFloor(room, v.placed));
   };
-  const turnRef = useRef(turn);
+  const turnRef = useRef(turn), removeRef = useRef(remove);
   turnRef.current = turn;
+  removeRef.current = remove;
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -140,6 +183,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
       if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[aria-modal="true"]')) return; // a sheet is open over the room
       if (e.key === 'Escape') setPicked(null);
       else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); turnRef.current(); }
+      else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeRef.current(); }
     };
     window.addEventListener('keydown', on);
     return () => window.removeEventListener('keydown', on);
@@ -157,13 +201,27 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
           <>
             <RoomBanner room={room} />
             <RoomScene room={room} item={v.placed} itemKind={listing.kind} itemColour={listing.colour} itemGlb={listing.model?.glb} result={v.muat}
-              onMove={(x, y) => setPos(listing.id, { x, y, rot: v.placed!.rot })} onMoveFixed={onMoveFixed} onDrop={onDrop} selected={selected} onSelect={setPicked}
+              onMove={(x, y) => { if (useApp.getState().undo) clearUndo(); setPos(listing.id, { x, y, rot: v.placed!.rot }); }} onMoveFixed={onMoveFixed} onDrop={onDrop} selected={selected} onSelect={setPicked}
               onProportions={setProportions} itemRef={itemRef} marks={marks} />
-            <LayerBar />
-            <div className="stage-bar">
-              <button className="btn" onClick={turn} aria-label={`Turn the ${(fixedSel?.label ?? v.placed?.label ?? 'item').toLowerCase()} 90 degrees`} title="Turn the selected piece 90° (R)">Turn 90°</button>
-              <button className="btn primary" onClick={() => { const b = v.base && findBestSpot(room, v.base, 10, v.thresholds); if (b) setPos(listing.id, { x: b.placed.x, y: b.placed.y, rot: b.placed.rot }); }}>Find best spot</button>
-              {v.placed && <QuickLookButton target={itemRef} version={`${listing.id}:${v.placed.l}x${v.placed.w}x${v.placed.h}:${listing.colour ?? ''}:${listing.model?.glb ?? ''}`} />}
+            <LayerBar counts={{ children: childToDo(childFind), fengShui: findings.filter((f) => f.tone === 'warn').length }} />
+            <RoomToast />
+            <div className={`stage-bar${fixedSel ? ' picked' : ''}`}>
+              {fixedSel ? (
+                <>
+                  <span className="sel-name" title={fixedSel.label}>{fixedSel.label}</span>
+                  <button className="btn" onClick={turn} aria-label={`Turn the ${fixedSel.label.toLowerCase()} 90 degrees`} title="Turn 90° (R)">Turn 90°</button>
+                  {fixedSel.listingId && <button className="btn" onClick={() => setListing(fixedSel.listingId!)}>Check it</button>}
+                  <button className="btn danger" onClick={remove} title={fixedSel.listingId ? 'Take this listing out of the room (Delete)' : 'Take this piece out of the room (Delete)'}>{fixedSel.listingId ? 'Take out' : 'Remove'}</button>
+                  <button className="icon-btn" onClick={() => setPicked(null)} aria-label="Done">×</button>
+                </>
+              ) : (
+                <>
+                  <button className="btn" onClick={turn} aria-label={`Turn the ${(v.placed?.label ?? 'item').toLowerCase()} 90 degrees`} title="Turn the selected piece 90° (R)">Turn 90°</button>
+                  <button className="btn" onClick={() => { const b = v.base && findBestSpot(room, v.base, 10, v.thresholds); if (b) setPos(listing.id, { x: b.placed.x, y: b.placed.y, rot: b.placed.rot }); }} title="Move the new item to its best spot">Best spot</button>
+                  <ArrangeButton busy={arrange.busy} anyNeed={needsOn.length > 0} onClick={runArrange} />
+                  {v.placed && <QuickLookButton target={itemRef} version={`${listing.id}:${v.placed.l}x${v.placed.w}x${v.placed.h}:${listing.colour ?? ''}:${listing.model?.glb ?? ''}`} />}
+                </>
+              )}
             </div>
           </>
         ) : (
@@ -172,6 +230,8 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
       </div>
       <aside className="side col-12 col-lg-5 col-xl-4">
         <ListingCard l={listing} />
+        <KeepButton listing={listing} at={v.placed ? { x: v.placed.x, y: v.placed.y, rot: v.placed.rot } : null} />
+        <InRoomCard activeId={listing.id} />
         <div className="tiles two" role="group" aria-label="Verdicts">
           <Tile word="Muat" gloss="fits" state={v.muatState} active={view === 'muat'} onClick={() => setView('muat')} />
           <Tile word="Berbaloi" gloss="worth it" state={null} badge={v.cost ? <><div className="tile-sub">{costSub}</div><div className="tile-note">{costText}</div></> : undefined} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
@@ -185,15 +245,15 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
               {mismatch && proportions && <p className="small warn">The 3D model's shape doesn't match the listed size. Check you picked the right variant.</p>}
             </section>
             {mobility && <WheelchairCard room={room} result={v.muat} />}
+            {children ? <ChildCard findings={childFind} /> : <ChildPrompt />}
             {fengShui && <FengShuiCard findings={findings} />}
             {sunOnLayer && <SunCard room={room} sun={sun} hot={hot} day={today} onCool={cool} />}
             {qibla && <QiblaCard room={room} result={v.muat} placed={v.placed} />}
             <details className="panel more">
-              <summary>More checks<span className="more-sub">Colour match · young children</span></summary>
+              <summary>More checks<span className="more-sub">Colour match</span></summary>
               {v.placed && <PaletteCheck key={room.id} room={room} listing={listing} />}
-              <ChildCheck listing={listing} placed={Boolean(v.placed)} />
             </details>
-            <p className="footnote">Drag any piece in the room to move it.</p>
+            <p className="footnote">Drag any piece in the room to move it. Tap one to turn it or take it out.</p>
           </>
         )}
         {view === 'berbaloi' && v.cost && <CostCard c={v.cost} listing={listing} />}

@@ -1,11 +1,4 @@
-import type { Listing } from '../data/types';
 import { WHEELCHAIR_WALKWAY, type Walkway } from './roomChecks';
-
-export function isTable(listing: Pick<Listing, 'kind' | 'titleEn' | 'titleOriginal'>) {
-  if (listing.kind === 'desk') return true;
-  if (listing.kind !== 'other') return false;
-  return /\b(?:tables?|desks?|meja)\b|桌|枱/i.test(listing.titleEn + ' ' + listing.titleOriginal);
-}
 
 export function mobilityTip(route: Walkway | null, hasDoor: boolean) {
   if (!hasDoor) return 'Add the room door to estimate the routes from the entrance.';
