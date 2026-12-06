@@ -14,8 +14,8 @@ const StoryRoom = lazy(() => import('../three/StoryRoom').then((m) => ({ default
 // Key words in bold, so a skim still catches what each step needs and gives.
 const STORY: { n: string; t: string; d: ReactNode }[] = [
   { n: '01', t: 'Measure once.', d: <><b>Two wall lengths, the ceiling, every door and window.</b> With a tape measure, or from your floor plan. The plan redraws as you type.</> },
-  { n: '02', t: 'Drop in any listing.', d: <><b>IKEA, Lazada, Shopee or Taobao.</b> Read from a screenshot or typed in, then placed in your room at its <b>true size</b>.</> },
-  { n: '03', t: 'Get two verdicts.', d: <><b>Muat:</b> it clears the door swing and the walkway, and fits under the ceiling. <b>Berbaloi:</b> what it costs delivered to your floor, in MYR.</> },
+  { n: '02', t: 'Drop in any listing.', d: <><b>IKEA, Lazada, Shopee or Taobao.</b> Typed in from the listing, then placed in your room at its <b>true size</b>, in 3D.</> },
+  { n: '03', t: 'Get two verdicts.', d: <><b>Room fit:</b> it clears the door swing and the walkway, and fits under the ceiling. <b>Cost:</b> what it costs delivered to your floor, in MYR.</> },
 ];
 
 function Stat({ to, unit, label }: { to: number; unit?: string; label: ReactNode }) {
@@ -66,8 +66,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <a href="#/home" onClick={(e) => { e.preventDefault(); document.getElementById('how')?.scrollIntoView({ behavior: 'smooth' }); }}>How it works</a>
           <a href="#/home" onClick={(e) => { e.preventDefault(); document.getElementById('verdicts')?.scrollIntoView({ behavior: 'smooth' }); }}>Verdicts</a>
           <a href="#/models">3D models</a>
-          <a href="#/demo">Demo</a>
-          <a href="#/app">Get the app</a>
+          <a href="#/">Example room</a>
         </div>
         <div className="lnav-cta">
           <AccountButton />
@@ -105,7 +104,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
       <div className="l-band" ref={band} aria-hidden="true">
         <div className="l-band-row">
           {Array.from({ length: 3 }).map((_, i) => (
-            <span key={i}>Muat <i /> Ketat <i /> Tak muat <i /> Berbaloi <i /> {''}<b className="mono">198 × 88 × 84 cm</b> <i /> </span>
+            <span key={i}>Fits <i /> Tight <i /> Doesn't fit <i /> Worth it <i /> {''}<b className="mono">198 × 88 × 84 cm</b> <i /> </span>
           ))}
         </div>
       </div>
@@ -154,8 +153,8 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
               <StoryRoom scroll={storyP} phase={phase} active={storyOn} />
             </Suspense>
             <div className={`l-verdict-float${phase >= 2 ? ' on' : ''}`}>
-              <div className="l-vf-row"><b>Muat</b><span className="verdict v-fit">Yes · fits</span></div>
-              <div className="l-vf-row"><b>Berbaloi</b><span className="mono">RM 999 <small>at your door</small></span></div>
+              <div className="l-vf-row"><b>Room fit</b><span className="verdict v-fit">Yes · fits</span></div>
+              <div className="l-vf-row"><b>Cost</b><span className="mono">RM 999 <small>at your door</small></span></div>
             </div>
           </div>
         </div>
@@ -171,15 +170,15 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           </div>
           <div className="grid-row g-3 g-lg-4 l-scope">
             <div className="col-12 col-md-6 col-lg-4"><article className="l-vcard" data-reveal>
-              <span className="tag">Muat · fits</span>
+              <span className="tag">Room fit</span>
               <h3>Will it fit the room?</h3>
               <p><b>Door swings, the walkway and the ceiling,</b> checked against your plan.</p>
               <div className="l-vline"><span>Walkway</span><b className="mono">92 cm</b></div>
               <Hatch pct={88} tone="green" />
-              <span className="verdict v-fit">Muat · 12 cm to spare</span>
+              <span className="verdict v-fit">Fits · 12 cm to spare</span>
             </article></div>
             <div className="col-12 col-md-6 col-lg-4"><article className="l-vcard gold" data-reveal style={{ ['--d' as string]: '120ms' }}>
-              <span className="tag light">Berbaloi · worth it</span>
+              <span className="tag light">Cost</span>
               <h3>What does it really cost?</h3>
               <p><b>Price, delivery and the carry to your floor,</b> each marked stated, official, estimated or unknown.</p>
               <div className="l-cost mono"><span>Listing</span><b>RM 899</b><span>Delivery</span><b>RM 60</b><span>3 floors, no lift</span><b>RM 40</b></div>
@@ -190,8 +189,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
               <h3>Never rounded up.</h3>
               <p>If a listing leaves out a size, <b>we say which one</b>, and draft the question to the seller in the listing’s language.</p>
               <div className="l-ask">
-                <div className="mono">Tinggi sofa ini berapa cm?</div>
-                <div className="l-ask-en">How tall is this sofa, in cm?</div>
+                <div className="mono">How tall is this sofa, in cm?</div>
               </div>
               <span className="verdict v-unk">Unknown · height</span>
             </article></div>
@@ -210,7 +208,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
             <ul className="l-methods">
               {[
                 ['Tape', 'Type each length in. The plan redraws as you go.'],
-                ['Floor plan', 'Upload it. AI reads the lengths, you check every one.'],
+                ['Floor plan', 'Upload it, put the dots on its corners and doors, and check every length.'],
               ].map(([a, b], i) => (
                 <li key={a} data-reveal style={{ ['--d' as string]: `${i * 80}ms` }}><b>{a}</b><span>{b}</span></li>
               ))}
@@ -225,9 +223,9 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
                   <svg viewBox="0 0 280 120"><rect width="280" height="120" fill="#efe9e2" /><rect y="92" width="280" height="28" fill="#e2d8cc" /><rect x="200" y="20" width="44" height="72" rx="4" fill="#f6f2ec" /><path d="M60 58h150v34H60z" fill="#9aa3ad" /><rect x="68" y="40" width="134" height="24" rx="8" fill="#b4bcc5" /><rect x="52" y="54" width="20" height="38" rx="6" fill="#8b949e" /><rect x="198" y="54" width="20" height="38" rx="6" fill="#8b949e" /><g stroke="#0A0A0A" strokeWidth="1.2"><path d="M52 30H218M52 26V34M218 26V34" /></g><text x="135" y="22" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#0A0A0A">198 cm</text><circle cx="30" cy="40" r="14" fill="#7da36f" /><rect x="26" y="52" width="8" height="40" fill="#b48a5e" /></svg>
                   <div className="pic-cap"><b>3-seater fabric sofa</b><span className="mono">198 × 88 × 84 cm · RM 899</span></div>
                 </div>
-                <div className="mc"><div className="mc-row"><b>Muat</b><span className="verdict v-fit">Yes</span></div><Hatch pct={88} tone="green" /><div className="mono mc-sub">Walkway 92 cm · 12 cm spare</div></div>
+                <div className="mc"><div className="mc-row"><b>Room fit</b><span className="verdict v-fit">Yes</span></div><Hatch pct={88} tone="green" /><div className="mono mc-sub">Walkway 92 cm · 12 cm spare</div></div>
                 <div className="mc"><div className="mc-row"><b>Ceiling</b><span className="verdict v-tight">Tight</span></div><Hatch pct={96} tone="amber" /><div className="mono mc-sub">Standing up 248 cm · 2 cm spare</div></div>
-                <div className="mc"><b>Berbaloi</b><div className="mc-big">RM 999</div><div className="mono mc-sub">899 item · 60 delivery · 40 stairs</div></div>
+                <div className="mc"><b>Cost</b><div className="mc-big">RM 999</div><div className="mono mc-sub">899 item · 60 delivery · 40 stairs</div></div>
                 <div className="btn primary mc-btn">Check another listing</div>
               </div>
             </div>
@@ -242,7 +240,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <div className="grid-row g-4">
             <Stat to={CATALOG.length + LISTINGS.length} label={<><b>listings</b> to try from IKEA and Lazada</>} />
             <Stat to={4} label={<><b>shops</b>: IKEA, Lazada, Shopee and Taobao</>} />
-            <Stat to={5} label={<><b>ways to measure</b> your room, from a tape to a floor plan</>} />
+            <Stat to={5} label={<><b>needs</b> it plans for: wheelchair, children, Feng Shui, sun and qibla</>} />
           </div>
         </div>
       </section>
@@ -254,7 +252,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <h2 data-reveal>Muat tak? <em>Check</em> before you check out.</h2>
           <div className="l-actions center" data-reveal>
             <a className="btn primary large" href={primary.href}>{primary.text}</a>
-            <a className="btn large" href="#/demo">Watch the demo</a>
+            <a className="btn large" href="#/example">Look around an example room</a>
           </div>
           <p className="l-fine">The example room uses typical numbers, not measurements.</p>
         </div>
@@ -262,7 +260,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
 
       <footer className="l-foot">
         <Logo height={30} tone="dark" />
-        <span>Built for Malaysian renters. ATOX × TAMAPUSC Malaysia AI Hackathon 2026.</span>
+        <span>Built for Malaysian renters. Third place, ATOX × TAMAPUSC Malaysia AI Hackathon 2026.</span>
       </footer>
     </div>
   );

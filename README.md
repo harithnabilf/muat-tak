@@ -8,7 +8,7 @@ Third place at the **ATOX × TAMAPUSC Malaysia AI Hackathon 2026** (Kuala Lumpur
 
 ![A room arranged for a wheelchair user, with the afternoon sun shown on the floor and the Room fit and Cost verdicts beside it](submission/demo/screens/d7-arranged.jpg)
 
-> The public site runs without AI now that the hackathon is over. Everything else works: the room editor, the 3D room, both verdicts, the Wheelchair, Children, Feng Shui, Sun and Qibla layers, Arrange for my needs, the catalogue and the sample floor plan. Reading listings and floor plans with AI and Ask Muat Tak? work when you run the app locally with your own Gemini key.
+> The public site runs without AI now that the hackathon is over. Everything else works: the room editor, the 3D room, both verdicts, the Wheelchair, Children, Feng Shui, Sun and Qibla layers, Arrange for my needs, the catalogue and the sample floor plan. Ask Muat Tak? shows the answers it gave to its suggested questions during the hackathon, and says so. Reading listings and floor plans with AI, and typed questions to Ask Muat Tak?, work when you run the app locally with your own Gemini key.
 
 ## What's here
 

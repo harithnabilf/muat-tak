@@ -59,6 +59,11 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   const view = useApp((s) => s.view), setView = useApp((s) => s.setView);
   const setPos = useApp((s) => s.setPos), moveFixed = useApp((s) => s.moveFixed);
   const v = useVerdicts(listing, room, opt);
+  // Remove on the listing being looked at takes it out of the 3D room; Put it back (or picking another listing) shows it again.
+  const [hiddenId, setHiddenId] = useState<string | null>(null);
+  const hidden = hiddenId === listing.id;
+  const roomOnly = useMemo(() => (hidden ? evaluateRoom(room, null, opt.tolerance, v.thresholds) : null), [hidden, room, opt.tolerance, v.thresholds]);
+  const pl = hidden ? null : v.placed, mu = roomOnly ?? v.muat;
   const mobility = useApp((s) => s.household.mobility), fengShui = useApp((s) => s.layers.fengShui), qibla = useApp((s) => s.layers.qibla);
   const sunOnLayer = useApp((s) => s.layers.sun), children = useApp((s) => s.household.youngChildren);
   // An example room looked at for its own household: Arrange puts its furniture where it was worked out to go.
@@ -69,26 +74,26 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   // dragging the new item or the room's furniture doesn't work it out again.
   const [today] = useState(() => new Date());
   const sun = useMemo(() => (sunOnLayer ? sunOver(room, today) : null), [sunOnLayer, room, today]);
-  const hot = useMemo(() => (sun ? hotPieces(room, sun, v.placed) : []), [sun, room, v.placed]);
+  const hot = useMemo(() => (sun ? hotPieces(room, sun, pl) : []), [sun, room, pl]);
   // Feng Shui reads the item's true-size box, so it applies whether or not the listing has a Hi3D model.
   const findings = useMemo(() => {
     if (!fengShui) return [];
-    const p = v.placed;
+    const p = pl;
     const beds = [...room.fixed.filter((f) => f.kind === 'bed'), ...(listing.kind === 'bed' && p && p.h >= 35 ? [p] : [])];
     const desks = [...room.fixed.filter((f) => f.kind === 'desk'), ...(listing.kind === 'desk' && p ? [p] : [])];
     return fengShuiFindings(room, beds, desks);
-  }, [fengShui, room, v.placed, listing.kind]);
+  }, [fengShui, room, pl, listing.kind]);
   // Young children: worked out from the room and the listings' own words, nothing to fill in.
-  const childFind = useMemo(() => (children ? childFindings(room, childPieces(room, v.placed, listing, extra), v.muat) : []), [children, room, v.placed, listing, extra, v.muat]);
+  const childFind = useMemo(() => (children ? childFindings(room, childPieces(room, pl, listing, extra), mu) : []), [children, room, pl, listing, extra, mu]);
   const marks = useMemo<Mark[]>(() => [
-    ...(mobility ? wheelchairMarks(room, v.muat) : []),
+    ...(mobility ? wheelchairMarks(room, mu) : []),
     ...childFind.flatMap((f) => f.marks),
     ...findings.flatMap((f) => f.marks),
     ...(sun ? sunMarks(room, sun) : []),
     // One letter is enough to read the compass by: north.
     ...(qibla || sunOnLayer ? compassMarks(room).filter((m) => m.kind === 'note' && m.label === 'N') : []),
-    ...(qibla ? qiblaMarks(room, v.muat, v.placed) : []),
-  ], [mobility, room, v.muat, v.placed, findings, qibla, sun, sunOnLayer, childFind]);
+    ...(qibla ? qiblaMarks(room, mu, pl) : []),
+  ], [mobility, room, mu, pl, findings, qibla, sun, sunOnLayer, childFind]);
   // Out of the afternoon sun: the best spot, with every bit of sun on the item counted against it.
   const cool = sun && v.placed && v.base && sunOn(sun, v.placed) > 0 ? () => {
     const b = findBestSpot(room, v.base!, 10, v.thresholds, (p) => 200 * sunOn(sun, p));
@@ -99,7 +104,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   // The piece selected in 3D: the new item or furniture already in the room.
   const [picked, setPicked] = useState<string | null>(null);
   const fixedSel = room.fixed.find((f) => f.id === picked) ?? null;
-  const selected = picked === NEW_ITEM && v.placed ? NEW_ITEM : fixedSel ? fixedSel.id : null;
+  const selected = picked === NEW_ITEM && pl ? NEW_ITEM : fixedSel ? fixedSel.id : null;
   useEffect(() => setPicked(null), [listing.id]);
   // A tip over the room until the first piece is picked or moved, then never again (as TipKit does).
   const [touched, setTouched] = useState(() => { try { return localStorage.getItem('mt-touched') === '1'; } catch { return false; } });
@@ -119,7 +124,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   };
   /** Take the selected piece out: the room's own furniture, or a listing kept in it. Undo is offered. */
   const remove = () => {
-    if (!fixedSel) return;
+    if (!fixedSel) { if (selected === NEW_ITEM) { setHiddenId(listing.id); setPicked(null); } return; }
     pin();
     removeFixed(fixedSel.id, fixedSel.label);
     setPicked(null);
@@ -138,7 +143,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     const all = allListings(extra), words = (id?: string) => { const l = all.find((x) => x.id === id); return l ? `${l.titleEn} ${l.titleOriginal}` : undefined; };
     const pieces: ArrangePiece[] = [
       ...room.fixed.map((f) => ({ ...f, text: words(f.listingId) })),
-      ...(v.placed ? [{ id: keptId(listing.id), label: v.placed.label, kind: listing.kind, l: v.placed.l, w: v.placed.w, h: v.placed.h, accessDepth: v.placed.accessDepth, x: v.placed.x, y: v.placed.y, rot: v.placed.rot, text: words(listing.id) }] : []),
+      ...(pl && v.placed ? [{ id: keptId(listing.id), label: v.placed.label, kind: listing.kind, l: v.placed.l, w: v.placed.w, h: v.placed.h, accessDepth: v.placed.accessDepth, x: v.placed.x, y: v.placed.y, rot: v.placed.rot, text: words(listing.id) }] : []),
     ];
     const names = needsOn.map((id) => NAMES[id]);
     const label = names.length ? `Arranged for ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}` : 'Arranged for clear walkways';
@@ -170,7 +175,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   /** Turn the selected piece (the new item when nothing is selected) 90°, kept inside the walls. */
   const turn = () => {
     if (fixedSel) { pin(); moveFixed(fixedSel.id, turnOnFloor(room, fixedSel)); }
-    else if (v.placed) setPos(listing.id, turnOnFloor(room, v.placed));
+    else if (pl) setPos(listing.id, turnOnFloor(room, pl));
   };
   const turnRef = useRef(turn), removeRef = useRef(remove);
   turnRef.current = turn;
@@ -197,7 +202,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
       <div className="stage col-12 col-lg-7 col-xl-8">
         {v.placed ? (
           <>
-            <RoomScene room={room} item={v.placed} itemKind={listing.kind} itemColour={listing.colour} itemGlb={listing.model?.glb} result={v.muat}
+            <RoomScene room={room} item={pl} itemKind={listing.kind} itemColour={listing.colour} itemGlb={listing.model?.glb} result={mu}
               onMove={(x, y) => { touch(); if (useApp.getState().undo) clearUndo(); setPos(listing.id, { x, y, rot: v.placed!.rot }); }} onMoveFixed={(id, x, y) => { touch(); onMoveFixed(id, x, y); }} onDrop={onDrop} selected={selected} onSelect={(id) => { if (id) touch(); setPicked(id); }}
               onProportions={setProportions} itemRef={itemRef} marks={marks} />
             <LayerBar counts={{ children: childToDo(childFind), fengShui: findings.filter((f) => f.tone === 'warn').length }} />
@@ -216,15 +221,22 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
                   <span className="sel-name" title={v.placed!.label}>{v.placed!.label}</span>
                   <button className="btn" onClick={turn} aria-label={`Turn the ${v.placed!.label.toLowerCase()} 90 degrees`} title="Turn 90° (R)">Turn</button>
                   <button className="btn" onClick={bestSpot}>Best spot</button>
+                  <button className="btn danger" onClick={remove} title="Take it out of the room (Delete)">Remove</button>
                   <button className="icon-btn" onClick={() => setPicked(null)} aria-label="Done">×</button>
+                </>
+              ) : hidden ? (
+                <>
+                  <span className="sel-name" title={v.placed!.label}>{v.placed!.label} taken out</span>
+                  <button className="btn" onClick={() => setHiddenId(null)}>Put it back</button>
+                  <ArrangeButton busy={arrange.busy} anyNeed={needsOn.length > 0} onClick={runArrange} />
                 </>
               ) : (
                 <>
-                  {!touched && <span className="stage-hint">Drag to move · Tap a piece to turn it</span>}
+                  {!touched && <span className="stage-hint">Drag to move · Tap a piece to turn or remove it</span>}
                   {/* When it doesn't fit where it stands, the way out is one tap away. */}
                   {(v.muatState === 'no' || v.muatState === 'close') && <button className="btn" onClick={bestSpot}>Best spot</button>}
                   <ArrangeButton busy={arrange.busy} anyNeed={needsOn.length > 0} onClick={runArrange} />
-                  {v.placed && <QuickLookButton target={itemRef} version={`${listing.id}:${v.placed.l}x${v.placed.w}x${v.placed.h}:${listing.colour ?? ''}:${listing.model?.glb ?? ''}`} />}
+                  {pl && <QuickLookButton target={itemRef} version={`${listing.id}:${v.placed.l}x${v.placed.w}x${v.placed.h}:${listing.colour ?? ''}:${listing.model?.glb ?? ''}`} />}
                 </>
               )}
             </div>

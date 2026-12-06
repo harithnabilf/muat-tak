@@ -7,6 +7,7 @@ import { Catalogue } from './ui/Catalogue';
 import { CATALOG } from './data/catalog';
 import { LISTINGS } from './data/listings';
 import { Workspace } from './ui/Workspace';
+import { Landing } from './ui/Landing';
 import { ModelsPage } from './ui/Models';
 import { RoomEditor, SharedRoom } from './ui/RoomEditor';
 import { AccountButton, SignIn } from './ui/SignIn';
@@ -38,7 +39,7 @@ export default function App() {
   const [addingAt, setAddingAt] = useState<string | null>(null);
   const [browsingAt, setBrowsingAt] = useState<string | null>(null);
   const [askingAt, setAskingAt] = useState<string | null>(null);
-  // Ask Muat Tak? needs an AI server (the local proxy, or a public reader); without one the button is hidden.
+  // Ask Muat Tak? needs an AI server (the local proxy, or a public reader); without one it shows its saved answers only.
   const [canAsk, setCanAsk] = useState(false);
   useEffect(() => { let live = true; chatBase().then((b) => live && setCanAsk(!!b)); return () => { live = false; }; }, []);
   // The rail listing open in 3D, if any, and the page it was opened on.
@@ -59,6 +60,8 @@ export default function App() {
   useEffect(() => { if (hash.startsWith('#/demo')) { startDemo(); window.location.replace('#/room?new'); } }, [hash, startDemo]);
 
   if (hash.startsWith('#/demo')) return null; // being reset (the effect above), then on to a new room
+  // Opening the site shows the landing page first; #/ (and every link back to the app) opens the app itself.
+  if (hash === '' || hash === '#' || hash.startsWith('#/home')) return <Landing hasRoom={hasRooms} />;
   if (hash.startsWith('#/signin')) return <SignIn />;
   if (hash.startsWith('#/models')) return <ModelsPage listings={listings} />;
   if (hash.startsWith('#/room/')) return <SharedRoom code={hash.slice('#/room/'.length)} />;
@@ -70,9 +73,9 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <a className="logo-link" href="#/" aria-label="Muat Tak?"><span className="logo-full"><Logo height={24} /></span><Mark size={30} className="logo-mark" /></a>
+        <a className="logo-link" href="#/home" aria-label="Muat Tak? home"><span className="logo-full"><Logo height={24} /></span><Mark size={30} className="logo-mark" /></a>
         <div className="right">
-          {canAsk && <button className="btn ask-btn" onClick={() => setAskingAt(hash)} aria-label="Ask Muat Tak?"><SparkIcon size={16} /><span className="ask-text">Ask Muat Tak?</span></button>}
+          <button className="btn ask-btn" onClick={() => setAskingAt(hash)} aria-label="Ask Muat Tak?"><SparkIcon size={16} /><span className="ask-text">Ask Muat Tak?</span></button>
           <RoomMenu />
           {!hasRooms && <a className="btn primary" href="#/room">Create your room</a>}
           <AccountButton />
@@ -85,7 +88,7 @@ export default function App() {
       )}
       {adding && <AddListing onClose={() => setAddingAt(null)} />}
       {browsing && <Catalogue onClose={() => setBrowsingAt(null)} />}
-      {asking && <AskGemini onClose={() => setAskingAt(null)} onBrowse={() => { setAskingAt(null); setBrowsingAt(hash); }} />}
+      {asking && <AskGemini live={canAsk} onClose={() => setAskingAt(null)} onBrowse={() => { setAskingAt(null); setBrowsingAt(hash); }} />}
       {sharing && <SharedIn key={hash} hash={hash} />}
       <Workspace listing={listing} room={room} opt={opt} />
     </div>

@@ -94,3 +94,8 @@
   .ask-msg, .ask-dots i { animation: none; }
   .ask-dots i { opacity: 0.6; }
 }
+
+/* The public demo without live AI: say so plainly, and keep the saved questions under the answer. */
+.ask-notice { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: #fff6e5; color: #6b4a00; line-height: 1.4; }
+.ask-more { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.ask-more p { margin: 0; }

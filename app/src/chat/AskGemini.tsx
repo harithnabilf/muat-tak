@@ -91,7 +91,10 @@ function PickCard({ listing, row, why, fit, budget, best, onOpen }: {
 
 const FOCUSABLE = 'button:not([disabled]), a[href], textarea:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Opens the catalogue instead (when Gemini can't answer). */ onBrowse?: () => void }) {
+export function AskGemini({ onClose, onBrowse, live = true }: {
+  onClose: () => void; /** Opens the catalogue instead (when Gemini can't answer). */ onBrowse?: () => void;
+  /** False where no AI server answers (the public site since the hackathon): only the saved answers work. */ live?: boolean;
+}) {
   const room = useRoom(), hasRoom = useHasRoom(), thresholds = useThresholds();
   const extra = useApp((s) => s.extraListings), setListing = useApp((s) => s.setListing), setView = useApp((s) => s.setView);
   const includeAssembly = useApp((s) => s.includeAssembly), ikeaZone = useApp((s) => s.ikeaZone);
@@ -133,6 +136,10 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
     // A suggested question, asked first: its saved answer, at once and with no network.
     const saved = !fresh && conv.length === 1 && conv[0].role === 'user' ? SAVED_ANSWERS[conv[0].text] : undefined;
     if (saved) { useChat.setState({ msgs: [...conv, { role: 'assistant', ...saved }], pending: null }); return; }
+    if (!live) {
+      useChat.setState({ msgs: [...conv, { role: 'error', text: 'Typed questions need the live AI, which is switched off on this public demo. Tap one of the saved questions to see how it answers.', action: 'rephrase' }], pending: null });
+      return;
+    }
     const current = () => useChat.getState().pending?.id === id;
     const ready = knownFits(room, listings, thresholds);
     useChat.setState({ msgs: conv, pending: { id, phase: ready ? 'asking' : 'checking' } });
@@ -160,6 +167,7 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
     const t = text.trim();
     if (!t || busy) return;
     setDraft('');
+    if (!live && SAVED_ANSWERS[t]) { run([{ role: 'user', text: t }]); return; }
     run([...msgs.filter((m) => m.role !== 'error'), { role: 'user', text: t }]);
   };
   // Ask the last question again, dropping the answer (or error) after it. `fresh` asks Gemini anew rather than
@@ -191,6 +199,7 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
           <div>
             <h2 id="ask-title"><SparkIcon size={18} /> Ask Muat Tak?</h2>
             <p className="small muted">Say what you need. Muat Tak? picks from the {count} listings here.</p>
+            {!live && <p className="ask-notice small">The live AI is switched off on this public demo, since it runs on a paid API key. The questions below show answers it gave during the hackathon; the room check under each pick is worked out live.</p>}
           </div>
           <div className="ask-head-btns">
             {(msgs.length > 0 || busy) && <button className="btn" onClick={startOver}>Start over</button>}
@@ -201,7 +210,7 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
         <div className="ask-log" ref={logRef} role="log" aria-live="polite" aria-relevant="additions">
           {msgs.length === 0 && !busy && (
             <div className="ask-empty">
-              <p>Tell Muat Tak? what you’re looking for: the type of furniture, your budget, the look, your stairs.</p>
+              <p>{live ? 'Tell Muat Tak? what you’re looking for: the type of furniture, your budget, the look, your stairs.' : 'Tap a question to try it:'}</p>
               <div className="ask-examples" role="group" aria-label="Examples">
                 {EXAMPLES.map((x) => <button key={x} className="pill" onClick={() => send(x)}>{x}</button>)}
               </div>
@@ -233,13 +242,21 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
                 )}
                 {i === lastAssistant && (
                   <div className="ask-after">
-                    <button className="linkbtn" onClick={() => again(true)} disabled={!!busy}>Ask again</button>
+                    {live && <button className="linkbtn" onClick={() => again(true)} disabled={!!busy}>Ask again</button>}
                     {picks.length > 0 && <span className="small muted">Prices and sizes are from each listing. Check them before you buy.</span>}
                   </div>
                 )}
               </div>
             );
           })}
+          {!live && msgs.length > 0 && !busy && (
+            <div className="ask-more" role="group" aria-label="Try another question">
+              <p className="small muted">Try another question:</p>
+              <div className="ask-examples">
+                {EXAMPLES.map((x) => <button key={x} className="pill" onClick={() => send(x)}>{x}</button>)}
+              </div>
+            </div>
+          )}
           {busy && (
             <div className="ask-msg assistant pending" role="status">
               <div className="ask-who"><SparkIcon /> Muat Tak?</div>
@@ -255,7 +272,7 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
               rows={1}
               value={draft}
               maxLength={600}
-              placeholder={msgs.length ? 'Ask a follow-up, e.g. “anything cheaper?”' : 'e.g. a study desk under RM200'}
+              placeholder={!live ? 'Live AI is off here: tap a saved question' : msgs.length ? 'Ask a follow-up, e.g. “anything cheaper?”' : 'e.g. a study desk under RM200'}
               aria-label="What do you need?"
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -268,7 +285,8 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
               <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </div>
-          <p className="ask-privacy">What you type, your room (size, floor, lift, the furniture in it) and the list of listings are sent to Google’s AI to answer. It can get things wrong.</p>
+          {live ? <p className="ask-privacy">What you type, your room (size, floor, lift, the furniture in it) and the list of listings are sent to Google’s AI to answer. It can get things wrong.</p>
+            : <p className="ask-privacy">Saved answers: nothing you type is sent anywhere.</p>}
         </form>
       </div>
     </div>
