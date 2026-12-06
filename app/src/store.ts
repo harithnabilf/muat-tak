@@ -204,9 +204,10 @@ export const useApp = create<AppState>()(
       // (and only in it). A new name, direction or place to pray keeps them.
       saveRoom: (made) => set((s) => {
         const old = s.rooms.find((x) => x.id === made.id);
-        // A room made in a demo: up four floors with no lift, so Cost has the stairs to show, and a usual ceiling.
+        // A room made in a demo (the wheelchair room): up four floors with a lift, as a wheelchair user's home
+        // has to be, so Cost shows delivery to the floor and IKEA's fee if it won't fit in the lift; a usual ceiling.
         const demo = !old && inDemo();
-        const r = demo ? { ...made, floor: made.floor ?? 4, hasLift: made.hasLift ?? false, ceiling: made.ceiling ?? 270 } : made;
+        const r = demo ? { ...made, floor: made.floor ?? 4, hasLift: made.hasLift ?? true, ceiling: made.ceiling ?? 270 } : made;
         const keep = !!old && sameShape(old, r);
         return { rooms: old ? s.rooms.map((x) => (x.id === r.id ? r : x)) : [...s.rooms, r], roomId: r.id, positions: keep ? s.positions : without(s.positions, r.id), ...(s.roomId === null ? ownNeedsBack(s) : {}), ...(demo ? { demoRooms: [...s.demoRooms, r.id] } : {}) };
       }),

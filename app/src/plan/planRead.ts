@@ -232,3 +232,11 @@ export function seedFromReading(room: ReadRoom): PlanSeed {
     doorText: fieldText(doorLen, unit), sideText: fieldText(sideLen, unit), unit, notes,
   };
 }
+
+/** A room's name as a plan writes it, in sentence case when it is in capitals; null when it says nothing
+ *  more than "Room". */
+export function roomNameFromPlan(name: string | undefined): string | null {
+  const t = (name ?? '').trim().slice(0, 40);
+  if (!t || /^room$/i.test(t)) return null;
+  return t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t;
+}

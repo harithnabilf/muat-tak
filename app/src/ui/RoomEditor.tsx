@@ -8,6 +8,7 @@ import { PlanImport } from '../plan/PlanImport';
 import { DirectionPicker } from './DirectionPicker';
 import { mayHaveCompass } from '../ar/compass';
 import type { ConfirmedPlan } from '../plan/PlanConfirm';
+import { roomNameFromPlan } from '../plan/planRead';
 import { evaluateRoom, faceIntoRoom, findBestSpot, footprint } from '../muat/roomChecks';
 import { activeRoom, newRoomId, nextRoomName, useApp } from '../store';
 import { CenteredPage } from './bits';
@@ -228,7 +229,7 @@ export function RoomEditor() {
   };
 
   /** The room the person confirmed on the plan screens: walls, doors, windows and, when the plan showed any, furniture. */
-  const importPlan = ({ room: made, measured: marks }: ConfirmedPlan) => {
+  const importPlan = ({ room: made, measured: marks, name: planName }: ConfirmedPlan) => {
     const brings = made.fixed.length > 0;
     const had = d.width || d.depth || d.doors.length || d.windows.length || (brings && d.fixed.length);
     if (had && !confirm(brings
@@ -253,7 +254,13 @@ export function RoomEditor() {
     // A new room that had nothing in it yet: the plan is the room, so it is saved and opened straight away.
     const ready = !saved && !had ? toRoom(built) : null;
     // A new room from its plan: one more question, which way it faces, then into the room.
-    if (ready) { closePlan(); setFacing({ ...ready, name: ready.name.trim() || nextRoomName(rooms) }); return; }
+    // It takes the name the plan writes on it ("WHEELCHAIR ROOM" becomes "Wheelchair room"), unless the
+    // person typed one or a room of theirs already has it.
+    if (ready) {
+      const fromPlan = roomNameFromPlan(planName);
+      const name = ready.name.trim() === nextRoomName(rooms) && fromPlan && !rooms.some((r) => r.name === fromPlan) ? fromPlan : ready.name.trim() || nextRoomName(rooms);
+      closePlan(); setFacing({ ...ready, name }); return;
+    }
     setD(built);
     closePlan();
     setFocusWall(null);

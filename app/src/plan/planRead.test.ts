@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { footprint } from '../muat/roomChecks';
+import { arrangeRoom, type ArrangePiece } from '../muat/arrange';
+import { evaluateRoom, footprint, WHEELCHAIR_WALKWAY } from '../muat/roomChecks';
 import type { P } from '../photo/plane';
 import { validRoom } from '../data/roomShare';
 import { parseLength, pieceFromRect, planToRoom, previewRoom } from './planGeom';
-import { normalisePlan, openingFromBox, seedFromReading } from './planRead';
+import { normalisePlan, openingFromBox, roomNameFromPlan, seedFromReading } from './planRead';
 import { SAMPLE_PLAN } from './samplePlan';
 
 const IMG = { w: 1000, h: 1000 }; // so 0–1000 positions are pixels
+const SAMPLE_IMG = { w: 1020, h: 1060 }; // public/plans/wheelchair-room.png
 
 /** A reading's room all the way to a room, as the app does it. */
 function build(raw: unknown, image = IMG, i = 0) {
@@ -49,13 +51,40 @@ describe('Reading a floor plan', () => {
     expect(made.fixed[0].h).toBe(45); // a plan shows no heights: the typical one
   });
 
-  it('reads the saved sample plan', () => {
-    const { room: r, reading } = build(SAMPLE_PLAN.raw, { w: 860, h: 940 });
+  it('reads the saved sample plan: the wheelchair room', () => {
+    const { room: r, reading } = build(SAMPLE_PLAN.raw, SAMPLE_IMG);
     expect(reading.rooms).toHaveLength(1);
-    expect([r.width, r.depth]).toEqual([300, 340]);
+    expect(roomNameFromPlan(reading.rooms[0].name)).toBe('Wheelchair room');
+    expect([r.width, r.depth]).toEqual([380, 400]);
     expect(r.doors[0].wall).toBe(0);
     expect(r.windows[0].wall).toBe(2);
-    expect(r.fixed!.map((f) => f.kind).sort()).toEqual(['bed', 'chair', 'desk', 'wardrobe']);
+    expect(r.fixed!.map((f) => f.kind).sort()).toEqual(['bed', 'desk', 'wardrobe']);
+  });
+
+  // The demo's wheelchair beat, in the room the sample plan makes (no example layout to fall back on):
+  // the desk blocks the door and the way through is too narrow for a wheelchair; Arrange, with the
+  // listing on show (the KLIPPAN sofa) in the room too, opens the door and leaves 90 cm and room to turn.
+  it('the wheelchair room starts blocked, and Arrange makes it work for a wheelchair', () => {
+    const { room: r } = build(SAMPLE_PLAN.raw, SAMPLE_IMG);
+    const made = previewRoom(r, 'p-');
+    const before = evaluateRoom(made, null, 3, WHEELCHAIR_WALKWAY);
+    expect(before.swings[0].maxAngle).toBeLessThan(90);
+    expect(Math.min(...before.walkways.map((w) => w.width ?? 0))).toBeLessThan(WHEELCHAIR_WALKWAY.green);
+    const sofa: ArrangePiece = { id: 'sofa', label: 'Sofa', kind: 'sofa', l: 177, w: 88, h: 66, accessDepth: 55 };
+    const out = arrangeRoom(made, [...made.fixed, sofa], { wheelchair: true, fengShui: false, sun: null, children: false, qibla: false });
+    expect(out.stuck).toEqual([]);
+    expect(out.narrowest).toBeGreaterThanOrEqual(WHEELCHAIR_WALKWAY.green);
+    expect(out.notes.join(' ')).toMatch(/Room to turn a wheelchair round/);
+    const after = { ...made, fixed: made.fixed.map((f) => ({ ...f, ...out.moves[f.id] })) };
+    expect(evaluateRoom(after, null).swings.every((s) => s.maxAngle >= 90)).toBe(true);
+  });
+
+  it("names the room as the plan does, in sentence case, but not when it only says 'Room'", () => {
+    expect(roomNameFromPlan('WHEELCHAIR ROOM')).toBe('Wheelchair room');
+    expect(roomNameFromPlan('Master Bedroom')).toBe('Master Bedroom');
+    expect(roomNameFromPlan('ROOM')).toBeNull();
+    expect(roomNameFromPlan('  ')).toBeNull();
+    expect(roomNameFromPlan(undefined)).toBeNull();
   });
 
   it('puts a door on the wall its symbol touches, even when the box is drawn too tall', () => {
