@@ -23,7 +23,8 @@ export function DirectionPicker({ heading, onChange, big = false }: { heading: n
     if (!step) return;
     e.preventDefault();
     const j = (i + step + DIRS.length) % DIRS.length;
-    setErr(''); onChange(DIRS[j][1], 'typed');
+    // On the direction step a choice moves on to the room, so the arrows only move focus there.
+    if (!big) { setErr(''); onChange(DIRS[j][1], 'typed'); }
     (e.currentTarget.parentElement?.children[j] as HTMLElement | undefined)?.focus();
   };
   const read = async () => {
