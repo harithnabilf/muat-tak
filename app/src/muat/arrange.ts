@@ -4,6 +4,7 @@
 // a 90 cm way and room to turn for a wheelchair, the bed's head on a solid wall and the door in view from the
 // desk for Feng Shui, the bed and desk out of the afternoon sun, a clear spot to pray facing the qibla, and for
 // young children tall storage against a wall (to anchor it) and nothing to climb under a window.
+// A chair at a desk or table stays at it, pushed in, wherever the desk goes.
 // Then each piece is taken out and put back once more with the others where they ended up, which undoes most
 // of the harm of placing the first ones in an empty room. Deterministic: the same room gives the same layout.
 import type { FixedItem, Room } from '../data/types';
@@ -12,7 +13,7 @@ import { bedFindings, deskFindings } from './fengShui';
 import { newPrayer } from './prayer';
 import { roomHeading } from './direction';
 import { sunOn, type SunResult } from './sun';
-import { CELL, evaluateRoom, footprint, WALKWAY_DEFAULTS, WALL_T, WALL_N, wallStart, WHEELCHAIR_TURN, WHEELCHAIR_WALKWAY, type Rect } from './roomChecks';
+import { accessZone, CELL, evaluateRoom, footprint, frontDir, WALKWAY_DEFAULTS, WALL_T, WALL_N, wallStart, WHEELCHAIR_TURN, WHEELCHAIR_WALKWAY, type Rect } from './roomChecks';
 
 export type Rot = 0 | 90 | 180 | 270;
 
@@ -96,14 +97,50 @@ const asPiece = (p: ArrangePiece, at: { x: number; y: number; rot: Rot }): Fixed
   return { ...rest, ...at } as FixedItem;
 };
 
-/** How good a whole room is with this piece just put in: walkways first, then each need. Higher is better. */
-function scoreRoom(room: Room, it: FixedItem, text: string | undefined, needs: Needs, thresholds: typeof WALKWAY_DEFAULTS): number {
+/** A chair standing at a desk or table (a plan's table is read as a desk): it goes wherever the desk goes,
+ *  kept where it was in front of it. `side` and `out` are along and out from the desk's front, cm. */
+type Seat = { p: ArrangePiece; side: number; out: number; turn: number };
+
+/** Chairs that stand in front of a desk, by the desk's id. Each chair goes with the nearest desk it is in
+ *  front of; a chair standing anywhere else is arranged on its own. */
+function seats(pieces: ArrangePiece[]): Map<string, Seat[]> {
+  const out = new Map<string, Seat[]>();
+  const at = (p: ArrangePiece) => (p.x === undefined || p.y === undefined ? null : asPiece(p, { x: p.x, y: p.y, rot: p.rot ?? 0 }));
+  const desks = pieces.filter((p) => p.kind === 'desk').map(at).filter((d): d is FixedItem => d !== null);
+  for (const p of pieces) {
+    const c = p.kind === 'chair' ? at(p) : null;
+    if (!c) continue;
+    const near = desks
+      .filter((d) => overlap(footprint(c), accessZone({ ...d, accessDepth: Math.max(d.accessDepth, 30) })))
+      .sort((a, b) => Math.hypot(c.x - a.x, c.y - a.y) - Math.hypot(c.x - b.x, c.y - b.y))[0];
+    if (!near) continue;
+    const [fx, fy] = frontDir(near.rot), dx = c.x - near.x, dy = c.y - near.y;
+    const turn = (c.rot - near.rot + 360) % 360;
+    // Pushed in against the desk's front, as a chair is when the room is tidied: it frees the floor behind it.
+    const depth = turn % 180 === 0 ? p.w : p.l;
+    const seat = { p, side: -dx * fy + dy * fx, out: Math.min(dx * fx + dy * fy, (near.w + depth) / 2), turn };
+    out.set(near.id, [...(out.get(near.id) ?? []), seat]);
+  }
+  return out;
+}
+
+/** Where a seat goes with its desk at `at`. */
+const seatAt = (at: { x: number; y: number; rot: Rot }, s: Seat): FixedItem => {
+  const [fx, fy] = frontDir(at.rot);
+  return asPiece(s.p, { x: at.x - s.side * fy + s.out * fx, y: at.y + s.side * fx + s.out * fy, rot: ((at.rot + s.turn) % 360) as Rot });
+};
+
+/** How good a whole room is with this piece just put in: walkways first, then each need. Higher is better.
+ *  `seated`: chairs at a desk, reached at the desk, so the strip behind them (30 cm, never more than about
+ *  60 cm wide on the grid) doesn't stand for how narrow the room is. */
+function scoreRoom(room: Room, it: FixedItem, text: string | undefined, needs: Needs, thresholds: typeof WALKWAY_DEFAULTS, seated?: Set<string>): number {
   const r = evaluateRoom(room, null, 3, thresholds);
   let s = 0;
   // Doors that can't open fully, and things that can't be reached at all, are what arranging must avoid most.
   s -= 1e4 * r.swings.filter((x) => x.maxAngle < 90).length;
   s -= 1e4 * r.walkways.filter((w) => w.width === null).length;
-  const widths = r.walkways.map((w) => w.width ?? 0);
+  // Walkways come in the order of the room's pieces, then its windows.
+  const widths = r.walkways.filter((_, i) => !seated?.has(room.fixed[i]?.id)).map((w) => w.width ?? 0);
   const narrow = widths.length ? Math.min(...widths) : 200;
   // Up to a comfortable width, every cm counts; below what the household needs, a lot. No way in is wider
   // than the door, so a narrow door doesn't count against every spot alike.
@@ -144,14 +181,16 @@ function forChecks(room: Room, needs: Needs): Room {
   return heading === null ? room : { ...room, prayer: { ...newPrayer(), heading, headingHow: 'typed' } };
 }
 
-/** The best spot for one piece among the others already placed, or null when none keeps the room usable. */
-function place(base: Room, others: FixedItem[], p: ArrangePiece, needs: Needs, thresholds: typeof WALKWAY_DEFAULTS, step: number): { at: { x: number; y: number; rot: Rot }; s: number } | null {
+/** The best spot for one piece among the others already placed, or null when none keeps the room usable.
+ *  A desk's chairs come with it: a spot counts only if they too are inside the walls and clear. */
+function place(base: Room, others: FixedItem[], p: ArrangePiece, needs: Needs, thresholds: typeof WALKWAY_DEFAULTS, step: number, chairs: Seat[] = [], seated?: Set<string>): { at: { x: number; y: number; rot: Rot }; s: number } | null {
   const taken = others.map(footprint), doors = doorZones(base);
+  const inside = (f: Rect) => f.x0 > -0.01 && f.y0 > -0.01 && f.x1 < base.width + 0.01 && f.y1 < base.depth + 0.01;
   let best: { at: { x: number; y: number; rot: Rot }; s: number } | null = null;
   for (const at of spots(base, p, step)) {
-    const it = asPiece(p, at), f = footprint(it);
-    if (taken.some((t) => overlap(f, t)) || doors.some((d) => overlap(f, d))) continue;
-    const s = scoreRoom({ ...base, fixed: [...others, it] }, it, p.text, needs, thresholds);
+    const it = asPiece(p, at), group = [it, ...chairs.map((c) => seatAt(at, c))];
+    if (group.some((g, i) => { const f = footprint(g); return (i > 0 && !inside(f)) || taken.some((t) => overlap(f, t)) || doors.some((d) => overlap(f, d)); })) continue;
+    const s = scoreRoom({ ...base, fixed: [...others, ...group] }, it, p.text, needs, thresholds, seated);
     if (!best || s > best.s) best = { at, s };
   }
   return best;
@@ -165,26 +204,37 @@ export function arrangeRoom(room: Room, pieces: ArrangePiece[], needs: Needs, pr
   const base = forChecks({ ...room, fixed: [] }, needs);
   // Coarser steps in a big room: the number of spots tried stays about the same.
   const step = Math.max(10, Math.round(Math.max(room.width, room.depth) / 32 / 5) * 5);
-  const order = [...pieces].sort((a, b) => (ORDER[a.kind] ?? 9) - (ORDER[b.kind] ?? 9) || b.l * b.w - a.l * a.w);
+  // A chair at a desk is placed with the desk, not on its own (unless it has a preset spot of its own).
+  const atDesk = new Map([...seats(pieces)].map(([id, s]) => [id, s.filter((c) => !preset?.[c.p.id])]));
+  const seated = new Set([...atDesk.values()].flat().map((s) => s.p.id));
+  // A desk with its chair needs a wall and the floor in front of it: it goes before the sofa takes them.
+  const rank = (p: ArrangePiece) => (atDesk.get(p.id)?.length ? ORDER.sofa - 0.5 : ORDER[p.kind] ?? 9);
+  const order = [...pieces].sort((a, b) => rank(a) - rank(b) || b.l * b.w - a.l * a.w);
   const placed = new Map<string, FixedItem>();
   const stuck: string[] = [];
-  for (const p of order) if (preset?.[p.id]) placed.set(p.id, asPiece(p, preset[p.id]));
+  /** Put a piece at a spot, with its chairs. */
+  const put = (p: ArrangePiece, at: { x: number; y: number; rot: Rot }) => {
+    placed.set(p.id, asPiece(p, at));
+    for (const c of atDesk.get(p.id) ?? []) placed.set(c.p.id, seatAt(at, c));
+  };
+  for (const p of order) if (preset?.[p.id]) put(p, preset[p.id]);
   for (const p of order) {
-    if (placed.has(p.id)) continue;
-    const best = place(base, [...placed.values()], p, needs, thresholds, step);
+    if (placed.has(p.id) || seated.has(p.id)) continue;
+    const best = place(base, [...placed.values()], p, needs, thresholds, step, atDesk.get(p.id), seated);
     // The least bad spot, even when it narrows a way or a door (the notes say so); none only when the piece
     // is bigger than the floor left.
-    if (best) placed.set(p.id, asPiece(p, best.at));
+    if (best) put(p, best.at);
     else stuck.push(p.id);
   }
   // Second pass: each piece again, with all the others where they ended up.
   for (const p of order) {
-    if (!placed.has(p.id) || preset?.[p.id]) continue;
-    const others = [...placed.values()].filter((f) => f.id !== p.id);
+    if (!placed.has(p.id) || preset?.[p.id] || seated.has(p.id)) continue;
+    const chairs = atDesk.get(p.id) ?? [], mine = new Set([p.id, ...chairs.map((c) => c.p.id)]);
+    const others = [...placed.values()].filter((f) => !mine.has(f.id));
     const cur = placed.get(p.id)!;
-    const now = scoreRoom({ ...base, fixed: [...others, cur] }, cur, p.text, needs, thresholds);
-    const best = place(base, others, p, needs, thresholds, step);
-    if (best && best.s > now + 1) placed.set(p.id, asPiece(p, best.at));
+    const now = scoreRoom({ ...base, fixed: [...others, cur, ...chairs.map((c) => placed.get(c.p.id)!)] }, cur, p.text, needs, thresholds, seated);
+    const best = place(base, others, p, needs, thresholds, step, chairs, seated);
+    if (best && best.s > now + 1) put(p, best.at);
   }
   // Pieces that found no spot stay where they were, if they had one.
   const moves: Arranged['moves'] = {};
