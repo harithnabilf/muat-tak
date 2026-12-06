@@ -8,7 +8,9 @@ import type { HeadingHow } from '../data/types';
 const DIRS: [string, number][] = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]];
 const nearest = (h: number) => DIRS.reduce((best, d) => (Math.abs(((h - d[1] + 540) % 360) - 180) < Math.abs(((h - best[1] + 540) % 360) - 180) ? d : best));
 
-export function DirectionPicker({ heading, onChange }: { heading: number | null; onChange: (h: number, how: HeadingHow) => void }) {
+/** `big`: the page's one question (a new room's direction step): the phone compass first and large, the rose
+ *  under it for a laptop or a phone without one, and the page says the instructions. */
+export function DirectionPicker({ heading, onChange, big = false }: { heading: number | null; onChange: (h: number, how: HeadingHow) => void; big?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [typed, setTyped] = useState<string | null>(null);
@@ -37,9 +39,15 @@ export function DirectionPicker({ heading, onChange }: { heading: number | null;
     setErr('');
     onChange(Math.round(n * 10) / 10, 'typed');
   };
+  const phone = mayHaveCompass();
+  const compass = phone && (
+    <button type="button" className={big ? 'btn primary large dir-compass' : 'btn small-btn'} disabled={busy} onClick={read}>{busy ? 'Hold still…' : 'Use the phone compass'}</button>
+  );
   return (
-    <div className="dir-pick">
-      <p className="small muted">Stand at the door and face the far wall. Which way are you facing?</p>
+    <div className={`dir-pick${big ? ' big' : ''}`}>
+      {!big && <p className="small muted">Stand at the door and face the far wall. Which way are you facing?</p>}
+      {big && compass}
+      {big && phone && <p className="small muted dir-or">or tap the way you're facing</p>}
       <div className="dir-rose" role="radiogroup" aria-label="Which way you face, looking at the far wall">
         {DIRS.map(([name, b], i) => (
           <button key={name} type="button" role="radio" aria-checked={on === name} tabIndex={i === idx ? 0 : -1} style={{ '--a': `${b}deg` } as React.CSSProperties}
@@ -48,7 +56,7 @@ export function DirectionPicker({ heading, onChange }: { heading: number | null;
         <span className="dir-centre" aria-hidden="true">{heading === null ? '?' : exact ? `${Math.round(heading)}°` : on}</span>
       </div>
       <div className="row wrap dir-more">
-        {mayHaveCompass() && <button type="button" className="btn small-btn" disabled={busy} onClick={read}>{busy ? 'Hold still…' : 'Use the phone compass'}</button>}
+        {!big && compass}
         <label className="dir-deg small">Exact
           <input inputMode="decimal" aria-label="Exact compass reading, in degrees" value={typed ?? (heading === null ? '' : String(heading))}
             onChange={(e) => setTyped(e.target.value)} onBlur={(e) => commit(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && commit((e.target as HTMLInputElement).value)} />°

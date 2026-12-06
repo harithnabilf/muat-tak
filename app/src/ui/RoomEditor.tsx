@@ -6,6 +6,7 @@ import type { FixedItem, MeasuredHow, Room, RoomDoor, RoomPrayer, RoomWindow } f
 import { compassWords, newPrayer, norm360, PLACES, qiblaBearing } from '../muat/prayer';
 import { PlanImport } from '../plan/PlanImport';
 import { DirectionPicker } from './DirectionPicker';
+import { mayHaveCompass } from '../ar/compass';
 import type { ConfirmedPlan } from '../plan/PlanConfirm';
 import { evaluateRoom, faceIntoRoom, findBestSpot, footprint } from '../muat/roomChecks';
 import { activeRoom, newRoomId, nextRoomName, useApp } from '../store';
@@ -176,6 +177,17 @@ export function RoomEditor() {
   const startPlan = (f: Blob | 'sample') => { setFirst(f); setPlanOpen(true); };
   // A new room starts from its floor plan; typing the measurements is there for when there is none.
   const [manual, setManual] = useState(false);
+  // A new room read from its plan, waiting for which way it faces (on a phone, from its compass).
+  const [facing, setFacing] = useState<Room | null>(null);
+  const setLayer = useApp((s) => s.setLayer);
+  /** Save the room from the plan, facing `h` (or not set), and open it; with a direction, the Sun shows
+   *  where the afternoon sun falls straight away. */
+  const finishFacing = (h: number | null) => {
+    if (!facing) return;
+    saveRoom(h === null ? facing : { ...facing, heading: h });
+    if (h !== null) setLayer('sun', true);
+    window.location.hash = '#/muat';
+  };
   const [note, setNote] = useState('');
 
   const set = (patch: Partial<Draft>) => { setNote(''); setD((x) => ({ ...x, ...patch })); };
@@ -240,7 +252,8 @@ export function RoomEditor() {
     const built: Draft = { ...d, width: made.width, depth: made.depth, doors: made.doors, windows: made.windows, fixed, measured, schema: 2 };
     // A new room that had nothing in it yet: the plan is the room, so it is saved and opened straight away.
     const ready = !saved && !had ? toRoom(built) : null;
-    if (ready) { saveRoom({ ...ready, name: ready.name.trim() || nextRoomName(rooms) }); window.location.hash = '#/muat'; return; }
+    // A new room from its plan: one more question, which way it faces, then into the room.
+    if (ready) { closePlan(); setFacing({ ...ready, name: ready.name.trim() || nextRoomName(rooms) }); return; }
     setD(built);
     closePlan();
     setFocusWall(null);
@@ -260,6 +273,24 @@ export function RoomEditor() {
 
   const markerWall = focusWall;
   const marker = room && markerWall !== null ? wallStart(room, markerWall) : null;
+
+  if (facing) return (
+    <div className="editor">
+      <header className="topbar">
+        <a className="btn" href="#/">← Back</a>
+        <div className="center" style={{ fontWeight: 600 }}>New room</div>
+        <div className="right" />
+      </header>
+      <div className="plan-start facing">
+        <h1>Which way does your room face?</h1>
+        <p className="muted">{mayHaveCompass()
+          ? 'Stand at the door and face the far wall. Hold your phone flat, its top edge pointing at the wall.'
+          : 'Stand at the door and face the far wall. Which way are you facing?'}</p>
+        <DirectionPicker big heading={null} onChange={(h) => finishFacing(h)} />
+        <button className="link small manual-link" onClick={() => finishFacing(null)}>Skip for now</button>
+      </div>
+    </div>
+  );
 
   if (!saved && !room && !manual) return (
     <div className="editor">
