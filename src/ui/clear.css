@@ -1,0 +1,33 @@
+/* The clear pass: each screen shows what matters and nothing else. Imported last, so these rules win. */
+
+/* Room fit: one line that says it, and below it only what is wrong. */
+.side .verdict .sec-h { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--ink); }
+.side .verdict .sec-h::before {
+  content: '✓'; flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  font-size: 14px; font-weight: 700; line-height: 1; color: #fff; background: var(--yes);
+}
+.side .verdict .sec-h.close::before { content: '!'; background: #c77700; }
+.side .verdict .sec-h.no::before { content: '✕'; font-size: 12px; background: var(--no); }
+.side .verdict .sec-h.unknown::before { content: '?'; background: var(--unk); }
+.side .verdict .sec-h.no { color: var(--no); }
+.side .verdict .sec-h.close { color: var(--close); }
+.fit-problems { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.fit-problem { position: relative; padding: 10px 12px 10px 32px; border-radius: 12px; font-size: 15px; line-height: 1.35; color: var(--ink); background: var(--no-bg); }
+.fit-problem::first-letter { text-transform: uppercase; }
+.fit-problem::before { content: ''; position: absolute; left: 13px; top: 16px; width: 8px; height: 8px; border-radius: 50%; background: var(--no); }
+.fit-problem.close { background: var(--close-bg); }
+.fit-problem.close::before { background: #c77700; }
+.fit-problem.unknown { background: var(--unk-bg); }
+.fit-problem.unknown::before { background: var(--unk); }
+.layer-card .fit-problems { margin: 0 0 10px; }
+
+/* The listing: name, then price and size on one line. */
+.product-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 10px 0 0; font-size: 17px; }
+.product-price { font-weight: 600; font-variant-numeric: tabular-nums; }
+.product-size { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.product .missing { margin: 6px 0 0; color: var(--close); }
+.product { margin-bottom: 16px; }
+
+/* The bar over the room: a tip until the first move, then just the tools. */
+.stage-hint { padding: 0 8px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.stage-bar .sel-name { font-weight: 600; }

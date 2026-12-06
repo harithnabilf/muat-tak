@@ -29,7 +29,7 @@ export function ChildCard({ findings }: { findings: ChildFinding[] }) {
         {n ? `${n} thing${n > 1 ? 's' : ''} to make safe in this room` : 'Nothing on the plan to make safe'}
       </p>
       <ul className="seglist">
-        {findings.map((f, i) => (
+        {findings.filter((f) => f.tone !== 'good').map((f, i) => (
           <li key={`${f.topic}-${f.label}-${i}`} className="seg">
             <div className="row between"><span className="name">{f.label}</span><StateBadge state={STATE[f.tone]} text={f.badge} /></div>
             <div className="detail small">{f.text}</div>

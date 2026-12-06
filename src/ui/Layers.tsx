@@ -6,12 +6,11 @@ import type { Room } from '../data/types';
 import type { Finding } from '../muat/fengShui';
 import { fromDoorWall, roomHeading, suggestedPrayer } from '../muat/direction';
 import { mobilityTip } from '../muat/household';
-import { compassWords, newPrayer } from '../muat/prayer';
+import { newPrayer } from '../muat/prayer';
 import { roomPlace, WINDOW_HEAD, WINDOW_SILL, type SunResult } from '../muat/sun';
 import { doorWidths, turningSpace } from '../muat/layers';
 import { WHEELCHAIR_TURN, WHEELCHAIR_WALKWAY, type MuatResult, type Placed } from '../muat/roomChecks';
 import { useApp, useHasRoom, type Layers } from '../store';
-import { StateBadge } from './bits';
 
 const icon = (children: ReactNode) => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
@@ -86,16 +85,13 @@ export function WheelchairCard({ room, result }: { room: Room; result: MuatResul
   return (
     <div className="panel layer-card">
       <CardHead id="wheelchair" />
-      <ul className="seglist">
-        {doors.map((d) => (
-          <li key={d.id} className="seg row between"><span>{d.label} width</span><StateBadge state={d.ok ? 'yes' : 'close'} text={d.ok ? `${d.width} cm` : `${d.width} cm · under ${WHEELCHAIR_WALKWAY.amber}`} /></li>
-        ))}
-        {turn && (
-          <li className="seg row between"><span>Room to turn round</span><StateBadge state={turn.ok ? 'yes' : 'close'} text={turn.ok ? `${WHEELCHAIR_TURN} cm circle fits` : `${turn.d} cm of ${WHEELCHAIR_TURN}`} /></li>
-        )}
-      </ul>
+      {(doors.some((d) => !d.ok) || (turn && !turn.ok)) && (
+        <ul className="fit-problems">
+          {doors.filter((d) => !d.ok).map((d) => <li key={d.id} className="fit-problem close">{d.label} is {d.width} cm wide, under {WHEELCHAIR_WALKWAY.amber} cm</li>)}
+          {turn && !turn.ok && <li className="fit-problem close">No room to turn round: {turn.d} cm of the {WHEELCHAIR_TURN} cm a chair needs</li>}
+        </ul>
+      )}
       <p className="small" aria-live="polite">{mobilityTip(narrowest, room.doors.length > 0)}</p>
-      <p className="footnote">Green floor: the chair gets there on a way {WHEELCHAIR_WALKWAY.green} cm wide; amber: {WHEELCHAIR_WALKWAY.amber}–{WHEELCHAIR_WALKWAY.green} cm.</p>
       <details className="disclose">
         <summary>About this check</summary>
         <p className="footnote">
@@ -111,19 +107,19 @@ export function FengShuiCard({ findings }: { findings: Finding[] }) {
   return (
     <div className="panel layer-card">
       <CardHead id="fengShui">Feng Shui</CardHead>
-      {findings.length ? (
+      {findings.some((f) => f.tone !== 'good') ? (
         <ul className="seglist" aria-live="polite">
-          {findings.map((f, i) => (
+          {findings.filter((f) => f.tone !== 'good').map((f, i) => (
             <li key={i} className="seg">
-              <div className="row between"><span className="name">{f.label}</span><StateBadge state={f.tone === 'good' ? 'yes' : 'close'} text={f.tone === 'good' ? 'Followed' : 'Tip'} /></div>
+              <div className="name">{f.label}</div>
               <div className="detail">{f.text}</div>
             </li>
           ))}
         </ul>
-      ) : <p>Nothing to point out in this layout.</p>}
-      <p className="footnote">A cultural tradition, not a prediction.</p>
+      ) : <p className="small">Nothing to change in this layout.</p>}
       <details className="disclose">
-        <summary>Check your room ({fengShuiGuide.length})</summary>
+        <summary>About Feng Shui</summary>
+        <p className="footnote">A cultural tradition, not a prediction.</p>
         {fengShuiGuide.map((rule) => (
           <details key={rule.title} style={{ margin: '10px 0' }}>
             <summary>{rule.title}</summary><p>{rule.question}</p><p>{rule.meaning}</p><p>{rule.action}</p>
@@ -157,12 +153,8 @@ export function QiblaCard({ room, result, placed }: { room: Room; result: MuatRe
       <CardHead id="qibla" />
       {!s ? <NeedsDirection what="The qibla" /> : (
         <>
-          <ul className="seglist">
-            <li className="seg row between"><span>Qibla from {s.from}</span><span className="badge plain">{s.qibla}° {compassWords(s.qibla)}</span></li>
-            <li className="seg row between"><span>A clear spot to pray</span><StateBadge state={state} text={state === 'yes' ? 'Clear spot' : state === 'close' ? 'Tight spot' : state === 'no' ? 'No clear spot' : 'Not set'} /></li>
-          </ul>
-          <p className="small">Facing the far wall from the door wall, the qibla is {fromDoorWall(s.angle)}.</p>
-          {room.placeholder && <p className="footnote">The example room's direction is made up: its window wall faces west.</p>}
+          <p className="small">The qibla is {fromDoorWall(s.angle)} ({s.qibla}° from {s.from}). The green mat shows where to pray.</p>
+          {state !== 'yes' && <ul className="fit-problems"><li className={`fit-problem ${state === 'close' ? 'close' : 'no'}`}>{state === 'close' ? 'Only a tight spot to pray' : state === 'no' ? 'No clear spot to pray' : 'No spot set yet'}</li></ul>}
           {own && !room.prayer && s.spot && (
             <p><button className="btn" onClick={() => setRoomPrayer({ ...newPrayer(), heading: roomHeading(room), headingHow: 'typed' })}>Keep this spot clear</button></p>
           )}
@@ -190,20 +182,13 @@ export function SunCard({ room, sun, hot, day, onCool }: {
       <CardHead id="sun" />
       {!sun ? <NeedsDirection what="The sun" /> : (
         <>
-          <ul className="seglist">
-            {sun.windows.map((w) => (
-              <li key={w.id} className="seg row between">
-                <span>Window {w.index + 1} faces {w.words}</span>
-                <StateBadge state={w.afternoon ? 'close' : 'yes'} text={w.afternoon ? 'Afternoon sun' : w.morning ? 'Morning sun' : 'Little direct sun'} />
-              </li>
-            ))}
-            {!room.windows.length && <li className="seg">No windows: no direct sun.</li>}
-          </ul>
           {hot.length > 0 ? (
-            <p className="small"><strong>In the afternoon sun:</strong> {hot.join(', ')}. Keep the bed, the desk and anything that fades out of the orange, or shade that window.</p>
-          ) : sun.windows.some((w) => w.afternoon) ? <p className="small">Nothing stands in the afternoon sun.</p> : null}
-          {onCool && <p><button className="btn" onClick={onCool}>Find a spot out of the afternoon sun</button></p>}
-          <p className="footnote">Orange: the afternoon sun on the floor, the hottest part of the day. Yellow: the morning.</p>
+            <ul className="fit-problems"><li className="fit-problem close">In the hot afternoon sun: {hot.join(', ')}</li></ul>
+          ) : (
+            <p className="small">{!room.windows.length ? 'No windows, so no direct sun.' : sun.windows.some((w) => w.afternoon) ? 'Nothing stands in the afternoon sun.' : 'No window gets the afternoon sun.'}</p>
+          )}
+          {onCool && <p><button className="btn" onClick={onCool}>Move it out of the sun</button></p>}
+          <p className="footnote">Orange on the floor: afternoon sun. Yellow: morning.</p>
           <details className="disclose">
             <summary>About this check</summary>
             <p className="footnote">

@@ -22,22 +22,15 @@ const PlusIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
 );
 
-/** Under the listing: keep it in the room, so the next listing is checked with this one standing there.
- *  `stage`: the same button in the bar over the 3D room, where the eye already is. */
-export function KeepButton({ listing, at, stage }: { listing: Listing; at: Pos | null; stage?: boolean }) {
+/** Under the listing: keep it in the room, so the next listing is checked with this one standing there. */
+export function KeepButton({ listing, at }: { listing: Listing; at: Pos | null }) {
   const kept = useKept().includes(listing.id);
   const keep = useApp((s) => s.keepInRoom), takeOut = useApp((s) => s.takeOutOfRoom);
   if (!at) return null;
-  if (stage) {
-    return kept
-      ? <span className="stage-kept" role="status"><span aria-hidden="true">✓</span> In your room</span>
-      : <button className="btn primary stage-keep" onClick={() => keep(listing.id, at)} title="Keep it in the room, then pick more listings to see them together"><PlusIcon /> Add to room</button>;
-  }
   if (kept) {
     return (
       <div className="keep-row">
         <span className="keep-state" role="status"><span aria-hidden="true">✓</span> In your room</span>
-        <span className="small muted">Pick another listing to check it beside this one.</span>
         <button className="link small" onClick={() => takeOut(listing.id)}>Take out</button>
       </div>
     );
@@ -45,7 +38,6 @@ export function KeepButton({ listing, at, stage }: { listing: Listing; at: Pos |
   return (
     <div className="keep-row">
       <button className="btn primary keep-btn" onClick={() => keep(listing.id, at)}><PlusIcon /> Add to room</button>
-      <span className="small muted">Keep it here, then pick more listings to see them together.</span>
     </div>
   );
 }
@@ -77,7 +69,6 @@ export function InRoomCard({ activeId }: { activeId: string }) {
           </li>
         ))}
       </ul>
-      <p className="footnote">Items only, before delivery. Each is checked as furniture when you look at another.</p>
     </section>
   );
 }

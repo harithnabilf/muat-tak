@@ -1,5 +1,5 @@
 import { PaletteCheck } from './PaletteCheck';
-import { ChildCard, ChildPrompt, childPieces } from './HouseholdCheck';
+import { ChildCard, childPieces } from './HouseholdCheck';
 import { FengShuiCard, LayerBar, NAMES, QiblaCard, SunCard, WheelchairCard, type LayerId } from './Layers';
 import { ArrangeButton, InRoomCard, KeepButton, RoomToast, useArrange } from './RoomTools';
 import { childFindings, childToDo } from '../muat/children';
@@ -43,12 +43,13 @@ export function useVerdicts(listing: Listing | undefined, room: Room, opt: Optio
   return { placed, base, muat, muatState, cost, thresholds };
 }
 
-function Tile({ word, gloss, state, text, badge, sub, active, onClick }: { word: string; gloss?: string; state: VerdictState | null; text?: string; badge?: ReactNode; sub?: string; active: boolean; onClick: () => void }) {
+const FIT_WORDS: Record<VerdictState, string> = { yes: 'Fits', handling: 'Fits', close: 'Tight', no: "Doesn't fit", unknown: "Can't tell yet" };
+
+function Tile({ word, state, text, badge, active, onClick }: { word: string; state: VerdictState | null; text?: string; badge?: ReactNode; active: boolean; onClick: () => void }) {
   return (
     <button className="tile" aria-pressed={active} onClick={onClick}>
-      <div className="word">{word}{gloss && <> <span className="gloss">{gloss}</span></>}</div>
+      <div className="word">{word}</div>
       {badge ?? (state ? <StateBadge state={state} text={text} /> : <span className="small muted">Working…</span>)}
-      {sub && <div className="tile-sub">{sub}</div>}
     </button>
   );
 }
@@ -59,8 +60,7 @@ export function RoomBanner({ room }: { room: Room }) {
   if (!room.placeholder) return null;
   return (
     <div className="placeholder-banner">
-      Example room. Pick a listing to see if it fits, or <a href="#/room">create your room</a>.
-      {changed && <> <button className="link" onClick={reset}>Reset it</button></>}
+      Example room{changed && <> · <button className="link" onClick={reset}>Reset</button></>}
     </div>
   );
 }
@@ -108,6 +108,9 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   const fixedSel = room.fixed.find((f) => f.id === picked) ?? null;
   const selected = picked === NEW_ITEM && v.placed ? NEW_ITEM : fixedSel ? fixedSel.id : null;
   useEffect(() => setPicked(null), [listing.id]);
+  // A tip over the room until the first piece is picked or moved, then never again (as TipKit does).
+  const [touched, setTouched] = useState(() => { try { return localStorage.getItem('mt-touched') === '1'; } catch { return false; } });
+  const touch = () => { if (touched) return; setTouched(true); try { localStorage.setItem('mt-touched', '1'); } catch { /* private mode */ } };
 
   // Moving the room's furniture must not move the new item: if it sits on the automatic best spot,
   // pin it there first (that spot is worked out from the room and would change as the room does).
@@ -189,7 +192,6 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     return () => window.removeEventListener('keydown', on);
   }, []);
 
-  const costText = v.cost ? (v.cost.isSubtotal ? 'So far: some fees unknown' : 'Delivered to your floor') : undefined;
   const costSub = v.cost ? `${fmtRM(v.cost.known)}${v.cost.isSubtotal ? ' +' : ''}` : undefined;
   const mismatch = proportions && (Math.abs(proportions.l - 1) > 0.12 || Math.abs(proportions.w - 1) > 0.12 || Math.abs(proportions.h - 1) > 0.12);
 
@@ -201,60 +203,65 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
           <>
             <RoomBanner room={room} />
             <RoomScene room={room} item={v.placed} itemKind={listing.kind} itemColour={listing.colour} itemGlb={listing.model?.glb} result={v.muat}
-              onMove={(x, y) => { if (useApp.getState().undo) clearUndo(); setPos(listing.id, { x, y, rot: v.placed!.rot }); }} onMoveFixed={onMoveFixed} onDrop={onDrop} selected={selected} onSelect={setPicked}
+              onMove={(x, y) => { touch(); if (useApp.getState().undo) clearUndo(); setPos(listing.id, { x, y, rot: v.placed!.rot }); }} onMoveFixed={(id, x, y) => { touch(); onMoveFixed(id, x, y); }} onDrop={onDrop} selected={selected} onSelect={(id) => { if (id) touch(); setPicked(id); }}
               onProportions={setProportions} itemRef={itemRef} marks={marks} />
             <LayerBar counts={{ children: childToDo(childFind), fengShui: findings.filter((f) => f.tone === 'warn').length }} />
             <RoomToast />
-            <div className={`stage-bar${fixedSel ? ' picked' : ''}`}>
+            <div className={`stage-bar${selected ? ' picked' : ''}`}>
               {fixedSel ? (
                 <>
                   <span className="sel-name" title={fixedSel.label}>{fixedSel.label}</span>
-                  <button className="btn" onClick={turn} aria-label={`Turn the ${fixedSel.label.toLowerCase()} 90 degrees`} title="Turn 90° (R)">Turn 90°</button>
+                  <button className="btn" onClick={turn} aria-label={`Turn the ${fixedSel.label.toLowerCase()} 90 degrees`} title="Turn 90° (R)">Turn</button>
                   {fixedSel.listingId && <button className="btn" onClick={() => setListing(fixedSel.listingId!)}>Check it</button>}
-                  <button className="btn danger" onClick={remove} title={fixedSel.listingId ? 'Take this listing out of the room (Delete)' : 'Take this piece out of the room (Delete)'}>{fixedSel.listingId ? 'Take out' : 'Remove'}</button>
+                  <button className="btn danger" onClick={remove} title="Take it out of the room (Delete)">{fixedSel.listingId ? 'Take out' : 'Remove'}</button>
+                  <button className="icon-btn" onClick={() => setPicked(null)} aria-label="Done">×</button>
+                </>
+              ) : selected === NEW_ITEM ? (
+                <>
+                  <span className="sel-name" title={v.placed!.label}>{v.placed!.label}</span>
+                  <button className="btn" onClick={turn} aria-label={`Turn the ${v.placed!.label.toLowerCase()} 90 degrees`} title="Turn 90° (R)">Turn</button>
+                  <button className="btn" onClick={() => { const b = v.base && findBestSpot(room, v.base, 10, v.thresholds); if (b) setPos(listing.id, { x: b.placed.x, y: b.placed.y, rot: b.placed.rot }); }}>Best spot</button>
                   <button className="icon-btn" onClick={() => setPicked(null)} aria-label="Done">×</button>
                 </>
               ) : (
                 <>
-                  <button className="btn" onClick={turn} aria-label={`Turn the ${(v.placed?.label ?? 'item').toLowerCase()} 90 degrees`} title="Turn the selected piece 90° (R)">Turn 90°</button>
-                  <button className="btn" onClick={() => { const b = v.base && findBestSpot(room, v.base, 10, v.thresholds); if (b) setPos(listing.id, { x: b.placed.x, y: b.placed.y, rot: b.placed.rot }); }} title="Move the new item to its best spot">Best spot</button>
+                  {!touched && <span className="stage-hint">Drag to move · Tap to turn</span>}
                   <ArrangeButton busy={arrange.busy} anyNeed={needsOn.length > 0} onClick={runArrange} />
-                  <KeepButton stage listing={listing} at={v.placed ? { x: v.placed.x, y: v.placed.y, rot: v.placed.rot } : null} />
                   {v.placed && <QuickLookButton target={itemRef} version={`${listing.id}:${v.placed.l}x${v.placed.w}x${v.placed.h}:${listing.colour ?? ''}:${listing.model?.glb ?? ''}`} />}
                 </>
               )}
             </div>
           </>
         ) : (
-          <div style={{ display: 'grid', placeItems: 'center', height: '100%' }} className="muted">This listing doesn't give the assembled width and depth, so room fit is unknown.</div>
+          <div style={{ display: 'grid', placeItems: 'center', height: '100%' }} className="muted">The seller doesn't give its width and depth, so it can't be placed.</div>
         )}
       </div>
       <aside className="side col-12 col-lg-5 col-xl-4">
         <ListingCard l={listing} />
         <KeepButton listing={listing} at={v.placed ? { x: v.placed.x, y: v.placed.y, rot: v.placed.rot } : null} />
-        <InRoomCard activeId={listing.id} />
         <div className="tiles two" role="group" aria-label="Verdicts">
-          <Tile word="Room fit" state={v.muatState} active={view === 'muat'} onClick={() => setView('muat')} />
-          <Tile word="Cost" state={null} badge={v.cost ? <><div className="tile-sub">{costSub}</div><div className="tile-note">{costText}</div></> : undefined} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
+          <Tile word="Room fit" state={v.muatState} text={FIT_WORDS[v.muatState]} active={view === 'muat'} onClick={() => setView('muat')} />
+          <Tile word="Cost" state={null} badge={v.cost ? <div className="tile-sub">{costSub}</div> : undefined} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
         </div>
         {view === 'muat' && (
           <>
             <section className="panel verdict">
-              <h2 className={`sec-h ${v.muatState}`}><strong>Room fit.</strong> {v.muat.headline}</h2>
-              {v.muat.reasons.length > 0 && <div className="reasons">{v.muat.reasons.map((r) => <p key={r}>{r}</p>)}</div>}
-              <MuatList r={v.muat} thresholds={v.thresholds} />
+              <h2 className={`sec-h ${v.muatState}`}>{v.muat.headline}</h2>
+              <MuatList r={v.muat} />
               {mismatch && proportions && <p className="small warn">The 3D model's shape doesn't match the listed size. Check you picked the right variant.</p>}
             </section>
             {mobility && <WheelchairCard room={room} result={v.muat} />}
-            {children ? <ChildCard findings={childFind} /> : <ChildPrompt />}
+            {children && <ChildCard findings={childFind} />}
             {fengShui && <FengShuiCard findings={findings} />}
             {sunOnLayer && <SunCard room={room} sun={sun} hot={hot} day={today} onCool={cool} />}
             {qibla && <QiblaCard room={room} result={v.muat} placed={v.placed} />}
-            <details className="panel more">
-              <summary>More checks<span className="more-sub">Colour match</span></summary>
-              {v.placed && <PaletteCheck key={room.id} room={room} listing={listing} />}
-            </details>
-            <p className="footnote">Drag any piece in the room to move it. Tap one to turn it or take it out.</p>
+            <InRoomCard activeId={listing.id} />
+            {v.placed && (
+              <details className="panel more">
+                <summary>Colour match</summary>
+                <PaletteCheck key={room.id} room={room} listing={listing} />
+              </details>
+            )}
           </>
         )}
         {view === 'berbaloi' && v.cost && <CostCard c={v.cost} listing={listing} />}
