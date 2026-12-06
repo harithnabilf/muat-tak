@@ -153,3 +153,9 @@ a.shelf-action { color: inherit; text-decoration: none; }
   .stage .layer-bar button { min-width: 72px; min-height: 52px; }
 }
 .verdict .fit-sub { margin: 16px 0 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+
+/* A new room's direction step: the phone compass first and large, the rose under it. */
+.plan-start.facing .dir-pick.big { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 8px; }
+.dir-pick.big .dir-compass { min-width: 260px; }
+.dir-pick.big .dir-or { margin: 6px 0 0; }
+.plan-start.facing .manual-link { margin-top: 12px; }
