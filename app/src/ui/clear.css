@@ -122,5 +122,14 @@
 .dir-deg input { width: 64px; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: 8px; font: inherit; text-align: right; }
 .pc-more > summary { text-transform: none; letter-spacing: -0.01em; font-size: 15px; font-weight: 600; color: var(--ink); }
 .side .verdict .footnote { margin: 10px 0 0; }
-details.more > summary { text-transform: none; letter-spacing: -0.01em; font-size: 15px; font-weight: 600; color: var(--ink); }
-details.more .more-sub { margin-left: 8px; font-weight: 400; color: var(--ink-2); text-transform: none; letter-spacing: 0; }
+details.panel.more > summary { text-transform: none; letter-spacing: -0.01em; font-size: 15px; font-weight: 600; color: var(--ink); }
+details.panel.more .more-sub { margin-left: 8px; font-weight: 400; color: var(--ink-2); text-transform: none; letter-spacing: 0; }
+
+/* Phones: the mark alone in the top bar, so the room menu and the buttons beside it have room. */
+.topbar .logo-mark { display: none; }
+@media (max-width: 575.98px) {
+  .app > .topbar .logo-full { display: none; }
+  .app > .topbar .logo-mark { display: block; }
+  .app > .topbar .right { gap: 6px; }
+  .app > .topbar .right .btn { padding: 8px 12px; font-size: 13px; }
+}
