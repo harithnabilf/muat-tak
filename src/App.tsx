@@ -9,7 +9,7 @@ import { Workspace } from './ui/Workspace';
 import { ModelsPage } from './ui/Models';
 import { RoomEditor, SharedRoom } from './ui/RoomEditor';
 import { AccountButton, SignIn } from './ui/SignIn';
-import { Logo } from './ui/brand';
+import { Logo, Mark } from './ui/brand';
 import { Rail, railGroups } from './ui/Rail';
 import { ItemSheet } from './ui/Item3D';
 import { RoomMenu } from './ui/RoomMenu';
@@ -62,7 +62,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <a className="logo-link" href="#/"><Logo height={24} /></a>
+        <a className="logo-link" href="#/" aria-label="Muat Tak?"><span className="logo-full"><Logo height={24} /></span><Mark size={30} className="logo-mark" /></a>
         <div className="right">
           <button className="btn ask-btn" onClick={() => setAskingAt(hash)} aria-label="Ask Muat Tak?"><SparkIcon size={16} /><span className="ask-text">Ask Muat Tak?</span></button>
           <RoomMenu />
