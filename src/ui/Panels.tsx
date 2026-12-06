@@ -90,7 +90,12 @@ export function MuatList({ r }: { r: MuatResult }) {
       )}
       {notes.map((t) => <p key={t} className="footnote">{t}.</p>)}
       {r.existing.length > 0 && (
-        <p className="footnote">Already so before this item: {r.existing.map((x) => x[0].toLowerCase() + x.slice(1)).join('; ')}.</p>
+        <>
+          <h3 className="fit-sub">Already in the room</h3>
+          <ul className="fit-problems">
+            {tidyReasons(r.existing).map((t) => <li key={t} className="fit-problem close">{t.replace(/^Tight: /, '')}</li>)}
+          </ul>
+        </>
       )}
     </>
   );
