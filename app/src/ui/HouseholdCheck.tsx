@@ -5,6 +5,7 @@ import { childToDo, type ChildFinding, type ChildPiece } from '../muat/children'
 import type { Placed } from '../muat/roomChecks';
 import { allListings, useApp } from '../store';
 import { StateBadge } from './bits';
+import { FixWith, ShoppingList } from './ChildShop';
 import { CardHead, ICONS } from './Layers';
 
 /** Every piece in the room for the children's checks, the new item last, each with its listing's words. */
@@ -32,9 +33,11 @@ export function ChildCard({ findings }: { findings: ChildFinding[] }) {
           <li key={`${f.topic}-${f.label}-${i}`} className="seg">
             <div className="row between"><span className="name">{f.label}</span><StateBadge state={STATE[f.tone]} text={f.badge} /></div>
             <div className="detail small">{f.text}</div>
+            <FixWith finding={f} />
           </li>
         ))}
       </ul>
+      <ShoppingList findings={findings} />
       <details className="disclose">
         <summary>Also check (not on the plan)</summary>
         <ul className="child-list small">

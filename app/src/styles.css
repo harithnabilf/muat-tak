@@ -1017,3 +1017,54 @@ summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bor
   /* The example-room note moves under the needs bar, clear of the wider button bar at the bottom. */
   .placeholder-banner { top: 84px; bottom: auto; left: 16px; }
 }
+@media (max-width: 575.98px) {
+  /* Phones: the room button sits at the right of the top bar now, so its menu opens leftwards from there
+     and never runs off the screen. */
+  .room-pop { left: auto; right: 0; min-width: min(270px, calc(100vw - 24px)); max-width: calc(100vw - 24px); }
+  /* Room editor on phones: one 52 px bar that stays at the top (Back left, Save right), so the plan that
+     sticks under it has no gap above it for the steps to show through. */
+  .editor .topbar { position: sticky; top: 0; height: 52px; padding: 0 12px; grid-template-columns: auto 1fr; }
+  .editor .topbar .right { justify-content: flex-end; }
+  .editor-plan { top: 52px; }
+}
+/* Catalogue: the picture opens the item in 3D; the words under it pick the listing for the room. */
+.cat-card { cursor: default; }
+.cat-card > button { font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
+.cat-card .cat-pic { position: relative; width: calc(100% + 4px); background: radial-gradient(90% 80% at 50% 35%, #fff 0%, var(--bg) 100%); }
+.cat-card .cat-pic:focus-visible, .cat-card .cat-pick:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 12px; }
+.cat-3d-chip { position: absolute; right: 6px; bottom: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.92); color: var(--ink); border: 1px solid var(--line-2); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); transition: background 0.2s var(--ease), color 0.2s var(--ease); }
+.cat-card .cat-pic:hover .cat-3d-chip { background: var(--ink); color: #fff; border-color: var(--ink); }
+.cat-card .cat-pick { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; }
+.sheet.catalogue > .cat-3d { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-top: 10px; border-top: 1px solid var(--line-2); margin-top: 10px; }
+.cat-back { font-weight: 600; }
+.cat-3d-title { margin: 6px 0 10px; }
+.cat-3d .viewer { height: clamp(260px, 52vh, 460px); }
+.cat-3d-info { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-top: 12px; }
+.cat-3d-info .t2 { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cat-3d-info .t2 strong { color: var(--ink); font-size: 16px; }
+.cat-3d-info .cat-fit { margin-top: 4px; }
+.cat-3d-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 575.98px) {
+  .cat-3d .viewer { height: 46vh; }
+  .cat-3d-actions { width: 100%; }
+  .cat-3d-actions .btn { flex: 1 1 0; justify-content: center; }
+}
+/* Young children: what to buy, with a picture of each thing and links to the shops. */
+.fix-with { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.fix-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; min-height: 36px; border-radius: 99px; background: #fff; border: 1px solid var(--line-2); color: var(--ink); font-size: 13px; font-weight: 500; text-decoration: none; }
+.fix-chip:hover { border-color: var(--gold); }
+.fix-chip .shop-pic { flex: none; background: var(--bg); border-radius: 50%; }
+.shop-list { margin-top: 16px; }
+.shop-list h3 { font-size: 16px; margin: 0 0 2px; }
+.shop-list > p { margin: 0 0 10px; }
+.shop-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.shop-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; }
+.shop-pic-box { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 12px; background: radial-gradient(90% 80% at 50% 35%, #fff 0%, var(--bg) 100%); }
+.shop-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.shop-main strong { font-size: 14.5px; }
+.shop-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.shop-link { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 99px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--line-2); color: var(--ink); }
+.shop-link.lazada:hover { border-color: #0f146d; color: #0f146d; }
+.shop-link.shopee:hover { border-color: #ee4d2d; color: #ee4d2d; }
+.shop-link.ikea:hover { border-color: #0058a3; color: #0058a3; }
+@media (pointer: coarse) { .shop-link, .fix-chip { min-height: 44px; } }
