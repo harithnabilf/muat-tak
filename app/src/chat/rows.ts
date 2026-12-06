@@ -60,10 +60,3 @@ export function overBudget(row: ChatListing | undefined, budget: number | null):
   if (row.deliveredRM !== null && row.deliveredRM > budget) return 'delivered';
   return null;
 }
-
-/** "gemini-3.5-flash-lite" -> "Gemini 3.5 Flash-Lite"; "gemini-flash-lite-latest" -> "Gemini Flash-Lite". */
-export function modelName(id: string): string {
-  const words = id.split('-').filter((w) => w && w !== 'latest' && w !== 'gemini');
-  const out = words.map((w) => (/^\d/.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(' ');
-  return `Gemini ${out.replace('Flash Lite', 'Flash-Lite')}`.trim();
-}

@@ -70,7 +70,7 @@ const PLAUSIBLE = {
 export function normalise(raw: unknown, meta: ReadMeta, id = `read-${Date.now().toString(36)}`): Normalised {
   const r = obj(raw);
   const problems: string[] = [];
-  const src = (quote: string | null) => `Read by ${meta.provider} (${meta.model}) from your ${meta.how}, ${meta.when}${quote ? `: "${quote}"` : ''}. Check it.`;
+  const src = (quote: string | null) => `Read by AI from your ${meta.how}, ${meta.when}${quote ? `: "${quote}"` : ''}. Check it.`;
   const unknown = <T,>(why: string): Sourced<T> => ({ value: null, status: 'unknown', source: why });
 
   const length = (value: unknown, unit: Unit | null, quote: string | null, range: readonly [number, number], what: string): Sourced<number> => {
@@ -192,7 +192,7 @@ export function normalise(raw: unknown, meta: ReadMeta, id = `read-${Date.now().
     assemblyFee: fee('assemblyFee', 'Assembly fee'),
     mayStandOnEnd: unknown('The listing does not say'),
     missing,
-    provenance: `Read by ${meta.provider} (${meta.model}) from your ${meta.how}, ${meta.when}. Every value needs checking against the listing.`,
+    provenance: `Read by AI from your ${meta.how}, ${meta.when}. Every value needs checking against the listing.`,
   };
   return { listing, problems };
 }

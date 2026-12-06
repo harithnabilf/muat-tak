@@ -62,7 +62,7 @@ export function Rail({ items, activeId, kept, onPick, onBrowse, onAdd, catalogCo
         {onAsk && (
           <button className="chip action ask-chip" onClick={onAsk}>
             <div className="thumb" aria-hidden="true"><SparkIcon size={24} /></div>
-            <div className="t1">Ask Gemini</div>
+            <div className="t1">Ask Muat{' '}Tak?</div>
             <div className="t2">Say what you need</div>
           </button>
         )}
