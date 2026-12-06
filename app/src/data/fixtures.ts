@@ -75,7 +75,7 @@ const ACCESS: Room = {
   fixed: [
     { id: 'bed', label: 'Bed', kind: 'bed', x: 50, y: 200, l: 190, w: 100, h: 50, rot: 270, accessDepth: 90, colour: '#d9d4ca' },
     { id: 'wardrobe', label: 'Wardrobe', kind: 'wardrobe', x: 190, y: 372.5, l: 100, w: 55, h: 190, rot: 180, accessDepth: 90, frontDoors: { width: 50, count: 2 }, colour: '#c8b9a2' },
-    { id: 'desk', label: 'Desk', kind: 'desk', x: 350, y: 210, l: 110, w: 60, h: 75, rot: 90, accessDepth: 90, colour: '#cfc8bb' },
+    { id: 'desk', label: 'Desk', kind: 'desk', x: 350, y: 125, l: 110, w: 60, h: 75, rot: 90, accessDepth: 90, colour: '#cfc8bb' },
   ],
 };
 
