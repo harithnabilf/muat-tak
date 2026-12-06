@@ -45,6 +45,8 @@ interface AppState {
   exampleId: ExampleId;
   /** Look at one of the example rooms, fresh, with its household's needs switched on. */
   selectExample: (id: ExampleId) => void;
+  /** The needs switched on in the user's own rooms, put aside while an example shows its household's. */
+  ownNeeds: { household: AppState['household']; layers: Layers } | null;
   /** Furniture moved in the example room (it is not the user's room, so it is never saved as theirs). */
   exampleMoves: Record<string, FixedMove>;
   /** Furniture taken out of the example room. */
@@ -120,7 +122,10 @@ export function sameShape(a: Room, b: Room): boolean {
   return shape(a) === shape(b);
 }
 
-type Saved = Pick<AppState, 'household' | 'layers' | 'listingId' | 'positions' | 'rooms' | 'roomId' | 'exampleId' | 'exampleMoves' | 'exampleRemoved' | 'inRoom' | 'tolerance' | 'ikeaZone' | 'includeAssembly' | 'extraListings'>;
+/** Back from an example to your own room: the needs you had switched on there. */
+const ownNeedsBack = (s: AppState): Partial<AppState> => (s.ownNeeds ? { household: s.ownNeeds.household, layers: s.ownNeeds.layers, ownNeeds: null } : {});
+
+type Saved = Pick<AppState, 'household' | 'layers' | 'ownNeeds' | 'listingId' | 'positions' | 'rooms' | 'roomId' | 'exampleId' | 'exampleMoves' | 'exampleRemoved' | 'inRoom' | 'tolerance' | 'ikeaZone' | 'includeAssembly' | 'extraListings'>;
 
 /** Storage written before version 1 kept one room (`room`) and one set of placements for it. Bring it
  * into the list of rooms, keeping that room and where things were placed in it (or in the example room). */
@@ -144,6 +149,7 @@ export const useApp = create<AppState>()(
     (set) => ({
       household: { youngChildren: false, mobility: false },
       layers: { fengShui: false, sun: false, qibla: false },
+      ownNeeds: null,
       setLayer: (layer, on) => set((s) => ({ layers: { ...s.layers, [layer]: on } })),
       setHousehold: (option, enabled) => set(s => ({ household: { ...s.household, [option]: enabled } })),
       listingId: LISTINGS[0].id,
@@ -171,10 +177,15 @@ export const useApp = create<AppState>()(
       saveRoom: (r) => set((s) => {
         const old = s.rooms.find((x) => x.id === r.id);
         const keep = !!old && sameShape(old, r);
-        return { rooms: old ? s.rooms.map((x) => (x.id === r.id ? r : x)) : [...s.rooms, r], roomId: r.id, positions: keep ? s.positions : without(s.positions, r.id) };
+        return { rooms: old ? s.rooms.map((x) => (x.id === r.id ? r : x)) : [...s.rooms, r], roomId: r.id, positions: keep ? s.positions : without(s.positions, r.id), ...(s.roomId === null ? ownNeedsBack(s) : {}) };
       }),
-      selectRoom: (id) => set((s) => ({ roomId: id !== null && s.rooms.some((r) => r.id === id) ? id : null })),
+      selectRoom: (id) => set((s) => {
+        const roomId = id !== null && s.rooms.some((r) => r.id === id) ? id : null;
+        return { roomId, ...(s.roomId === null && roomId !== null ? ownNeedsBack(s) : {}) };
+      }),
       selectExample: (id) => set((s) => ({
+        // Leaving your own room: its needs are put aside, and come back with it.
+        ownNeeds: s.roomId !== null ? { household: s.household, layers: s.layers } : s.ownNeeds,
         roomId: null, exampleId: id, undo: null, exampleMoves: {}, exampleRemoved: [],
         positions: without(s.positions, EXAMPLE_KEY), inRoom: without(s.inRoom, EXAMPLE_KEY),
         household: { ...(EXAMPLES.find((e) => e.id === id) ?? EXAMPLES[0]).household },
@@ -243,7 +254,7 @@ export const useApp = create<AppState>()(
       name: 'muat-tak-v2',
       version: 1,
       migrate: (old, version) => migrateSaved(old, version) as AppState,
-      partialize: (s): Saved => ({ household: s.household, layers: s.layers, listingId: s.listingId, positions: s.positions, rooms: s.rooms, roomId: s.roomId, exampleId: s.exampleId, exampleMoves: s.exampleMoves, exampleRemoved: s.exampleRemoved, inRoom: s.inRoom, tolerance: s.tolerance, ikeaZone: s.ikeaZone, includeAssembly: s.includeAssembly, extraListings: s.extraListings }),
+      partialize: (s): Saved => ({ household: s.household, layers: s.layers, ownNeeds: s.ownNeeds, listingId: s.listingId, positions: s.positions, rooms: s.rooms, roomId: s.roomId, exampleId: s.exampleId, exampleMoves: s.exampleMoves, exampleRemoved: s.exampleRemoved, inRoom: s.inRoom, tolerance: s.tolerance, ikeaZone: s.ikeaZone, includeAssembly: s.includeAssembly, extraListings: s.extraListings }),
     },
   ),
 );

@@ -14,6 +14,16 @@ export function DirectionPicker({ heading, onChange }: { heading: number | null;
   const [typed, setTyped] = useState<string | null>(null);
   const on = heading === null ? null : nearest(heading)[0];
   const exact = heading !== null && heading % 45 !== 0;
+  // One stop on the rose for Tab, and the arrow keys go round it, as a radio group does.
+  const idx = on === null ? 0 : DIRS.findIndex((d) => d[0] === on);
+  const roseKey = (e: React.KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const j = (i + step + DIRS.length) % DIRS.length;
+    setErr(''); onChange(DIRS[j][1], 'typed');
+    (e.currentTarget.parentElement?.children[j] as HTMLElement | undefined)?.focus();
+  };
   const read = async () => {
     setErr(''); setBusy(true);
     try { onChange(await readCompass(), 'compass'); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
@@ -31,9 +41,9 @@ export function DirectionPicker({ heading, onChange }: { heading: number | null;
     <div className="dir-pick">
       <p className="small muted">Stand at the door and face the far wall. Which way are you facing?</p>
       <div className="dir-rose" role="radiogroup" aria-label="Which way you face, looking at the far wall">
-        {DIRS.map(([name, b]) => (
-          <button key={name} type="button" role="radio" aria-checked={on === name} style={{ '--a': `${b}deg` } as React.CSSProperties}
-            onClick={() => { setErr(''); onChange(b, 'typed'); }}>{name}</button>
+        {DIRS.map(([name, b], i) => (
+          <button key={name} type="button" role="radio" aria-checked={on === name} tabIndex={i === idx ? 0 : -1} style={{ '--a': `${b}deg` } as React.CSSProperties}
+            onClick={() => { setErr(''); onChange(b, 'typed'); }} onKeyDown={(e) => roseKey(e, i)}>{name}</button>
         ))}
         <span className="dir-centre" aria-hidden="true">{heading === null ? '?' : exact ? `${Math.round(heading)}°` : on}</span>
       </div>

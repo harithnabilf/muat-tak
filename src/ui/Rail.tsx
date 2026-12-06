@@ -1,7 +1,7 @@
 // The listings under the top bar: category tabs (sofas, storage, desks, beds, the rest, More) and the chosen
 // category's items under them, each with its picture, name and price. Tapping one checks it in your room; its
 // "3D" button opens it in 3D. railGroups also orders the 3D sheet's steps.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { Listing } from '../data/types';
 import { has3D, priceText, shopName, sizeText, type ItemGroup } from './Item3D';
 import { Thumb } from './Thumb';
@@ -56,19 +56,22 @@ export function Rail({ items, activeId, kept, onPick, onView, onBrowse, onAdd, c
   const activeKind = items.find((l) => l.id === activeId)?.kind;
   const [open, setOpen] = useState<string>(() => (activeKind ? catOf(activeKind) : groups[0]?.id ?? 'more'));
   // A listing picked anywhere else (the catalogue, Ask, the 3D sheet) opens its own category.
-  useEffect(() => { if (activeKind) setOpen(catOf(activeKind)); }, [activeId, activeKind]);
-  const shown = groups.find((g) => g.id === open);
+  const [seen, setSeen] = useState(activeId);
+  if (seen !== activeId) { setSeen(activeId); if (activeKind) setOpen(catOf(activeKind)); }
+  // A category left empty (its only listing removed) falls back to the first one.
+  const shown = open === 'more' ? undefined : groups.find((g) => g.id === open) ?? groups[0];
+  const current = shown?.id ?? 'more';
 
   return (
     <nav className="shelf" aria-label="Listings">
-      <div className="shelf-tabs" role="tablist" aria-label="Categories">
+      <div className="shelf-tabs" role="group" aria-label="Categories">
         {groups.map((g) => (
-          <button key={g.id} role="tab" className="shelf-tab" aria-selected={open === g.id} onClick={() => setOpen(g.id)}>{g.label}</button>
+          <button key={g.id} className="shelf-tab" aria-pressed={current === g.id} onClick={() => setOpen(g.id)}>{g.label}</button>
         ))}
-        <button role="tab" className="shelf-tab" aria-selected={open === 'more'} onClick={() => setOpen('more')}>More</button>
+        <button className="shelf-tab" aria-pressed={current === 'more'} onClick={() => setOpen('more')}>More</button>
       </div>
-      <div className="shelf-row" role="tabpanel">
-        {open === 'more' ? (
+      <div className="shelf-row" role="group" aria-label={shown?.label ?? 'More'}>
+        {current === 'more' ? (
           <>
             <button className="shelf-action" onClick={onBrowse}>
               <span className="shelf-pic pair" aria-hidden="true"><img src="thumbs/kind-wardrobe.webp" alt="" /><img src="thumbs/kind-sofa.webp" alt="" /></span>
@@ -80,6 +83,11 @@ export function Rail({ items, activeId, kept, onPick, onView, onBrowse, onAdd, c
               <span className="shelf-name">Add a listing</span>
               <span className="shelf-price">From a screenshot</span>
             </button>
+            <a className="shelf-action" href="#/models">
+              <span className="shelf-pic plus three" aria-hidden="true">3D</span>
+              <span className="shelf-name">All 3D models</span>
+              <span className="shelf-price">At true size</span>
+            </a>
           </>
         ) : shown?.items.map((l) => (
           <Item key={l.id} l={l} active={l.id === activeId} kept={!!kept?.includes(l.id)} onPick={() => onPick(l.id)} onView={() => onView(l.id)} />
