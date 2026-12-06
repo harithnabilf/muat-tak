@@ -353,7 +353,7 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
   // PCF shadows: three r187 removed PCFSoftShadowMap and swaps it for PCF at its first shadow pass,
   // which recompiled every shader the first time a piece was selected. Ask for PCF to begin with.
   return (
-    <Canvas shadows="percentage" camera={{ position: [room.width * 0.5 + 60, 520, 300], fov: 40, near: 5, far: 5000 }} dpr={[1, 2]}
+    <Canvas className="room-canvas" shadows="percentage" camera={{ position: [room.width * 0.5 + 60, 520, 300], fov: 40, near: 5, far: 5000 }} dpr={[1, 2]}
       style={{ cursor, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}
       onPointerMissed={() => onSelect?.(null)}>
       <color attach="background" args={['#f3f3f5']} />
@@ -369,7 +369,7 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
         const sel = selected === f.id;
         return (
           <group key={f.id} ref={groupRef(f.id)} position={[f.x, 0, -f.y]} rotation-y={rotY(f.rot)} onPointerDown={onDown(f.id)} {...hoverProps(f.id)}>
-            <Furniture kind={f.kind} l={f.l} w={f.w} h={f.h} colour={f.colour} boxColour={sel ? SELECT_BLUE : '#86868b'} />
+            <Furniture kind={f.kind} l={f.l} w={f.w} h={f.h} colour={f.colour} glb={f.glb} boxColour={sel ? SELECT_BLUE : '#86868b'} />
             {sel && <SelectRing l={f.l} w={f.w} />}
             <Label3D position={[0, f.h + 16, 0]} className={`label3d ${sel ? 'sel' : ''}`}>{f.label}</Label3D>
           </group>
@@ -420,7 +420,9 @@ function FitCamera({ width, depth }: { width: number; depth: number }) {
     // On a phone the switches and the Turn / Find best spot bar float over the bottom of the view, where
     // the door is: draw the picture 8% of the view's height higher. In units of the whole view (1 × 1),
     // so it stays right when the view is resized; taps and labels go through the same projection.
-    if (narrow) camera.setViewOffset(1, 1, 0, 0.08, 1, 1);
+    // Phones (under 576 px) have those controls in a bar under the view instead, and the example-room note
+    // over its top: there the picture goes a little lower.
+    if (narrow) camera.setViewOffset(1, 1, 0, size.width < 576 ? -0.05 : 0.08, 1, 1);
     else camera.clearViewOffset();
     (controls as { update?: () => void } | null)?.update?.();
   }, [get, width, depth, narrow]);

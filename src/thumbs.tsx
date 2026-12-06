@@ -1,6 +1,6 @@
 // One rail thumbnail, drawn by the app's own furniture code, for scripts/render-thumbs.mjs to save.
-// thumbs.html?id=<listing id> draws that listing's Hi3D model; thumbs.html?kind=<kind> draws the
-// stand-in a listing gets when it has no model (catalogue picks, listings people add).
+// thumbs.html?id=<listing id> draws that listing's Hi3D model, or for a catalogue listing (no model) its
+// stand-in at its own size and colour; thumbs.html?kind=<kind> draws the stand-in a listing someone added gets.
 // The item is seen from the front right, a little above, on a clear background with a soft shadow,
 // filling the square like the product shots in Apple's store. Dev server only: never in the build.
 import { ContactShadows } from '@react-three/drei';
@@ -8,6 +8,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as THREE from 'three';
+import { CATALOG } from './data/catalog';
 import { LISTINGS } from './data/listings';
 import type { Listing } from './data/types';
 import { Furniture } from './three/Furniture';
@@ -30,18 +31,21 @@ const KIND_SIZE: Record<Listing['kind'], [number, number, number]> = {
   bed: [200, 160, 40], drawers: [80, 45, 100], chair: [50, 52, 82], tv: [150, 40, 50], other: [80, 50, 60],
 };
 
-// Everything there is to draw: each listing that has a model, then each kind's stand-in.
+// Everything there is to draw: each listing that has a model, each catalogue listing, then each kind's stand-in.
 window.thumbTargets = [
   ...LISTINGS.filter((l) => l.model).map((l) => `id=${l.id}`),
+  ...CATALOG.map((l) => `id=${l.id}`),
   ...Object.keys(KIND_SIZE).map((k) => `kind=${k}`),
 ];
 
 const q = new URLSearchParams(location.search);
-const listing = LISTINGS.find((x) => x.id === q.get('id'));
+const listing: Listing | undefined = [...LISTINGS, ...CATALOG].find((x) => x.id === q.get('id'));
 const kind = (listing?.kind ?? q.get('kind') ?? 'other') as Listing['kind'];
+// A size the listing doesn't state is drawn at the kind's typical size.
+const typical = KIND_SIZE[kind] ?? KIND_SIZE.other;
 const [L, W, H] = listing
-  ? [listing.assembled.l.value ?? 100, listing.assembled.w.value ?? 60, listing.assembled.h.value ?? 80]
-  : KIND_SIZE[kind] ?? KIND_SIZE.other;
+  ? [listing.assembled.l.value ?? typical[0], listing.assembled.w.value ?? typical[1], listing.assembled.h.value ?? typical[2]]
+  : typical;
 
 /** Places the camera so the item's box fills `fill` of the square, centred. */
 function fitCamera(cam: THREE.PerspectiveCamera, box: THREE.Box3, fill = 0.9) {
