@@ -7,7 +7,7 @@ import { bedFindings } from './fengShui';
 import { accessZone, evaluateRoom, footprint, WHEELCHAIR_WALKWAY } from './roomChecks';
 import { parseLength, planToRoom, previewRoom } from '../plan/planGeom';
 import { normalisePlan, seedFromReading } from '../plan/planRead';
-import { SAMPLE_PLAN } from '../plan/samplePlan';
+import { BEDROOM_PLAN } from '../plan/bedroomPlan';
 import { sunOver } from './sun';
 
 const NONE: Needs = { wheelchair: false, fengShui: false, sun: null, children: false, qibla: false };
@@ -73,8 +73,8 @@ describe('arrange the room', () => {
     expect(out.notes.join(' ')).toMatch(/as wide as the door/);
   });
 
-  it('keeps a chair at its desk: the sample plan’s chair goes wherever the desk goes', () => {
-    const reading = normalisePlan(SAMPLE_PLAN.raw, { w: 860, h: 940 });
+  it('keeps a chair at its desk: the bedroom plan’s chair goes wherever the desk goes', () => {
+    const reading = normalisePlan(BEDROOM_PLAN.raw, BEDROOM_PLAN.image);
     const s = seedFromReading(reading.rooms[0]);
     const made = planToRoom(s.corners, s.door!, parseLength(s.doorText, s.unit), parseLength(s.sideText, s.unit), { doors: s.doors, windows: s.windows, furniture: s.furniture }, true);
     if (!made.ok) throw new Error(made.problem);
@@ -94,7 +94,7 @@ describe('arrange the room', () => {
   });
 
   it('with the chair at the desk, still keeps the demo room clear in the afternoon sun', () => {
-    // The sample plan's room as the app makes it (typical sizes), facing west, with the KLIPPAN sofa in it.
+    // The bedroom plan's room as the app makes it (typical sizes), facing west, with the KLIPPAN sofa in it.
     const room: Room = {
       ...EXAMPLE_ROOM, id: 'plan', fixed: [], heading: 270,
       doors: [{ id: 'd', label: 'Room door', wall: 0, offset: 210, width: 76, hinge: 'end', swingsIn: true }],
