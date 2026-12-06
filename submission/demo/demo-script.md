@@ -1,5 +1,7 @@
 # Muat Tak? live demo script
 
+> Written for the live demo on 6 December 2026. The public AI reader has since been switched off, so the AI steps (Ask Muat Tak?, reading a listing or a new plan) now work only when the app runs locally with an AI key.
+
 The whole demo happens in one room: the **Wheelchair room**, a 3.8 × 4.0 m bedroom for someone who uses a wheelchair. You upload its floor plan, and every step after that (sun, cost, wheelchair, Arrange, Ask Muat Tak?, adding a listing) is in that room.
 
 This script covers what to click, what the screen shows and what to say, from the first screen to the last. Every step and number below was clicked through on 6 December 2026, on localhost with the build that goes live. The phone compass was tested with simulated readings, not a real phone, so the rehearsal is the real check. The screenshots are in `screens/`.

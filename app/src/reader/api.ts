@@ -1,6 +1,6 @@
 // Browser side of the listing reader. The keys stay on a server; here we only find a reader, ask
 // whether it is up, and send it screenshots or text. A local proxy (npm run dev or npm run serve) is
-// tried first, then the public reader (a Cloudflare Worker, worker/index.ts) that the public site uses.
+// tried first, then a public reader (a Cloudflare Worker, worker/index.ts) if the build names one.
 // If neither answers, the app offers typing the numbers in instead.
 import { useEffect, useState } from 'react';
 

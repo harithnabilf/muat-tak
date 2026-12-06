@@ -81,7 +81,7 @@ export function Rail({ items, activeId, kept, onPick, onView, onBrowse, onAdd, c
             <button className="shelf-action" onClick={onAdd}>
               <span className="shelf-pic plus" aria-hidden="true">+</span>
               <span className="shelf-name">Add a listing</span>
-              <span className="shelf-price">From a screenshot</span>
+              <span className="shelf-price">From any shop</span>
             </button>
             <a className="shelf-action" href="#/models">
               <span className="shelf-pic plus three" aria-hidden="true">3D</span>

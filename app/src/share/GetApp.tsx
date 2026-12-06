@@ -3,7 +3,7 @@
 // pages can't be share targets there, so an Apple Shortcut uploads the screenshot and opens it in Safari.
 import { useState } from 'react';
 import { Logo } from '../ui/brand';
-import { PUBLIC_READER } from '../reader/api';
+import { PUBLIC_READER, useReaderHealth } from '../reader/api';
 import { isAndroid, isIPhone, useInstall } from './install';
 import './share.css';
 
@@ -80,6 +80,7 @@ function IPhone() {
 
 export function GetApp() {
   const ios = isIPhone(), android = isAndroid();
+  const health = useReaderHealth();
   return (
     <div className="get-app">
       <header className="ga-top">
@@ -88,11 +89,15 @@ export function GetApp() {
       </header>
       <main className="ga-main">
         <h1>Share a screenshot.<br />See if it fits.</h1>
-        <p className="ga-lead">Put Muat Tak? in your phone's Share menu. Then a screenshot of any furniture listing opens here, already being read, without opening the app or choosing files.</p>
-        <div className={`ga-cards${ios || android ? ' one' : ''}`}>
-          {ios ? <><IPhone /><Android /></> : <><Android /><IPhone /></>}
-        </div>
-        {!ios && !android && <p className="small muted ga-foot">On a computer, drop or paste screenshots into <b>Add a listing</b> instead.</p>}
+        {health !== null && <p className="ga-lead">Put Muat Tak? in your phone's Share menu. Then a screenshot of any furniture listing opens here, already being read, without opening the app or choosing files.</p>}
+        {health === null ? (
+          <div className="ga-cards one"><section className="ga-card"><p>Sharing a screenshot to Muat Tak? needs the AI reader, which is off on this site. Add a listing by typing its sizes and price instead.</p></section></div>
+        ) : (
+          <div className={`ga-cards${ios || android ? ' one' : ''}`}>
+            {ios ? <><IPhone /><Android /></> : <><Android /><IPhone /></>}
+          </div>
+        )}
+        {health !== null && !ios && !android && <p className="small muted ga-foot">On a computer, drop or paste screenshots into <b>Add a listing</b> instead.</p>}
       </main>
     </div>
   );
