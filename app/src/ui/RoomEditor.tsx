@@ -275,7 +275,7 @@ export function RoomEditor() {
               <div className="muted small">Upload a plan, or type the two wall lengths.</div>
             </div>
           )}
-          {room && <div className="small muted" style={{ textAlign: 'center' }}>The door wall is at the bottom. {marker ? 'Distances along a wall start at the blue corner.' : 'Drag furniture to where it stands. The arrow marks its front.'}</div>}
+          {room && <div className="small muted" style={{ textAlign: 'center' }}>The door wall is at the bottom. {marker ? 'Distances along a wall start at the gold corner.' : 'Drag furniture to move it.'}</div>}
           {issues.map((t) => <div key={t} className="small" style={{ color: 'var(--close)', textAlign: 'center' }}>{t}</div>)}
         </div>
 
