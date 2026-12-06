@@ -146,3 +146,9 @@ a.shelf-action { color: inherit; text-decoration: none; }
 .plan-start p { margin: 0 0 8px; max-width: 380px; }
 .plan-start .manual-link { margin-top: 28px; color: var(--ink-2); }
 @media (max-width: 575.98px) { .plan-start h1 { font-size: 26px; } }
+
+/* The needs, down the room's left side (phones keep them in a row under the room). */
+@media (min-width: 576px) {
+  .stage .layer-bar { flex-direction: column; left: 14px; top: 50%; transform: translateY(-50%); }
+  .stage .layer-bar button { min-width: 72px; min-height: 52px; }
+}

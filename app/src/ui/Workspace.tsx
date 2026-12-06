@@ -9,6 +9,7 @@ import type * as THREE from 'three';
 import { QuickLookButton } from '../ar/QuickLookButton';
 import { computeCost } from '../berbaloi/cost';
 import type { Listing, Room } from '../data/types';
+import { EXAMPLES } from '../data/fixtures';
 import { itemOf } from '../muat/item';
 import { fengShuiFindings } from '../muat/fengShui';
 import { wheelchairMarks, type Mark } from '../muat/layers';
@@ -60,6 +61,8 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   const v = useVerdicts(listing, room, opt);
   const mobility = useApp((s) => s.household.mobility), fengShui = useApp((s) => s.layers.fengShui), qibla = useApp((s) => s.layers.qibla);
   const sunOnLayer = useApp((s) => s.layers.sun), children = useApp((s) => s.household.youngChildren);
+  // An example room looked at for its own household: Arrange puts its furniture where it was worked out to go.
+  const example = useApp((s) => (s.roomId === null ? EXAMPLES.find((e) => e.id === s.exampleId) ?? EXAMPLES[0] : null));
   const extra = useApp((s) => s.extraListings);
   const removeFixed = useApp((s) => s.removeFixed), setListing = useApp((s) => s.setListing), clearUndo = useApp((s) => s.clearUndo);
   // Today's sun: sunOver keeps its last answer while the walls, windows and direction stay the same, so
@@ -140,10 +143,11 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     const names = needsOn.map((id) => NAMES[id]);
     const label = names.length ? `Arranged for ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}` : 'Arranged for clear walkways';
     const notes: string[] = [];
-    if (!names.length) notes.push('Switch on Wheelchair, Children, Feng Shui, Sun or Qibla above to arrange for them too.');
+    if (!names.length) notes.push('Switch on Wheelchair, Children, Feng Shui, Sun or Qibla to arrange for them too.');
     if ((sunOnLayer || qibla) && !sun && !room.heading && !room.prayer) notes.push("Sun and Qibla need to know which way the room faces: set it in Edit room, under More.");
     setPicked(null);
-    arrange.run(room, pieces, { wheelchair: mobility, fengShui, sun, children, qibla }, label, notes);
+    const preset = example && !fengShui && !sunOnLayer && !qibla && mobility === example.household.mobility && children === example.household.youngChildren ? example.arranged : undefined;
+    arrange.run(room, pieces, { wheelchair: mobility, fengShui, sun, children, qibla }, label, notes, preset);
   };
   /** Let go of a dragged piece: one pushed front-first against a wall turns round to face the room
    *  (beds stay as they are). Read from the store: the room passed in may be a render behind the drop. */

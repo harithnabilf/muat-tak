@@ -79,7 +79,7 @@ export function useArrange() {
   const worker = useRef<Worker | null>(null);
   const applyLayout = useApp((s) => s.applyLayout), notify = useApp((s) => s.notify);
   useEffect(() => () => worker.current?.terminate(), []);
-  const run = (room: Room, pieces: ArrangePiece[], needs: Needs, label: string, extraNotes: string[] = []) => {
+  const run = (room: Room, pieces: ArrangePiece[], needs: Needs, label: string, extraNotes: string[] = [], preset?: ArrangeRequest['preset']) => {
     worker.current?.terminate();
     const w = new Worker(new URL('./arrange.worker.ts', import.meta.url), { type: 'module' });
     worker.current = w;
@@ -95,7 +95,7 @@ export function useArrange() {
       done();
     };
     w.onerror = () => { done(); notify("Couldn't arrange the room", ['Something went wrong while arranging. Nothing was moved.']); };
-    w.postMessage({ room, pieces, needs } satisfies ArrangeRequest);
+    w.postMessage({ room, pieces, needs, preset } satisfies ArrangeRequest);
   };
   return { busy, run };
 }

@@ -3,10 +3,10 @@
 import { arrangeRoom, type Arranged, type ArrangePiece, type Needs } from '../muat/arrange';
 import type { Room } from '../data/types';
 
-export type ArrangeRequest = { room: Room; pieces: ArrangePiece[]; needs: Needs };
+export type ArrangeRequest = { room: Room; pieces: ArrangePiece[]; needs: Needs; preset?: Parameters<typeof arrangeRoom>[3] };
 export type ArrangeReply = Arranged;
 
 self.onmessage = (e: MessageEvent<ArrangeRequest>) => {
-  const { room, pieces, needs } = e.data;
-  self.postMessage(arrangeRoom(room, pieces, needs) satisfies ArrangeReply);
+  const { room, pieces, needs, preset } = e.data;
+  self.postMessage(arrangeRoom(room, pieces, needs, preset) satisfies ArrangeReply);
 };

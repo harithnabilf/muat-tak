@@ -54,6 +54,19 @@ let nextId = 0;
 const newId = () => `${Date.now().toString(36)}${(nextId++).toString(36)}`;
 
 /** `first`: a plan already chosen on the page behind (a picture, or the sample), opened as the sheet opens. */
+/** The sample plan's own picture, chosen as a file (saved to the desktop for a demo): it gets the saved
+ *  reading, so it is read at once and with no network, as "Try our sample plan" is. */
+async function isSample(f: Blob): Promise<boolean> {
+  try {
+    const r = await fetch(`${import.meta.env.BASE_URL}${SAMPLE_PLAN.image}`);
+    if (!r.ok) return false;
+    const a = new Uint8Array(await r.arrayBuffer());
+    if (a.length !== f.size) return false;
+    const b = new Uint8Array(await f.arrayBuffer());
+    return a.every((x, i) => x === b[i]);
+  } catch { return false; }
+}
+
 export function PlanImport({ onImport, onClose, first }: { onImport: (c: ConfirmedPlan) => void; onClose: () => void; first?: Blob | 'sample' }) {
   const health = useReaderHealth();
   const live = health !== 'checking' && health !== null;
@@ -113,6 +126,7 @@ export function PlanImport({ onImport, onClose, first }: { onImport: (c: Confirm
 
   const open = async (f: Blob, saved?: { raw: unknown; by: string }) => {
     setLoadErr('');
+    if (!saved && await isSample(f)) saved = { raw: SAMPLE_PLAN.raw, by: SAMPLE_PLAN.readBy };
     let photo: { url: string; w: number; h: number };
     try {
       photo = await loadPhoto(f as File);

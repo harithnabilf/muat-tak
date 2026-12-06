@@ -158,8 +158,9 @@ function place(base: Room, others: FixedItem[], p: ArrangePiece, needs: Needs, t
 }
 
 /** Arranges every piece for the needs. `room` is the room's walls, doors and windows (its furniture is
- *  ignored: the pieces are all that is placed). */
-export function arrangeRoom(room: Room, pieces: ArrangePiece[], needs: Needs): Arranged {
+ *  ignored: the pieces are all that is placed). `preset`: spots already worked out for some pieces (an
+ *  example room's own layout for its household): those pieces go there, and only the rest are searched for. */
+export function arrangeRoom(room: Room, pieces: ArrangePiece[], needs: Needs, preset?: Record<string, { x: number; y: number; rot: Rot }>): Arranged {
   const thresholds = needs.wheelchair ? WHEELCHAIR_WALKWAY : WALKWAY_DEFAULTS;
   const base = forChecks({ ...room, fixed: [] }, needs);
   // Coarser steps in a big room: the number of spots tried stays about the same.
@@ -167,7 +168,9 @@ export function arrangeRoom(room: Room, pieces: ArrangePiece[], needs: Needs): A
   const order = [...pieces].sort((a, b) => (ORDER[a.kind] ?? 9) - (ORDER[b.kind] ?? 9) || b.l * b.w - a.l * a.w);
   const placed = new Map<string, FixedItem>();
   const stuck: string[] = [];
+  for (const p of order) if (preset?.[p.id]) placed.set(p.id, asPiece(p, preset[p.id]));
   for (const p of order) {
+    if (placed.has(p.id)) continue;
     const best = place(base, [...placed.values()], p, needs, thresholds, step);
     // The least bad spot, even when it narrows a way or a door (the notes say so); none only when the piece
     // is bigger than the floor left.
@@ -176,7 +179,7 @@ export function arrangeRoom(room: Room, pieces: ArrangePiece[], needs: Needs): A
   }
   // Second pass: each piece again, with all the others where they ended up.
   for (const p of order) {
-    if (!placed.has(p.id)) continue;
+    if (!placed.has(p.id) || preset?.[p.id]) continue;
     const others = [...placed.values()].filter((f) => f.id !== p.id);
     const cur = placed.get(p.id)!;
     const now = scoreRoom({ ...base, fixed: [...others, cur] }, cur, p.text, needs, thresholds);
