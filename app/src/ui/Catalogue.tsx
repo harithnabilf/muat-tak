@@ -7,8 +7,8 @@ import { CATALOG } from '../data/catalog';
 import type { Listing, Room } from '../data/types';
 import { useApp, useHasRoom, useRoom, useThresholds } from '../store';
 import type { VerdictState } from '../verdict';
-import { StateBadge, fmtRM } from './bits';
-import { Viewer } from './Models';
+import { fmtRM } from './bits';
+import { FitBadge, Item3D } from './Item3D';
 import { Thumb } from './Thumb';
 import type { FitMessage, FitRequest } from './catalogueFit.worker';
 
@@ -24,14 +24,6 @@ const GROUPS: { key: string; label: string }[] = [
   { key: 'chair', label: 'Chairs' },
   { key: 'tv cabinet', label: 'TV cabinets' },
 ];
-
-const FIT_WORDS: Record<VerdictState, string> = {
-  yes: 'Has a clear spot',
-  handling: 'Fits, with handling',
-  close: 'Tight',
-  no: 'No clear spot',
-  unknown: "Can't tell yet",
-};
 
 export function Catalogue({ onClose }: { onClose: () => void }) {
   const room = useRoom(), hasRoom = useHasRoom(), thresholds = useThresholds();
@@ -61,7 +53,7 @@ export function Catalogue({ onClose }: { onClose: () => void }) {
   }, [onClose, viewing]);
   const pick = (l: Listing) => { setListing(l.id); onClose(); };
   const sizeOf = (l: Listing) => [l.assembled.l.value, l.assembled.w.value, l.assembled.h.value].map((x) => (x === null ? '?' : Math.round(x))).join(' × ');
-  const fitBadge = (f: VerdictState | null | undefined) => (f === undefined ? <span className="small muted">Checking…</span> : f === null ? <StateBadge state="unknown" text="Size unknown" /> : <StateBadge state={f} text={FIT_WORDS[f]} />);
+  const fitBadge = (f: VerdictState | null | undefined) => <FitBadge fit={f} />;
 
   return (
     <div className="sheet-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -77,18 +69,7 @@ export function Catalogue({ onClose }: { onClose: () => void }) {
           <div className="cat-3d">
             <button className="link cat-back" onClick={() => setViewing(null)}>← All listings</button>
             <h3 className="cat-3d-title">{viewing.titleEn}</h3>
-            <Viewer key={viewing.id} l={viewing} glb={viewing.model?.glb} />
-            <div className="cat-3d-info">
-              <div>
-                <div className="t2"><strong>{viewing.price.value === null ? 'Price unknown' : fmtRM(viewing.price.value)}</strong> · {sizeOf(viewing)} cm</div>
-                <div className="cat-fit">{fitBadge(fits[viewing.id])}</div>
-              </div>
-              <div className="cat-3d-actions">
-                <a className="btn" href={viewing.url} target="_blank" rel="noreferrer">Open on Lazada ↗</a>
-                <button className="btn primary" onClick={() => pick(viewing)}>Check in my room</button>
-              </div>
-            </div>
-            <p className="footnote">Drag to turn it. Drawn from the listing's stated size: the outline box is the true size, and the room check uses the box.</p>
+            <Item3D l={viewing} fit={fitBadge(fits[viewing.id])} onPick={() => pick(viewing)} />
           </div>
         ) : (
           <>
