@@ -9,7 +9,6 @@ import type * as THREE from 'three';
 import { QuickLookButton } from '../ar/QuickLookButton';
 import { computeCost } from '../berbaloi/cost';
 import type { Listing, Room } from '../data/types';
-import { EXAMPLES, type ExampleId } from '../data/fixtures';
 import { itemOf } from '../muat/item';
 import { fengShuiFindings } from '../muat/fengShui';
 import { wheelchairMarks, type Mark } from '../muat/layers';
@@ -52,25 +51,6 @@ function Tile({ word, state, text, badge, active, onClick }: { word: string; sta
       <div className="word">{word}</div>
       {badge ?? (state ? <StateBadge state={state} text={text} /> : <span className="small muted">Working…</span>)}
     </button>
-  );
-}
-
-const SHORT: Record<ExampleId, string> = { single: 'Single', family: 'Family', access: 'Wheelchair' };
-
-/** On an example room: which of the three it is, one tap to switch, and Reset once it has been changed. */
-export function RoomBanner({ room }: { room: Room }) {
-  const changed = useApp((s) => s.exampleRemoved.length > 0 || Object.keys(s.exampleMoves).length > 0 || (s.inRoom.example ?? []).length > 0);
-  const reset = useApp((s) => s.resetExample);
-  const exampleId = useApp((s) => s.exampleId), selectExample = useApp((s) => s.selectExample);
-  if (!room.placeholder) return null;
-  return (
-    <div className="example-switch" role="group" aria-label="Example rooms">
-      <span className="example-label">Example</span>
-      <div className="segmented">
-        {EXAMPLES.map((e) => <button key={e.id} aria-pressed={exampleId === e.id} onClick={() => selectExample(e.id)} title={e.room.name}>{SHORT[e.id]}</button>)}
-      </div>
-      {changed && <button className="link small" onClick={reset}>Reset</button>}
-    </div>
   );
 }
 
@@ -211,7 +191,6 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
       <div className="stage col-12 col-lg-7 col-xl-8">
         {v.placed ? (
           <>
-            <RoomBanner room={room} />
             <RoomScene room={room} item={v.placed} itemKind={listing.kind} itemColour={listing.colour} itemGlb={listing.model?.glb} result={v.muat}
               onMove={(x, y) => { touch(); if (useApp.getState().undo) clearUndo(); setPos(listing.id, { x, y, rot: v.placed!.rot }); }} onMoveFixed={(id, x, y) => { touch(); onMoveFixed(id, x, y); }} onDrop={onDrop} selected={selected} onSelect={(id) => { if (id) touch(); setPicked(id); }}
               onProportions={setProportions} itemRef={itemRef} marks={marks} />
