@@ -10,7 +10,8 @@ import { newPrayer } from '../muat/prayer';
 import { roomPlace, WINDOW_HEAD, WINDOW_SILL, type SunResult } from '../muat/sun';
 import { doorWidths, turningSpace } from '../muat/layers';
 import { WHEELCHAIR_TURN, WHEELCHAIR_WALKWAY, type MuatResult, type Placed } from '../muat/roomChecks';
-import { useApp, useHasRoom, type Layers } from '../store';
+import { activeRoom, useApp, useHasRoom, type Layers } from '../store';
+import { DirectionPicker } from './DirectionPicker';
 
 const icon = (children: ReactNode) => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
@@ -132,15 +133,15 @@ export function FengShuiCard({ findings }: { findings: Finding[] }) {
   );
 }
 
-/** Asks for the room's direction when it isn't set: the sun and the qibla both need it. */
+/** Asks for the room's direction when it isn't set (the sun and the qibla both need it), right here. */
 function NeedsDirection({ what }: { what: string }) {
-  const own = useHasRoom(), anyRoom = useApp((s) => s.rooms.length > 0);
+  const own = useApp(activeRoom), anyRoom = useApp((s) => s.rooms.length > 0), saveRoom = useApp((s) => s.saveRoom);
+  if (!own) return <p className="small">{what} needs your own room. {anyRoom ? 'Pick one from the room menu.' : <a href="#/room?new">Create your room</a>}</p>;
   return (
-    <p className="small">
-      {what} needs to know which way the room faces: one compass reading, facing the far wall, in step 7 of{' '}
-      {own ? <a href="#/room">Edit room</a> : 'your room'}.
-      {!own && (anyRoom ? ' Pick one of your rooms from the room menu first.' : <> <a href="#/room?new">Create your room</a> first.</>)}
-    </p>
+    <>
+      <p className="small">{what} needs to know which way the room faces.</p>
+      <DirectionPicker heading={null} onChange={(h, how) => saveRoom({ ...own, heading: h, ...(own.prayer ? { prayer: { ...own.prayer, heading: h, headingHow: how } } : {}) })} />
+    </>
   );
 }
 

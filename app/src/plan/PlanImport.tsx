@@ -71,6 +71,8 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
   const [toScale, setToScale] = useState(false);
   const [loadErr, setLoadErr] = useState('');
   const [checking, setChecking] = useState<{ plan: PlanRoom; prefix: string } | null>(null);
+  // A plan read cleanly (one room, both walls) goes straight on to the room in 3D; the dots stay a Back away.
+  const [straightOn, setStraightOn] = useState(false);
   const cancelBtn = useRef<HTMLButtonElement>(null);
   const job = useRef(0); // the latest image chosen: an answer for an earlier one is dropped
   // While the check screen is up it owns Escape (back to the dots); this sheet must not close under it.
@@ -138,6 +140,7 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
       const reading = { ...read, rooms: snapped.map((x) => x.room) };
       showRoom(reading, 0);
       setAi({ state: 'done', reading, room: 0, by: got.by, lined: snapped.map((x) => x.walls + x.openings + x.furniture) });
+      setStraightOn(reading.rooms.length === 1);
     } catch (e) {
       if (mine === job.current) setAi({ state: 'failed', why: `${(e as Error).message} Drag the dots onto the room's corners and door.` });
     }
@@ -226,6 +229,13 @@ export function PlanImport({ onImport, onClose }: { onImport: (c: ConfirmedPlan)
   }
   const problem = res && !res.ok ? res.problem : null;
   const skipped = plan?.skipped ?? [];
+
+  // Runs on the render after a clean reading, when its room has been worked out (or not: then the dots show).
+  useEffect(() => {
+    if (!straightOn) return;
+    setStraightOn(false);
+    if (plan && !reading) setChecking({ plan, prefix: `plan-${Date.now().toString(36)}-` });
+  }, [straightOn, plan, reading]);
 
   if (checking) {
     const start = previewRoom(checking.plan, checking.prefix);
