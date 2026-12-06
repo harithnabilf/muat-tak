@@ -13,7 +13,8 @@ TMP="${TMPDIR:-/tmp}/muat-tak-pages-$$"
 # Never ship secrets: API key shapes, formatted Malaysian mobile numbers, the owner's mail domain,
 # and the owner's own phone digits read from the private profile at run time (never stored here).
 BAD='AIza[0-9A-Za-z_-]{20}|sk-[A-Za-z0-9]{20}|gsk_[A-Za-z0-9]{20}|sk-or-v1-|@gmail\.com|\+60 ?1[0-9]|01[0-9]-[0-9]{3,4} ?[0-9]{4}'
-PROFILE="$ROOT/../../../profile.md"
+# Found from the main checkout, so it also works from a git worktree.
+PROFILE="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)/../../../profile.md"
 if [ -f "$PROFILE" ]; then
   OWN_DIGITS=$(grep -i '^- Phone:' "$PROFILE" | head -1 | sed -E 's/\(.*//; s/[^0-9]//g')
   [ -n "$OWN_DIGITS" ] && BAD="$BAD|$OWN_DIGITS"

@@ -11,7 +11,7 @@ set -eu
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 NAME="${READER_NAME:-muat-tak-reader}" # READER_NAME deploys a test copy beside the live one
-ENVFILE="$ROOT/../../../.env"
+ENVFILE="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)/../../../.env" # from the main checkout, so it also works from a git worktree
 if [ -f "$ENVFILE" ]; then set -a; . "$ENVFILE"; set +a; fi
 TOKEN="${CLOUDFLARE_WORKERS_TOKEN:-${CLOUDFLARE_API_TOKEN:-}}"
 : "${CLOUDFLARE_ACCOUNT_ID:?missing}" "${TOKEN:?missing CLOUDFLARE_WORKERS_TOKEN}" "${GEMINI_API_KEY:?missing}"
