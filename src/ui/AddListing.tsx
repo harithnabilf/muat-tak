@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Listing, ListingBox, Platform, Sourced } from '../data/types';
 import { fileToDataUrl, readListing, useReaderHealth } from '../reader/api';
 import { normalise } from '../reader/normalise';
+import { SAVED_LISTING } from '../reader/saved';
 import { useApp } from '../store';
 import type { Shared } from '../share/inbox';
 
@@ -70,7 +71,8 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
   const read = async () => {
     setBusy(true); setErr(null);
     try {
-      const r = await readListing({ images, text, url });
+      // The demo listing's text: its saved reading, at once and with no network.
+      const r = !images.length && text.trim() === SAVED_LISTING.text ? SAVED_LISTING : await readListing({ images, text, url });
       const n = normalise(r.raw, { provider: r.provider, model: r.model, when: TODAY, how: images.length ? 'screenshot' : 'pasted text', url });
       setD({ ...n.listing, id: `read-${Date.now().toString(36)}` });
       setProblems(n.problems);
@@ -121,13 +123,13 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
         )}
         <section className="sheet-sec">
           <h3>1. Read it from the listing</h3>
-          {health === null && <p className="small muted">Reading screenshots isn't available right now. Type the details below.</p>}
+          {health === null && <p className="small muted">Reading screenshots isn't available right now. Paste the listing text, or type the details below.</p>}
           {health === null && images.length > 0 && (
             <div className="thumbs">{images.map((src, i) => <div key={i} className="thumbimg"><img src={src} alt={`Shared screenshot ${i + 1}`} /></div>)}</div>
           )}
-          {live && (
+          {health !== 'checking' && (
             <>
-              <div className={`drop ${busy ? 'busy' : ''}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}
+              {live && <div className={`drop ${busy ? 'busy' : ''}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}
                 onPaste={(e) => { const f = [...e.clipboardData.files]; if (f.length) addFiles(f); }} tabIndex={0}>
                 {images.length === 0 ? (
                   <div className="muted">Drop or paste up to 4 screenshots of the listing (any language), or <button className="link" onClick={() => file.current?.click()}>choose files</button>.</div>
@@ -140,8 +142,8 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
                   </div>
                 )}
                 <input ref={file} type="file" accept="image/*" multiple hidden onChange={(e) => e.target.files && addFiles(e.target.files)} />
-              </div>
-              <textarea className="paste" rows={3} placeholder="…or paste the listing text" value={text} onChange={(e) => setText(e.target.value)} />
+              </div>}
+              <textarea className="paste" rows={3} placeholder={live ? '…or paste the listing text' : 'Paste the listing text'} value={text} onChange={(e) => setText(e.target.value)} />
               <input className="urlin" placeholder="Listing link (optional)" value={url} onChange={(e) => setUrl(e.target.value)} />
               <div className="row" style={{ gap: 10, marginTop: 8 }}>
                 <button className="btn primary" disabled={busy || (!images.length && !text.trim())} onClick={read}>{busy ? 'Reading…' : 'Read listing'}</button>
