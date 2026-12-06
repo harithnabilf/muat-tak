@@ -1,0 +1,50 @@
+// Which way the room faces, asked one way everywhere: stand at the door, look at the far wall, and tap the
+// direction you are facing. Eight directions are enough for the sun; the phone's compass or exact degrees
+// (one tap away) are there for the qibla, which needs more.
+import { useState } from 'react';
+import { mayHaveCompass, readCompass } from '../ar/compass';
+import type { HeadingHow } from '../data/types';
+
+const DIRS: [string, number][] = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]];
+const nearest = (h: number) => DIRS.reduce((best, d) => (Math.abs(((h - d[1] + 540) % 360) - 180) < Math.abs(((h - best[1] + 540) % 360) - 180) ? d : best));
+
+export function DirectionPicker({ heading, onChange }: { heading: number | null; onChange: (h: number, how: HeadingHow) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [typed, setTyped] = useState<string | null>(null);
+  const on = heading === null ? null : nearest(heading)[0];
+  const exact = heading !== null && heading % 45 !== 0;
+  const read = async () => {
+    setErr(''); setBusy(true);
+    try { onChange(await readCompass(), 'compass'); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
+  };
+  const commit = (t: string) => {
+    setTyped(null);
+    const v = t.trim().replace(',', '.');
+    if (v === '') return;
+    const n = /^\d+(\.\d+)?$/.test(v) ? Number(v) : NaN;
+    if (!Number.isFinite(n) || n < 0 || n >= 360) { setErr('Enter 0–359°.'); return; }
+    setErr('');
+    onChange(Math.round(n * 10) / 10, 'typed');
+  };
+  return (
+    <div className="dir-pick">
+      <p className="small muted">Stand at the door and face the far wall. Which way are you facing?</p>
+      <div className="dir-rose" role="radiogroup" aria-label="Which way you face, looking at the far wall">
+        {DIRS.map(([name, b]) => (
+          <button key={name} type="button" role="radio" aria-checked={on === name} style={{ '--a': `${b}deg` } as React.CSSProperties}
+            onClick={() => { setErr(''); onChange(b, 'typed'); }}>{name}</button>
+        ))}
+        <span className="dir-centre" aria-hidden="true">{heading === null ? '?' : exact ? `${Math.round(heading)}°` : on}</span>
+      </div>
+      <div className="row wrap dir-more">
+        {mayHaveCompass() && <button type="button" className="btn small-btn" disabled={busy} onClick={read}>{busy ? 'Hold still…' : 'Use the phone compass'}</button>}
+        <label className="dir-deg small">Exact
+          <input inputMode="decimal" aria-label="Exact compass reading, in degrees" value={typed ?? (heading === null ? '' : String(heading))}
+            onChange={(e) => setTyped(e.target.value)} onBlur={(e) => commit(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && commit((e.target as HTMLInputElement).value)} />°
+        </label>
+      </div>
+      {err && <div className="small" role="alert" style={{ color: 'var(--no)' }}>{err}</div>}
+    </div>
+  );
+}

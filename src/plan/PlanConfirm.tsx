@@ -145,8 +145,8 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
     <div className="pm pc" role="dialog" aria-modal="true" aria-label="Check the measurements">
       <header className="pm-top">
         <button ref={backBtn} className="btn" onClick={onBack}>Back</button>
-        <div className="pm-title">Check the measurements</div>
-        <button className="btn primary" disabled={issues.length > 0} onClick={confirm}>Confirm</button>
+        <div className="pm-title">Your room</div>
+        <button className="btn primary" disabled={issues.length > 0} onClick={confirm}>Use this room</button>
       </header>
       <div className="pc-body">
         <div className="pc-view">
@@ -162,7 +162,7 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
               <button aria-pressed={view === 'plan'} onClick={() => setView('plan')}>Plan</button>
             </div>
           </div>
-          <div className="small muted pc-hint">Drag a piece to move it.{view === 'plan' ? ' Distances along a wall start at the blue corner.' : ''}</div>
+          <div className="small muted pc-hint">Drag a piece to move it.</div>
         </div>
 
         <div className="pc-list">
@@ -179,10 +179,11 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
               onChange={(v) => { setR((x) => refit(x, { width: v })); mark('width'); }} />
             <Num label="Side wall, corner to corner" value={r.depth} src={source.depth} edited={edited.has('depth')} min={100} max={1500}
               onChange={(v) => { setR((x) => refit(x, { depth: v })); mark('depth'); }} />
-            <div className="small muted">Plans are often rounded{source.depth === 'drawing' && !edited.has('depth') ? ', and the side wall was worked out from the drawing' : ''}. Check tight spots with a tape.</div>
           </section>
 
-          <section className="panel">
+          <details className="panel more pc-more">
+          <summary>Doors, windows and furniture</summary>
+          <section>
             <h2>Doors</h2>
             {r.doors.map((d) => (
               <div key={d.id} className="sub-card" onFocus={() => setWall(d.wall)} onPointerDown={() => setWall(d.wall)}>
@@ -198,13 +199,12 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
                   </div>
                   {d.swingsIn && <button type="button" className="btn small-btn" onClick={() => updDoor(d.id, { hinge: d.hinge === 'start' ? 'end' : 'start' })}>Flip hinge side</button>}
                 </div>
-                <div className="small muted">Check which way it opens: plans often leave it out.</div>
               </div>
             ))}
           </section>
 
           {r.windows.length > 0 && (
-            <section className="panel">
+            <section>
               <h2>Windows</h2>
               {r.windows.map((w, i) => (
                 <div key={w.id} className="sub-card" onFocus={() => setWall(w.wall)} onPointerDown={() => setWall(w.wall)}>
@@ -221,8 +221,8 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
           )}
 
           {r.fixed.length > 0 && (
-            <section className="panel">
-              <h2>Furniture on the plan</h2>
+            <section>
+              <h2>Furniture</h2>
               {r.fixed.map((f) => (
                 <div key={f.id} className={`sub-card${sel === f.id ? ' selected' : ''}`} onPointerDown={() => { setSel(f.id); setWall(null); }} onFocus={() => setSel(f.id)}>
                   <div className="row between">
@@ -243,10 +243,9 @@ export function PlanConfirm({ start, source, notes, onBack, onConfirm }: {
             </section>
           )}
 
-          <section className="panel">
-            <button className="btn primary large pc-go" disabled={issues.length > 0} onClick={confirm}>Use these sizes</button>
-            <div className="small muted" style={{ marginTop: 8 }}>You can change anything later.</div>
-          </section>
+          </details>
+
+          <button className="btn primary large pc-go" disabled={issues.length > 0} onClick={confirm}>Use this room</button>
         </div>
       </div>
     </div>

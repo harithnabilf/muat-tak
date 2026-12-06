@@ -69,7 +69,10 @@ export function tidyReasons(reasons: string[]): string[] {
  *  nothing is, the headline alone says so. Problems the room already had are said once, quietly. */
 export function MuatList({ r }: { r: MuatResult }) {
   const tone = (t: string) => (/^Tight|only just clears|less than \d+ cm to spare/.test(t) ? 'close' : r.state === 'unknown' ? 'unknown' : 'no');
-  const reasons = tidyReasons(r.reasons);
+  // A note (the ceiling taken as a door's height because it wasn't measured) is said quietly, not as a problem.
+  const isNote = (t: string) => /is not measured/.test(t);
+  const reasons = tidyReasons(r.reasons.filter((t) => !isNote(t)));
+  const notes = r.reasons.filter(isNote);
   return (
     <>
       {reasons.length > 0 && (
@@ -77,6 +80,7 @@ export function MuatList({ r }: { r: MuatResult }) {
           {reasons.map((t) => <li key={t} className={`fit-problem ${tone(t)}`}>{t.replace(/^Tight: /, '')}</li>)}
         </ul>
       )}
+      {notes.map((t) => <p key={t} className="footnote">{t}.</p>)}
       {r.existing.length > 0 && (
         <p className="footnote">Already so before this item: {r.existing.map((x) => x[0].toLowerCase() + x.slice(1)).join('; ')}.</p>
       )}
