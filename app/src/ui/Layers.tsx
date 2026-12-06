@@ -21,40 +21,55 @@ export const ICONS = {
   fengShui: icon(<><circle cx="12" cy="12" r="9" /><path d="M12 3a4.5 4.5 0 0 1 0 9a4.5 4.5 0 0 0 0 9" /><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none" /><circle cx="12" cy="16.5" r="1.1" /></>),
   sun: icon(<><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></>),
   qibla: icon(<><circle cx="12" cy="12" r="9" /><path d="M12 5.5l2.6 6.5L12 18.5 9.4 12z" fill="currentColor" fillOpacity="0.25" /></>),
+  children: icon(<><circle cx="12" cy="4.6" r="2.4" fill="currentColor" stroke="none" /><path d="M6.5 9.8l5.5 1.4 5.5-1.4M12 11.2v4.3M12 15.5l-3.4 5M12 15.5l3.4 5" /></>),
 };
 
-type LayerId = 'wheelchair' | keyof Layers;
-const NAMES: Record<LayerId, string> = { wheelchair: 'Wheelchair', fengShui: 'Feng Shui', sun: 'Sun', qibla: 'Qibla' };
+export type LayerId = 'wheelchair' | 'children' | keyof Layers;
+export const NAMES: Record<LayerId, string> = { wheelchair: 'Wheelchair', children: 'Children', fengShui: 'Feng Shui', sun: 'Sun', qibla: 'Qibla' };
 const HINTS: Record<LayerId, string> = {
   wheelchair: 'Someone uses a wheelchair: show where it can go, the door widths and room to turn',
+  children: 'A baby or young child at home: show what can tip over, sharp corners and what a child could climb to a window',
   fengShui: 'Show Chinese Feng Shui (风水) placement tips on the room',
   sun: 'Show where the sun comes in and what gets hot',
   qibla: 'Show the qibla and a place to pray',
 };
 
 /** The layers this build offers, in order. */
-export const LAYER_IDS: LayerId[] = ['wheelchair', 'fengShui', 'sun', 'qibla'];
+export const LAYER_IDS: LayerId[] = ['wheelchair', 'children', 'fengShui', 'sun', 'qibla'];
 
-export function LayerBar() {
-  const mobility = useApp((s) => s.household.mobility), setHousehold = useApp((s) => s.setHousehold);
+/** Whether a need is switched on, and how to switch it: the wheelchair and children are the household's. */
+export function useLayer() {
+  const household = useApp((s) => s.household), setHousehold = useApp((s) => s.setHousehold);
   const layers = useApp((s) => s.layers), setLayer = useApp((s) => s.setLayer);
-  const on = (id: LayerId) => (id === 'wheelchair' ? mobility : layers[id]);
-  const flip = (id: LayerId) => (id === 'wheelchair' ? setHousehold('mobility', !mobility) : setLayer(id, !layers[id]));
+  const on = (id: LayerId) => (id === 'wheelchair' ? household.mobility : id === 'children' ? household.youngChildren : layers[id]);
+  const set = (id: LayerId, v: boolean) => (id === 'wheelchair' ? setHousehold('mobility', v) : id === 'children' ? setHousehold('youngChildren', v) : setLayer(id, v));
+  return { on, set };
+}
+
+export function LayerBar({ counts }: {
+  /** Things to fix that a switched-on need found (shown as a badge on its switch). */
+  counts?: Partial<Record<LayerId, number>>;
+}) {
+  const { on, set } = useLayer();
   return (
-    <div className="layer-bar" role="group" aria-label="Show on the room">
-      {LAYER_IDS.map((id) => (
-        <button key={id} aria-pressed={on(id)} onClick={() => flip(id)} title={HINTS[id]}>
-          {ICONS[id]}
-          <span>{NAMES[id]}</span>
-        </button>
-      ))}
+    <div className="layer-bar" role="group" aria-label="Your needs: show on the room">
+      {LAYER_IDS.map((id) => {
+        const n = on(id) ? counts?.[id] ?? 0 : 0;
+        return (
+          <button key={id} className={`layer-${id}`} aria-pressed={on(id)} onClick={() => set(id, !on(id))} title={HINTS[id]} aria-label={n ? `${NAMES[id]}, ${n} to fix` : undefined}>
+            {ICONS[id]}
+            <span>{NAMES[id]}</span>
+            {n > 0 && <b className="layer-count" aria-hidden="true">{n}</b>}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
-function CardHead({ id, children }: { id: LayerId; children?: ReactNode }) {
-  const setHousehold = useApp((s) => s.setHousehold), setLayer = useApp((s) => s.setLayer);
-  const off = () => (id === 'wheelchair' ? setHousehold('mobility', false) : setLayer(id, false));
+export function CardHead({ id, children }: { id: LayerId; children?: ReactNode }) {
+  const { set } = useLayer();
+  const off = () => set(id, false);
   return (
     <div className="layer-head">
       <span className="layer-icon">{ICONS[id]}</span>

@@ -7,7 +7,8 @@ import { create } from 'zustand';
 import type { ChatListing, ChatOutput, ChatTurn } from '../../server/chat';
 import type { Listing } from '../data/types';
 import { allListings, useApp, useHasRoom, useRoom, useThresholds } from '../store';
-import { KindIcon, StateBadge, fmtRM } from '../ui/bits';
+import { StateBadge, fmtRM } from '../ui/bits';
+import { Thumb } from '../ui/Thumb';
 import type { VerdictState } from '../verdict';
 import { askGemini, type ChatAction, ChatError } from './api';
 import { knownFits, roomFits } from './fits';
@@ -72,7 +73,7 @@ function PickCard({ listing, row, why, fit, budget, best, onOpen }: {
     <li className={`ask-pick${best ? ' best' : ''}`}>
       {best && <div className="ask-pick-tag">Best match</div>}
       <div className="ask-pick-main">
-        <span className="thumb" aria-hidden="true"><KindIcon kind={listing.kind} /></span>
+        <span className="thumb pic" aria-hidden="true"><Thumb l={listing} size={56} /></span>
         <div className="ask-pick-text">
           <div className="t1">{listing.titleEn}</div>
           <div className="t2">{price} · {sizeText(listing)}</div>

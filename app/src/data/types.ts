@@ -91,6 +91,10 @@ export interface FixedItem {
   frontDoors?: { width: number; count: number };
   kind: FixedKind;
   colour?: string;
+  /** Only on a listing kept in the room (worked out, never saved in the room): which listing it is, and
+   *  its Hi3D model to draw. */
+  listingId?: string;
+  glb?: string;
 }
 
 /** How the room's direction was found: the phone's compass, a reading typed from a compass app, or the
