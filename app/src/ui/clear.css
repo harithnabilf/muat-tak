@@ -31,3 +31,8 @@
 /* The bar over the room: a tip until the first move, then just the tools. */
 .stage-hint { padding: 0 8px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
 .stage-bar .sel-name { font-weight: 600; }
+
+/* Labels in the 3D room: the app's own type, and out of the way while a piece is being moved (the colours on
+   the floor still show what is tight), back as soon as it is dropped. */
+.label3d { font-family: inherit; font-weight: 600; font-size: 12.5px; letter-spacing: -0.01em; transition: opacity 0.15s ease; }
+.room-canvas.dragging .label3d { opacity: 0; }

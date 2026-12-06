@@ -93,7 +93,8 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     ...childFind.flatMap((f) => f.marks),
     ...findings.flatMap((f) => f.marks),
     ...(sun ? sunMarks(room, sun) : []),
-    ...(qibla || sunOnLayer ? compassMarks(room) : []),
+    // One letter is enough to read the compass by: north.
+    ...(qibla || sunOnLayer ? compassMarks(room).filter((m) => m.kind === 'note' && m.label === 'N') : []),
     ...(qibla ? qiblaMarks(room, v.muat, v.placed) : []),
   ], [mobility, room, v.muat, v.placed, findings, qibla, sun, sunOnLayer, childFind]);
   // Out of the afternoon sun: the best spot, with every bit of sun on the item counted against it.
@@ -246,7 +247,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
         {view === 'muat' && (
           <>
             <section className="panel verdict">
-              <h2 className={`sec-h ${v.muatState}`}>{v.muat.headline}</h2>
+              <h2 className={`sec-h ${v.muatState}`}>{v.muatState === 'no' ? v.muat.headline.replace(/^Fits, but (\w)/, (_, c: string) => c.toUpperCase()).replace(/^Doesn't fit here: it overlaps (.+)$/, 'Overlaps the $1') : v.muat.headline}</h2>
               <MuatList r={v.muat} />
               {mismatch && proportions && <p className="small warn">The 3D model's shape doesn't match the listed size. Check you picked the right variant.</p>}
             </section>

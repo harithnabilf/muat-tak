@@ -50,15 +50,31 @@ function Boxes({ l }: { l: Listing }) {
   );
 }
 
+const andList = (xs: string[]) => (xs.length < 2 ? xs[0] : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+
+/** The reasons, said once each: walkways with the same problem in one line, a wardrobe's two doors as one. */
+export function tidyReasons(reasons: string[]): string[] {
+  const out: string[] = [], ways = new Map<string, string[]>(), doors = new Map<string, number>();
+  for (const t of reasons) {
+    const w = t.match(/^(No way through|Only \d+ cm of walkway|Tight: \d+ cm of walkway) to (?:the )?(.+)$/);
+    if (w) { if (!ways.has(w[1])) { ways.set(w[1], []); out.push(w[1]); } ways.get(w[1])!.push(w[2]); continue; }
+    const d = t.match(/^(.+?) (?:opens only \d+°|only just clears)/);
+    if (d) { const k = `${d[1]}${/only just clears/.test(t) ? ' only just clears' : " can't open fully"}`; doors.set(k, (doors.get(k) ?? 0) + 1); if (!out.includes(k)) out.push(k); continue; }
+    out.push(t);
+  }
+  return out.map((k) => (ways.has(k) ? `${k} to the ${andList(ways.get(k)!)}` : doors.get(k)! > 1 ? k.replace(/ door /, ' doors ') : k));
+}
+
 /** Room fit, as Apple's apps report status: people expect it to fit, so only what is wrong is listed. When
  *  nothing is, the headline alone says so. Problems the room already had are said once, quietly. */
 export function MuatList({ r }: { r: MuatResult }) {
   const tone = (t: string) => (/^Tight|only just clears|less than \d+ cm to spare/.test(t) ? 'close' : r.state === 'unknown' ? 'unknown' : 'no');
+  const reasons = tidyReasons(r.reasons);
   return (
     <>
-      {r.reasons.length > 0 && (
+      {reasons.length > 0 && (
         <ul className="fit-problems">
-          {r.reasons.map((t) => <li key={t} className={`fit-problem ${tone(t)}`}>{t.replace(/^Tight: /, '')}</li>)}
+          {reasons.map((t) => <li key={t} className={`fit-problem ${tone(t)}`}>{t.replace(/^Tight: /, '')}</li>)}
         </ul>
       )}
       {r.existing.length > 0 && (

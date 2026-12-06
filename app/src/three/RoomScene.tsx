@@ -19,7 +19,7 @@ import { planks, StudioLight } from './look';
 const V = (x: number, y: number, h = 0) => new THREE.Vector3(x, h, -y);
 const rotY = (rot: number) => (rot * Math.PI) / 180 + Math.PI;
 
-function SwingArc({ s, maxAngle }: { s: Swing; maxAngle: number }) {
+function SwingArc({ s, maxAngle, label = true }: { s: Swing; maxAngle: number; label?: boolean }) {
   const blocked = maxAngle < 90;
   const pts = useMemo(() => {
     const out: THREE.Vector3[] = [V(s.hinge[0], s.hinge[1], 0.6)];
@@ -50,8 +50,8 @@ function SwingArc({ s, maxAngle }: { s: Swing; maxAngle: number }) {
         <boxGeometry args={[s.width, 200, 3]} />
         <meshStandardMaterial color={blocked ? '#ffb3ad' : '#f2efe9'} transparent opacity={s.owner ? 0 : 0.9} />
       </mesh>
-      {blocked && (
-        <Label3D position={[leafEnd.x, 20, leafEnd.z]} className="label3d red">{s.owner ? 'Door' : 'Room door'} opens only {maxAngle}°</Label3D>
+      {blocked && label && (
+        <Label3D position={[leafEnd.x, 20, leafEnd.z]} className="label3d red">{s.owner ? 'Doors blocked' : 'Door blocked'}</Label3D>
       )}
     </group>
   );
@@ -106,7 +106,6 @@ function Walls({ room }: { room: Room }) {
         return (
           <group key={win.id}>
             <mesh position={[cx, H + 4, -cy]} rotation-y={Math.atan2(ty, tx)}><boxGeometry args={[win.width, 8, 8]} /><meshStandardMaterial color="#9fd0ff" transparent opacity={0.8} /></mesh>
-            <Label3D position={[cx, H + 24, -cy]} className="label3d">Window</Label3D>
           </group>
         );
       })}
@@ -211,6 +210,8 @@ function DragRig({ drag, groups, pull, onLand, onEnd }: {
       if (!drag.moved) {
         if (Math.hypot(ev.clientX - drag.at[0], ev.clientY - drag.at[1]) < (drag.touch ? DRAG_START_TOUCH_PX : DRAG_START_PX)) return;
         drag.moved = true;
+        // Labels step aside at once while the piece moves (the render that sets the class may come later).
+        gl.domElement.closest('.room-canvas')?.classList.add('dragging');
       }
       const r = gl.domElement.getBoundingClientRect();
       ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
@@ -238,6 +239,7 @@ function DragRig({ drag, groups, pull, onLand, onEnd }: {
     const end = (ev: PointerEvent) => {
       if (ev.pointerId !== drag.pointerId) return;
       settle();
+      gl.domElement.closest('.room-canvas')?.classList.remove('dragging');
       cb.current.onEnd();
     };
     window.addEventListener('pointermove', move);
@@ -245,6 +247,7 @@ function DragRig({ drag, groups, pull, onLand, onEnd }: {
     window.addEventListener('pointercancel', end);
     return () => {
       settle();
+      gl.domElement.closest('.room-canvas')?.classList.remove('dragging');
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
@@ -285,9 +288,7 @@ function pinchGroups(walkways: Walkway[]): { w: Walkway; text: string }[] {
   }
   return [...groups.entries()].map(([k, g]) => {
     const w = g.reduce((a, b) => ((b.width ?? 0) < (a.width ?? 0) ? b : a));
-    if (k === 'door') return { w, text: `Door lets through ${w.width} cm` };
-    const names = g.map((x) => x.target.replace(/^the /, ''));
-    return { w, text: `${w.width} cm to ${names.length <= 2 ? names.join(' and ') : `${names[0]}, ${names[1]} +${names.length - 2}`}` };
+    return { w, text: k === 'door' ? `Door ${w.width} cm` : `${w.width} cm` };
   });
 }
 
@@ -371,15 +372,20 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
           <group key={f.id} ref={groupRef(f.id)} position={[f.x, 0, -f.y]} rotation-y={rotY(f.rot)} onPointerDown={onDown(f.id)} {...hoverProps(f.id)}>
             <Furniture kind={f.kind} l={f.l} w={f.w} h={f.h} colour={f.colour} glb={f.glb} boxColour={sel ? SELECT_BLUE : '#86868b'} />
             {sel && <SelectRing l={f.l} w={f.w} />}
-            <Label3D position={[0, f.h + 16, 0]} className={`label3d ${sel ? 'sel' : ''}`}>{f.label}</Label3D>
+            {(sel || hover === f.id) && <Label3D position={[0, f.h + 16, 0]} className={`label3d ${sel ? 'sel' : ''}`}>{f.label}</Label3D>}
           </group>
         );
       })}
-      {swings.map((s) => <SwingArc key={s.id} s={s} maxAngle={result.swings.find((r) => r.swing.id === s.id)?.maxAngle ?? 90} />)}
+      {swings.map((s) => {
+        // A wardrobe's doors are one problem: only the first of them that is blocked gets the label.
+        const blocked = (x: typeof s) => (result.swings.find((r) => r.swing.id === x.id)?.maxAngle ?? 90) < 90;
+        const label = !s.owner || swings.find((x) => x.owner === s.owner && blocked(x)) === s;
+        return <SwingArc key={s.id} s={s} label={label} maxAngle={result.swings.find((r) => r.swing.id === s.id)?.maxAngle ?? 90} />;
+      })}
       {result.prayer?.spot && (
         <group>
           <PrayerMat spot={result.prayer.spot} tight={result.prayer.state === 'close'} />
-          <Label3D position={[result.prayer.spot.x, 14, -result.prayer.spot.y]} className={`label3d ${result.prayer.state === 'close' ? 'amber' : 'green'}`}>Prayer spot · faces the qibla you set</Label3D>
+          <Label3D position={[result.prayer.spot.x, 14, -result.prayer.spot.y]} className={`label3d ${result.prayer.state === 'close' ? 'amber' : 'green'}`}>Prayer spot</Label3D>
         </group>
       )}
       {item && (
@@ -388,10 +394,10 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
             <Furniture kind={itemKind} l={item.l} w={item.w} h={item.h} colour={itemColour} glb={itemGlb} boxColour={bad ? '#d70015' : selected === NEW_ITEM ? SELECT_BLUE : '#1d1d1f'} onProportions={onProportions} />
           </group>
           {selected === NEW_ITEM && <SelectRing l={item.l} w={item.w} />}
-          <Label3D position={[0, item.h + 22, 0]} className={`label3d ${bad ? 'red' : selected === NEW_ITEM ? 'sel' : ''}`}>{item.label} · {Math.round(item.l)} × {Math.round(item.w)} cm</Label3D>
+          <Label3D position={[0, item.h + 22, 0]} className={`label3d ${bad ? 'red' : selected === NEW_ITEM ? 'sel' : ''}`}>{bad ? 'Overlaps' : selected === NEW_ITEM ? `${item.label} · ${Math.round(item.l)} × ${Math.round(item.w)} cm` : item.label}</Label3D>
         </group>
       )}
-      {pinchGroups(result.walkways.filter((w) => w.pinch && w.width !== null && (w === result.narrowest || w.state !== 'green'))).map(({ w, text }) => (
+      {pinchGroups(result.walkways.filter((w) => w.pinch && w.width !== null && w.state !== 'green')).map(({ w, text }) => (
         <WalkwayMark key={w.target} pinch={w.pinch!} state={w.state} text={text} rects={rects} room={room} />
       ))}
       {marks && marks.length > 0 && <Marks marks={marks} />}
