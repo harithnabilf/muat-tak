@@ -28,7 +28,6 @@ export function ListingCard({ l }: { l: Listing }) {
         </div>
       </div>
       <h2 className="product-title">{l.titleEn}</h2>
-      {l.titleOriginal !== l.titleEn && <div className="product-sub" lang={l.platform === 'taobao' ? 'zh' : undefined}>{l.titleOriginal}</div>}
       <dl className="facts">
         <div>
           <dt>Price</dt>
@@ -119,7 +118,7 @@ export function CostCard({ c, listing }: { c: CostResult; listing: Listing }) {
   const [copied, setCopied] = useState<number | null>(null);
   return (
     <div className="panel">
-      <h2 className="sec-h"><strong>Berbaloi.</strong> {c.isSubtotal ? 'What it costs so far' : 'Delivered to your floor'}</h2>
+      <h2 className="sec-h"><strong>Cost.</strong> {c.isSubtotal ? 'What it costs so far' : 'Delivered to your floor'}</h2>
       <table className="cost">
         <tbody>
           {c.lines.map((x) => (
@@ -157,9 +156,8 @@ export function CostCard({ c, listing }: { c: CostResult; listing: Listing }) {
           <div className="small muted">Ask the seller</div>
           {c.sellerQuestions.map((q, i) => (
             <div key={i} className="question">
-              <div className="orig" lang={/[一-鿿]/.test(q.original) ? 'zh' : undefined}>{q.original}</div>
-              {q.en !== q.original && <div className="en">{q.en}</div>}
-              <button className="btn small-btn" style={{ marginTop: 8 }} onClick={() => { navigator.clipboard?.writeText(q.original); setCopied(i); }}>{copied === i ? 'Copied' : 'Copy'}</button>
+              <div className="orig">{q.en}</div>
+              <button className="btn small-btn" style={{ marginTop: 8 }} onClick={() => { navigator.clipboard?.writeText(q.en); setCopied(i); }}>{copied === i ? 'Copied' : 'Copy'}</button>
             </div>
           ))}
         </div>
