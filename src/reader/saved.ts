@@ -1,8 +1,10 @@
-// One listing's text and what the reader made of it, saved so pasting exactly this text reads at once and
-// with no network (as the sample floor plan's reading is saved): the listing used in the demo. Kept exactly
+// One listing's text and what the reader made of it, saved so pasting exactly this text, or dropping exactly
+// its screenshot (public/listings/demo-wardrobe.png, which shows the same text), reads at once and with no
+// network (as the sample floor plan's reading is saved): the listing used in the demo. Kept exactly
 // as the live reader returned it on 6 Dec 2026; it goes through the same checks as a live reading.
 export const SAVED_LISTING = {
   text: 'Almari Pakaian 2 Pintu Kayu Moden - RM189. Saiz: 80cm (P) x 50cm (L) x 180cm (T). Perlu pasang sendiri (DIY). Penghantaran percuma Lembah Klang sahaja.',
+  image: 'listings/demo-wardrobe.png',
   provider: 'Gemini',
   model: 'gemini-flash-lite-latest',
   raw: {

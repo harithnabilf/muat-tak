@@ -15,6 +15,18 @@ const typed = (v: number | null, prev: Sourced<number>): Sourced<number> =>
   v === null ? { value: null, status: 'unknown', source: 'Not stated' }
     : v === prev.value ? prev
       : { value: v, status: 'stated', source: prev.source?.startsWith('Read by') ? `Corrected by you, ${TODAY}` : `Typed in from the listing, ${TODAY}` };
+/** Is this picture the demo listing's own screenshot, byte for byte? */
+async function isSavedShot(f: Blob): Promise<boolean> {
+  try {
+    const r = await fetch(`${import.meta.env.BASE_URL}${SAVED_LISTING.image}`);
+    if (!r.ok) return false;
+    const a = new Uint8Array(await r.arrayBuffer());
+    if (a.length !== f.size) return false;
+    const b = new Uint8Array(await f.arrayBuffer());
+    return a.every((x, i) => x === b[i]);
+  } catch { return false; }
+}
+
 const blankBox = (label = 'Box 1'): ListingBox => ({ label, l: unknownN(), w: unknownN(), h: unknownN(), kg: unknownN(), count: 1 });
 
 function blank(): Listing {
@@ -55,6 +67,7 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
   const file = useRef<HTMLInputElement>(null);
   const live = health !== 'checking' && health !== null;
   const autoRead = useRef(false);
+  const savedShots = useRef(new Set<string>()); // the demo listing's own screenshot, as added
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -64,15 +77,21 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
 
   const addFiles = async (files: FileList | File[]) => {
     const imgs = [...files].filter((f) => f.type.startsWith('image/')).slice(0, 4 - images.length);
-    const urls = await Promise.all(imgs.map((f) => fileToDataUrl(f)));
+    const urls = await Promise.all(imgs.map(async (f) => {
+      const u = await fileToDataUrl(f);
+      if (await isSavedShot(f)) savedShots.current.add(u);
+      return u;
+    }));
     setImages((x) => [...x, ...urls].slice(0, 4));
   };
 
   const read = async () => {
     setBusy(true); setErr(null);
     try {
-      // The demo listing's text: its saved reading, at once and with no network.
-      const r = !images.length && text.trim() === SAVED_LISTING.text ? SAVED_LISTING : await readListing({ images, text, url });
+      // The demo listing's text or screenshot: its saved reading, at once and with no network.
+      const saved = images.length ? images.every((u) => savedShots.current.has(u)) && (!text.trim() || text.trim() === SAVED_LISTING.text) : text.trim() === SAVED_LISTING.text;
+      // A moment of "Reading…", as a live read shows, so the saved one doesn't flash past.
+      const r = saved ? await new Promise<typeof SAVED_LISTING>((ok) => setTimeout(() => ok(SAVED_LISTING), 900)) : await readListing({ images, text, url });
       const n = normalise(r.raw, { provider: r.provider, model: r.model, when: TODAY, how: images.length ? 'screenshot' : 'pasted text', url });
       setD({ ...n.listing, id: `read-${Date.now().toString(36)}` });
       setProblems(n.problems);
