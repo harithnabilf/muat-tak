@@ -47,6 +47,10 @@ interface AppState {
   selectExample: (id: ExampleId) => void;
   /** The needs switched on in the user's own rooms, put aside while an example shows its household's. */
   ownNeeds: { household: AppState['household']; layers: Layers } | null;
+  /** Rooms made during a demo (#/demo): the next demo takes them away again. */
+  demoRooms: string[];
+  /** #/demo: back to how a demo starts (no demo room, the examples as they come, no needs on). */
+  startDemo: () => void;
   /** Furniture moved in the example room (it is not the user's room, so it is never saved as theirs). */
   exampleMoves: Record<string, FixedMove>;
   /** Furniture taken out of the example room. */
@@ -122,10 +126,19 @@ export function sameShape(a: Room, b: Room): boolean {
   return shape(a) === shape(b);
 }
 
-/** Back from an example to your own room: the needs you had switched on there. */
-const ownNeedsBack = (s: AppState): Partial<AppState> => (s.ownNeeds ? { household: s.ownNeeds.household, layers: s.ownNeeds.layers, ownNeeds: null } : {});
+/** Back from an example to your own room: the needs you had switched on there, or none (an example's
+ *  household is the example's, not yours). */
+const ownNeedsBack = (s: AppState): Partial<AppState> => ({
+  household: s.ownNeeds?.household ?? { youngChildren: false, mobility: false },
+  layers: s.ownNeeds?.layers ?? { fengShui: false, sun: false, qibla: false },
+  ownNeeds: null,
+});
 
-type Saved = Pick<AppState, 'household' | 'layers' | 'ownNeeds' | 'listingId' | 'positions' | 'rooms' | 'roomId' | 'exampleId' | 'exampleMoves' | 'exampleRemoved' | 'inRoom' | 'tolerance' | 'ikeaZone' | 'includeAssembly' | 'extraListings'>;
+/** This tab is running a demo (opened at #/demo). */
+const DEMO = 'mt-demo';
+const inDemo = () => { try { return sessionStorage.getItem(DEMO) === '1'; } catch { return false; } };
+
+type Saved = Pick<AppState, 'household' | 'layers' | 'ownNeeds' | 'demoRooms' | 'listingId' | 'positions' | 'rooms' | 'roomId' | 'exampleId' | 'exampleMoves' | 'exampleRemoved' | 'inRoom' | 'tolerance' | 'ikeaZone' | 'includeAssembly' | 'extraListings'>;
 
 /** Storage written before version 1 kept one room (`room`) and one set of placements for it. Bring it
  * into the list of rooms, keeping that room and where things were placed in it (or in the example room). */
@@ -150,6 +163,18 @@ export const useApp = create<AppState>()(
       household: { youngChildren: false, mobility: false },
       layers: { fengShui: false, sun: false, qibla: false },
       ownNeeds: null,
+      demoRooms: [],
+      startDemo: () => set((s) => {
+        try { sessionStorage.setItem(DEMO, '1'); localStorage.removeItem('mt-touched'); } catch { /* private mode */ }
+        const gone = new Set([...s.demoRooms, EXAMPLE_KEY]);
+        const keep = <T,>(rec: Record<string, T>) => Object.fromEntries(Object.entries(rec).filter(([k]) => !gone.has(k)));
+        return {
+          rooms: s.rooms.filter((r) => !gone.has(r.id)), demoRooms: [], positions: keep(s.positions), inRoom: keep(s.inRoom),
+          roomId: null, exampleId: 'single', exampleMoves: {}, exampleRemoved: [], undo: null,
+          household: { youngChildren: false, mobility: false }, layers: { fengShui: false, sun: false, qibla: false }, ownNeeds: null,
+          listingId: LISTINGS[0].id, view: 'muat', ikeaZone: 'A', includeAssembly: false,
+        };
+      }),
       setLayer: (layer, on) => set((s) => ({ layers: { ...s.layers, [layer]: on } })),
       setHousehold: (option, enabled) => set(s => ({ household: { ...s.household, [option]: enabled } })),
       listingId: LISTINGS[0].id,
@@ -174,10 +199,13 @@ export const useApp = create<AppState>()(
       }),
       // A room whose walls, doors, windows or furniture changed invalidates where things were placed in it
       // (and only in it). A new name, direction or place to pray keeps them.
-      saveRoom: (r) => set((s) => {
-        const old = s.rooms.find((x) => x.id === r.id);
+      saveRoom: (made) => set((s) => {
+        const old = s.rooms.find((x) => x.id === made.id);
+        // A room made in a demo: up four floors with no lift, so Cost has the stairs to show, and a usual ceiling.
+        const demo = !old && inDemo();
+        const r = demo ? { ...made, floor: made.floor ?? 4, hasLift: made.hasLift ?? false, ceiling: made.ceiling ?? 270 } : made;
         const keep = !!old && sameShape(old, r);
-        return { rooms: old ? s.rooms.map((x) => (x.id === r.id ? r : x)) : [...s.rooms, r], roomId: r.id, positions: keep ? s.positions : without(s.positions, r.id), ...(s.roomId === null ? ownNeedsBack(s) : {}) };
+        return { rooms: old ? s.rooms.map((x) => (x.id === r.id ? r : x)) : [...s.rooms, r], roomId: r.id, positions: keep ? s.positions : without(s.positions, r.id), ...(s.roomId === null ? ownNeedsBack(s) : {}), ...(demo ? { demoRooms: [...s.demoRooms, r.id] } : {}) };
       }),
       selectRoom: (id) => set((s) => {
         const roomId = id !== null && s.rooms.some((r) => r.id === id) ? id : null;
@@ -254,7 +282,7 @@ export const useApp = create<AppState>()(
       name: 'muat-tak-v2',
       version: 1,
       migrate: (old, version) => migrateSaved(old, version) as AppState,
-      partialize: (s): Saved => ({ household: s.household, layers: s.layers, ownNeeds: s.ownNeeds, listingId: s.listingId, positions: s.positions, rooms: s.rooms, roomId: s.roomId, exampleId: s.exampleId, exampleMoves: s.exampleMoves, exampleRemoved: s.exampleRemoved, inRoom: s.inRoom, tolerance: s.tolerance, ikeaZone: s.ikeaZone, includeAssembly: s.includeAssembly, extraListings: s.extraListings }),
+      partialize: (s): Saved => ({ household: s.household, layers: s.layers, ownNeeds: s.ownNeeds, demoRooms: s.demoRooms, listingId: s.listingId, positions: s.positions, rooms: s.rooms, roomId: s.roomId, exampleId: s.exampleId, exampleMoves: s.exampleMoves, exampleRemoved: s.exampleRemoved, inRoom: s.inRoom, tolerance: s.tolerance, ikeaZone: s.ikeaZone, includeAssembly: s.includeAssembly, extraListings: s.extraListings }),
     },
   ),
 );
