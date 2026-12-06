@@ -10,7 +10,8 @@ import { ModelsPage } from './ui/Models';
 import { RoomEditor, SharedRoom } from './ui/RoomEditor';
 import { AccountButton, SignIn } from './ui/SignIn';
 import { Logo } from './ui/brand';
-import { Rail } from './ui/Rail';
+import { Rail, railGroups } from './ui/Rail';
+import { ItemSheet } from './ui/Item3D';
 import { RoomMenu } from './ui/RoomMenu';
 import { GetApp } from './share/GetApp';
 import { SharedIn } from './share/SharedIn';
@@ -36,11 +37,14 @@ export default function App() {
   const [addingAt, setAddingAt] = useState<string | null>(null);
   const [browsingAt, setBrowsingAt] = useState<string | null>(null);
   const [askingAt, setAskingAt] = useState<string | null>(null);
+  // The rail listing open in 3D, if any, and the page it was opened on.
+  const [viewingAt, setViewingAt] = useState<{ at: string; id: string } | null>(null);
   const adding = addingAt === hash, browsing = browsingAt === hash, asking = askingAt === hash;
   // The rail keeps the hand-read listings, any you added, the catalogue item you picked and the ones in your room.
   const kept = useApp((s) => s.inRoom[roomKey(s)]);
   const picked = CATALOG.filter((l) => l.id === listing.id || kept?.includes(l.id));
   const rail = [...picked, ...LISTINGS, ...extraListings];
+  const viewing = viewingAt?.at === hash ? rail.find((l) => l.id === viewingAt.id) : undefined;
 
   useEffect(() => {
     const m = hash.match(/^#\/(muat|berbaloi)(?:\/([\w-]+))?/);
@@ -65,7 +69,11 @@ export default function App() {
           <AccountButton />
         </div>
       </header>
-      <Rail items={rail} activeId={listing.id} kept={kept} onPick={setListing} onBrowse={() => setBrowsingAt(hash)} onAdd={() => setAddingAt(hash)} catalogCount={CATALOG.length} onAsk={() => setAskingAt(hash)} />
+      <Rail items={rail} activeId={listing.id} kept={kept} onPick={setListing} onView={(id) => setViewingAt({ at: hash, id })} onBrowse={() => setBrowsingAt(hash)} onAdd={() => setAddingAt(hash)} catalogCount={CATALOG.length} onAsk={() => setAskingAt(hash)} />
+      {viewing && (
+        <ItemSheet groups={railGroups(rail)} l={viewing} activeId={listing.id} kept={kept}
+          onStep={(id) => setViewingAt({ at: hash, id })} onPick={(id) => { setListing(id); setViewingAt(null); }} onClose={() => setViewingAt(null)} />
+      )}
       {adding && <AddListing onClose={() => setAddingAt(null)} />}
       {browsing && <Catalogue onClose={() => setBrowsingAt(null)} />}
       {asking && <AskGemini onClose={() => setAskingAt(null)} onBrowse={() => { setAskingAt(null); setBrowsingAt(hash); }} />}
