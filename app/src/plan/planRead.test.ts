@@ -3,6 +3,7 @@ import { arrangeRoom, type ArrangePiece } from '../muat/arrange';
 import { evaluateRoom, footprint, WHEELCHAIR_WALKWAY } from '../muat/roomChecks';
 import type { P } from '../photo/plane';
 import { validRoom } from '../data/roomShare';
+import type { FixedItem } from '../data/types';
 import { parseLength, pieceFromRect, planToRoom, previewRoom } from './planGeom';
 import { normalisePlan, openingFromBox, roomNameFromPlan, seedFromReading } from './planRead';
 import { SAMPLE_PLAN } from './samplePlan';
@@ -75,8 +76,12 @@ describe('Reading a floor plan', () => {
     expect(out.stuck).toEqual([]);
     expect(out.narrowest).toBeGreaterThanOrEqual(WHEELCHAIR_WALKWAY.green);
     expect(out.notes.join(' ')).toMatch(/Room to turn a wheelchair round/);
-    const after = { ...made, fixed: made.fixed.map((f) => ({ ...f, ...out.moves[f.id] })) };
+    // Every piece where Arrange put it, the sofa too: the door opens fully and nothing overlaps.
+    const after = { ...made, fixed: [...made.fixed, { ...sofa, x: 0, y: 0, rot: 0 } as FixedItem].map((f) => ({ ...f, ...out.moves[f.id] })) };
+    expect(out.moves.sofa).toBeDefined();
     expect(evaluateRoom(after, null).swings.every((s) => s.maxAngle >= 90)).toBe(true);
+    const rects = after.fixed.map(footprint);
+    for (const a of rects) for (const b of rects) if (a !== b) expect(a.x0 < b.x1 - 0.01 && b.x0 < a.x1 - 0.01 && a.y0 < b.y1 - 0.01 && b.y0 < a.y1 - 0.01).toBe(false);
   });
 
   it("names the room as the plan does, in sentence case, but not when it only says 'Room'", () => {
