@@ -17,7 +17,7 @@ import { NEW_ITEM, RoomScene } from '../three/RoomScene';
 import { activeRoom, roomKey, useApp, usePositions, useThresholds, withMoves, type Pos } from '../store';
 import { EXAMPLE_ROOM } from '../data/fixtures';
 import type { Options, VerdictState } from '../verdict';
-import { CostBadge, StateBadge, fmtRM } from './bits';
+import { StateBadge, fmtRM } from './bits';
 import { CostCard, ListingCard, MuatList } from './Panels';
 
 /** Where a listing was placed in the room being looked at, read when it is needed (not on every render). */
@@ -145,7 +145,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     return () => window.removeEventListener('keydown', on);
   }, []);
 
-  const costText = v.cost ? (v.cost.isSubtotal ? 'Some fees unknown' : 'Delivered') : undefined;
+  const costText = v.cost ? (v.cost.isSubtotal ? 'So far: some fees unknown' : 'Delivered to your floor') : undefined;
   const costSub = v.cost ? `${fmtRM(v.cost.known)}${v.cost.isSubtotal ? ' +' : ''}` : undefined;
   const mismatch = proportions && (Math.abs(proportions.l - 1) > 0.12 || Math.abs(proportions.w - 1) > 0.12 || Math.abs(proportions.h - 1) > 0.12);
 
@@ -174,12 +174,12 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
         <ListingCard l={listing} />
         <div className="tiles two" role="group" aria-label="Verdicts">
           <Tile word="Muat" gloss="fits" state={v.muatState} active={view === 'muat'} onClick={() => setView('muat')} />
-          <Tile word="Berbaloi" gloss="worth it" state={null} badge={v.cost && costText ? <CostBadge subtotal={v.cost.isSubtotal} text={costText} /> : undefined} sub={costSub} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
+          <Tile word="Berbaloi" gloss="worth it" state={null} badge={v.cost ? <><div className="tile-sub">{costSub}</div><div className="tile-note">{costText}</div></> : undefined} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
         </div>
         {view === 'muat' && (
           <>
             <section className="panel verdict">
-              <h2 className="sec-h"><strong>Muat.</strong> {v.muat.headline}</h2>
+              <h2 className={`sec-h ${v.muatState}`}><strong>Muat.</strong> {v.muat.headline}</h2>
               {v.muat.reasons.length > 0 && <div className="reasons">{v.muat.reasons.map((r) => <p key={r}>{r}</p>)}</div>}
               <MuatList r={v.muat} thresholds={v.thresholds} />
               {mismatch && proportions && <p className="small warn">The 3D model's shape doesn't match the listed size. Check you picked the right variant.</p>}
