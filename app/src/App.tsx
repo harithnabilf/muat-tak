@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { allListings, roomKey, useApp, useOptions, useRoom, type View } from './store';
-import { AskGemini } from './chat/AskGemini';
+import { AskGemini, SparkIcon } from './chat/AskGemini';
 import { AddListing } from './ui/AddListing';
 import { Catalogue } from './ui/Catalogue';
 import { CATALOG } from './data/catalog';
@@ -62,15 +62,15 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <a className="logo-link" href="#/"><Logo height={24} /><small>Will it fit?</small></a>
+        <a className="logo-link" href="#/"><Logo height={24} /></a>
         <div className="right">
-          <a className="nav-link" href="#/models">3D models</a>
+          <button className="btn ask-btn" onClick={() => setAskingAt(hash)} aria-label="Ask Muat Tak?"><SparkIcon size={16} /><span className="ask-text">Ask Muat Tak?</span></button>
           <RoomMenu />
           {!hasRooms && <a className="btn primary" href="#/room">Create your room</a>}
           <AccountButton />
         </div>
       </header>
-      <Rail items={rail} activeId={listing.id} kept={kept} onPick={setListing} onView={(id) => setViewingAt({ at: hash, id })} onBrowse={() => setBrowsingAt(hash)} onAdd={() => setAddingAt(hash)} catalogCount={CATALOG.length} onAsk={() => setAskingAt(hash)} />
+      <Rail items={rail} activeId={listing.id} kept={kept} onPick={setListing} onView={(id) => setViewingAt({ at: hash, id })} onBrowse={() => setBrowsingAt(hash)} onAdd={() => setAddingAt(hash)} catalogCount={CATALOG.length} />
       {viewing && (
         <ItemSheet groups={railGroups(rail)} l={viewing} activeId={listing.id} kept={kept}
           onStep={(id) => setViewingAt({ at: hash, id })} onPick={(id) => { setListing(id); setViewingAt(null); }} onClose={() => setViewingAt(null)} />

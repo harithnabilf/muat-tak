@@ -50,3 +50,57 @@
 @media (max-width: 575.98px) {
   .example-switch { top: 10px; left: 10px; right: 10px; justify-content: space-between; }
 }
+
+/* The listings: category tabs, then the chosen category's items, all in view (no sideways scrolling on a
+   computer). */
+.shelf { background: var(--bg); border-bottom: 1px solid var(--line-2); padding: 10px 20px 12px; min-width: 0; }
+.shelf-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.shelf-tab {
+  min-height: 32px; padding: 0 14px; border: 0; border-radius: 99px; background: none; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-2); transition: background 0.2s, color 0.2s;
+}
+.shelf-tab:hover { color: var(--ink); background: rgba(0, 0, 0, 0.04); }
+.shelf-tab[aria-selected='true'] { color: #fff; background: var(--ink); }
+.shelf-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.shelf-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-height: 112px; }
+.shelf-item { position: relative; }
+.shelf-pick, .shelf-action {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; width: 150px; padding: 8px 6px 8px;
+  border: 0; border-radius: 14px; background: none; cursor: pointer; font: inherit; color: var(--ink); text-align: center;
+  transition: background 0.2s;
+}
+.shelf-pick:hover, .shelf-action:hover { background: rgba(0, 0, 0, 0.04); }
+.shelf-pick[aria-pressed='true'] { background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.shelf-pick:focus-visible, .shelf-action:focus-visible, .shelf-3d:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.shelf-pic { position: relative; display: grid; place-items: center; width: 64px; height: 52px; margin-bottom: 2px; }
+.shelf-pic img { width: 64px; height: 52px; object-fit: contain; }
+.shelf-pic.pair img { width: 40px; height: 40px; }
+.shelf-pic.pair { display: flex; gap: 0; }
+.shelf-pic.plus { font-size: 30px; font-weight: 300; color: var(--gold); }
+.shelf-pic .kept-dot { position: absolute; right: -4px; top: -2px; }
+.shelf-name { font-size: 12.5px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.shelf-price { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.shelf-3d {
+  position: absolute; top: 8px; right: 12px; height: 20px; padding: 0 7px; border: 0; border-radius: 99px; cursor: pointer;
+  font: inherit; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; color: var(--ink); background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 1px var(--line-2); opacity: 0; transition: opacity 0.2s, background 0.2s, color 0.2s;
+}
+.shelf-item:hover .shelf-3d, .shelf-item.on .shelf-3d, .shelf-3d:focus-visible { opacity: 1; }
+.shelf-3d:hover { background: var(--ink); color: #fff; }
+@media (hover: none) { .shelf-3d { opacity: 1; } }
+@media (max-width: 575.98px) {
+  .shelf { padding: 8px 10px 8px; }
+  .shelf-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .shelf-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-height: 0; }
+  .shelf-pick, .shelf-action { width: 112px; }
+}
+
+/* Ask, in the top bar: the app's AI, one tap away from anywhere. */
+.topbar .ask-btn { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); }
+.topbar .ask-btn svg { color: var(--gold); }
+@media (max-width: 575.98px) {
+  .topbar .ask-text { display: none; }
+  .topbar .ask-btn { padding: 0 12px; }
+  .topbar .right { gap: 6px; }
+  .topbar .room-btn-name { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
