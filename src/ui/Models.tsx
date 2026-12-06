@@ -12,7 +12,8 @@ import { Logo } from './brand';
 import { reducedMotion } from './scroll';
 import './models.css';
 
-function Viewer({ l, glb }: { l: Listing; glb?: string }) {
+/** One listing in 3D at its true size, turned by dragging. Used on /models and in the catalogue. */
+export function Viewer({ l, glb }: { l: Listing; glb?: string }) {
   const L = l.assembled.l.value ?? 100, W = l.assembled.w.value ?? 60, H = l.assembled.h.value ?? 80;
   const [prop, setProp] = useState<{ l: number; w: number; h: number } | null>(null);
   // The wheel zooms only after a click inside the viewer, so scrolling the page past it still scrolls.
