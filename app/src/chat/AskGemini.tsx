@@ -12,7 +12,7 @@ import { Thumb } from '../ui/Thumb';
 import type { VerdictState } from '../verdict';
 import { askGemini, type ChatAction, ChatError } from './api';
 import { knownFits, roomFits } from './fits';
-import { chatListings, chatRoom, type Fit, modelName, overBudget } from './rows';
+import { chatListings, chatRoom, type Fit, overBudget } from './rows';
 import './ask.css';
 
 type Msg =
@@ -38,7 +38,7 @@ const MAX_TURNS = 16;
 const EXAMPLES = [
   'A wardrobe under RM300 for my small room',
   'A grey sofa for 3 that isn’t too deep',
-  'Meja belajar murah yang muat bilik saya',
+  'A cheap study desk that fits my room',
   'A chest of drawers, 4th floor, no lift',
 ];
 
@@ -150,7 +150,7 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
       useChat.setState({ msgs: [...conv, { role: 'assistant', reply: out.reply, picks: out.picks, budgetRM: out.budgetRM, model: out.model }], pending: null });
     } catch (e) {
       if (!current()) return;
-      const err = e instanceof ChatError ? e : new ChatError('Something went wrong asking Gemini.', 'retry');
+      const err = e instanceof ChatError ? e : new ChatError('Something went wrong. Try asking again.', 'retry');
       useChat.setState({ msgs: [...conv, { role: 'error', text: err.message, action: err.action }], pending: null });
     }
     if (sheetRef.current?.isConnected) inputRef.current?.focus();
@@ -189,8 +189,8 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
       <div className="sheet ask" role="dialog" aria-modal="true" aria-labelledby="ask-title" ref={sheetRef} onKeyDown={trapTab}>
         <header className="ask-head">
           <div>
-            <h2 id="ask-title"><SparkIcon size={18} /> Ask Gemini</h2>
-            <p className="small muted">Say what you need. Gemini picks from the {count} listings here.</p>
+            <h2 id="ask-title"><SparkIcon size={18} /> Ask Muat Tak?</h2>
+            <p className="small muted">Say what you need. Muat Tak? picks from the {count} listings here.</p>
           </div>
           <div className="ask-head-btns">
             {(msgs.length > 0 || busy) && <button className="btn" onClick={startOver}>Start over</button>}
@@ -201,7 +201,7 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
         <div className="ask-log" ref={logRef} role="log" aria-live="polite" aria-relevant="additions">
           {msgs.length === 0 && !busy && (
             <div className="ask-empty">
-              <p>Tell Gemini what you’re looking for: the type of furniture, your budget, the look, your stairs. English, Malay or Chinese.</p>
+              <p>Tell Muat Tak? what you’re looking for: the type of furniture, your budget, the look, your stairs.</p>
               <div className="ask-examples" role="group" aria-label="Examples">
                 {EXAMPLES.map((x) => <button key={x} className="pill" onClick={() => send(x)}>{x}</button>)}
               </div>
@@ -222,7 +222,7 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
             const picks = m.picks.filter((p) => byId.has(p.id));
             return (
               <div key={i} className="ask-msg assistant">
-                <div className="ask-who"><SparkIcon /> <span title={m.model}>{modelName(m.model)}</span></div>
+                <div className="ask-who"><SparkIcon /> Muat Tak?</div>
                 {m.reply && <p className="ask-reply">{m.reply}</p>}
                 {picks.length > 0 && (
                   <ul className="ask-picks">
@@ -242,7 +242,7 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
           })}
           {busy && (
             <div className="ask-msg assistant pending" role="status">
-              <div className="ask-who"><SparkIcon /> Gemini</div>
+              <div className="ask-who"><SparkIcon /> Muat Tak?</div>
               <p className="ask-reply muted"><span className="ask-dots" aria-hidden="true"><i /><i /><i /></span>{busy === 'checking' ? `Checking ${count} listings against your room…` : `Choosing from ${count} listings…`}</p>
             </div>
           )}
@@ -268,7 +268,7 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
               <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </div>
-          <p className="ask-privacy">Sent to Google Gemini: what you type, your room (size, floor, lift, the furniture in it) and the list of listings. Gemini can get things wrong.</p>
+          <p className="ask-privacy">What you type, your room (size, floor, lift, the furniture in it) and the list of listings are sent to Google’s AI to answer. It can get things wrong.</p>
         </form>
       </div>
     </div>

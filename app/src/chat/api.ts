@@ -1,5 +1,5 @@
-// Browser side of Ask Gemini. Finds a server that has it (the local proxy first, then the public reader)
-// and sends it the conversation. The Gemini key stays on that server.
+// Browser side of Ask Muat Tak? (the chat; Gemini answers it on the server). Finds a server that has it (the local
+// proxy first, then the public reader) and sends it the conversation. The Gemini key stays on that server.
 import type { ChatErrorCode, ChatInput, ChatOutput } from '../../server/chat';
 import { PUBLIC_READER } from '../reader/api';
 
@@ -41,24 +41,26 @@ function isAnswer(j: unknown): j is ChatOutput {
 /** Ask about the conversation. `fresh` asks Gemini again instead of reusing a saved answer. */
 export async function askGemini(input: ChatInput, fresh = false): Promise<ChatOutput> {
   const base = await chatBase();
-  if (!base) throw new ChatError("Ask Gemini isn't available right now.", 'browse');
+  if (!base) throw new ChatError("Ask Muat Tak? isn't available right now.", 'browse');
   let r: Response, j: unknown;
   try {
     // The server gives up after 40 s, so this only fires if the connection itself hangs.
     r = await fetch(`${base}/api/chat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(fresh ? { ...input, fresh } : input), signal: AbortSignal.timeout(50_000) });
     j = await r.json().catch(() => null);
   } catch (e) {
-    throw new ChatError((e as Error).name === 'TimeoutError' ? 'Gemini took too long to answer.' : "Couldn't reach Gemini. Check your connection.", 'retry');
+    throw new ChatError((e as Error).name === 'TimeoutError' ? 'The answer took too long.' : "Couldn't get an answer. Check your connection.", 'retry');
   }
   if (r.ok) {
     if (isAnswer(j)) return j;
-    throw new ChatError("Gemini's answer didn't come through.", 'retry');
+    throw new ChatError("The answer didn't come through.", 'retry');
   }
-  const { error, code } = (j ?? {}) as { error?: string; code?: ChatErrorCode };
-  if (r.status === 404) throw new ChatError("Ask Gemini isn't available here yet.", 'browse');
-  if (code === 'off' || code === 'quota' || r.status === 403 || r.status === 503) throw new ChatError(error ?? "Ask Gemini isn't available right now.", 'browse');
-  if (r.status === 429) throw new ChatError(error ?? 'Too many questions just now. Wait a minute and try again.', 'retry');
-  if (r.status === 422) throw new ChatError(error ?? "Gemini didn't answer that one. Try describing the furniture you need.", 'rephrase');
+  // The app's own words, never the server's: those name the AI model behind it.
+  const { code } = (j ?? {}) as { code?: ChatErrorCode };
+  if (r.status === 404) throw new ChatError("Ask Muat Tak? isn't available here yet.", 'browse');
+  if (code === 'quota') throw new ChatError('Ask Muat Tak? is out of free answers for now. Try again later.', 'browse');
+  if (code === 'off' || r.status === 403 || r.status === 503) throw new ChatError("Ask Muat Tak? isn't available right now.", 'browse');
+  if (r.status === 429) throw new ChatError('Too many questions just now. Wait a minute and try again.', 'retry');
+  if (r.status === 422) throw new ChatError("That one didn't get an answer. Try describing the furniture you need.", 'rephrase');
   if (r.status === 413 || r.status === 400) throw new ChatError(r.status === 413 ? 'This conversation is too long.' : "Something in this conversation couldn't be sent.", 'restart');
-  throw new ChatError('Gemini is busy just now.', 'retry');
+  throw new ChatError('Ask Muat Tak? is busy just now.', 'retry');
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CATALOG } from '../data/catalog';
 import { EXAMPLE_ROOM } from '../data/fixtures';
 import { LISTINGS } from '../data/listings';
-import { chatListings, chatRoom, fitWord, modelName, overBudget, typeOf } from './rows';
+import { chatListings, chatRoom, fitWord, overBudget, typeOf } from './rows';
 
 const all = [...LISTINGS, ...CATALOG];
 const opt = { includeAssembly: false, ikeaZone: null };
@@ -51,13 +51,5 @@ describe('overBudget', () => {
     expect(overBudget(row, 200)).toBe('delivered');
     expect(overBudget(row, 150)).toBe('price');
     expect(overBudget({ ...row, priceRM: null, deliveredRM: null }, 100)).toBeNull();
-  });
-});
-
-describe('modelName', () => {
-  it('reads like a product name', () => {
-    expect(modelName('gemini-flash-lite-latest')).toBe('Gemini Flash-Lite');
-    expect(modelName('gemini-3.5-flash-lite')).toBe('Gemini 3.5 Flash-Lite');
-    expect(modelName('gemini-flash-latest')).toBe('Gemini Flash');
   });
 });

@@ -60,7 +60,7 @@ COLOURS = [  # first match wins, on the variant then the title
 KIND_COLOUR = {'sofa': '#6e7076', 'bed': '#f1eee8', 'chair': '#3a3a3c'}
 
 READ = 'read 5 Dec 2026'
-AI = 'Read by AI (Gemini Flash-Lite) from the listing'
+AI = 'Read by AI from the listing'
 ASK_BOX = {'field': 'Shipping box size', 'askSeller': {'original': 'Berapa kotak, dan berapa saiz (panjang × lebar × tinggi) serta berat setiap kotak semasa dihantar?', 'en': 'How many boxes does it come in, and what is the size (length × width × height) and weight of each?'}}
 ASK_ASSEMBLED = {'field': 'Ships assembled?', 'askSeller': {'original': 'Adakah barang ini dihantar siap dipasang, atau perlu dipasang sendiri?', 'en': 'Does it arrive assembled, or do I put it together?'}}
 

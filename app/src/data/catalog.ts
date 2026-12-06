@@ -128,17 +128,17 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 170.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"170CM, 63CM, 80CM\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"170CM, 63CM, 80CM\"; not checked by us"
    },
    "w": {
     "value": 63.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"170CM, 63CM, 80CM\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"170CM, 63CM, 80CM\"; not checked by us"
    },
    "h": {
     "value": 80.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"170CM, 63CM, 80CM\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"170CM, 63CM, 80CM\"; not checked by us"
    }
   },
   "shipsAssembled": {
@@ -229,17 +229,17 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 175.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"size: sofa 69H X 77W X 175L CM\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"size: sofa 69H X 77W X 175L CM\"; not checked by us"
    },
    "w": {
     "value": 77.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"size: sofa 69H X 77W X 175L CM\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"size: sofa 69H X 77W X 175L CM\"; not checked by us"
    },
    "h": {
     "value": 69.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"size: sofa 69H X 77W X 175L CM\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"size: sofa 69H X 77W X 175L CM\"; not checked by us"
    }
   },
   "shipsAssembled": {
@@ -337,17 +337,17 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 168.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"168cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"168cm\"; not checked by us"
    },
    "w": {
     "value": 80.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"168cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"168cm\"; not checked by us"
    },
    "h": {
     "value": 63.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"168cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"168cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
@@ -438,17 +438,17 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 78.5,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"L 785 x W 485 x H 1810mm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"L 785 x W 485 x H 1810mm\"; not checked by us"
    },
    "w": {
     "value": 48.5,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"L 785 x W 485 x H 1810mm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"L 785 x W 485 x H 1810mm\"; not checked by us"
    },
    "h": {
     "value": 181.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"L 785 x W 485 x H 1810mm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"L 785 x W 485 x H 1810mm\"; not checked by us"
    }
   },
   "shipsAssembled": {
@@ -540,17 +540,17 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 80.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"180cm*80cm*40cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"180cm*80cm*40cm\"; not checked by us"
    },
    "w": {
     "value": 40.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"180cm*80cm*40cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"180cm*80cm*40cm\"; not checked by us"
    },
    "h": {
     "value": 180.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"180cm*80cm*40cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"180cm*80cm*40cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
@@ -641,23 +641,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 60.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Product Size : L600 x W420 x H1800 mm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Product Size : L600 x W420 x H1800 mm\"; not checked by us"
    },
    "w": {
     "value": 42.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Product Size : L600 x W420 x H1800 mm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Product Size : L600 x W420 x H1800 mm\"; not checked by us"
    },
    "h": {
     "value": 180.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Product Size : L600 x W420 x H1800 mm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Product Size : L600 x W420 x H1800 mm\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": true,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"This Wardrobe is already done assembly.\""
+   "source": "Read by AI from the listing: \"This Wardrobe is already done assembly.\""
   },
   "boxes": [
    {
@@ -736,23 +736,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 60.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"L 600 X W 420 X H 1780 MM\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"L 600 X W 420 X H 1780 MM\"; not checked by us"
    },
    "w": {
     "value": 42.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"L 600 X W 420 X H 1780 MM\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"L 600 X W 420 X H 1780 MM\"; not checked by us"
    },
    "h": {
     "value": 178.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"L 600 X W 420 X H 1780 MM\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"L 600 X W 420 X H 1780 MM\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"ADULT ASSEMBLY REQUIRED\""
+   "source": "Read by AI from the listing: \"ADULT ASSEMBLY REQUIRED\""
   },
   "boxes": [
    {
@@ -775,7 +775,7 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
     "kg": {
      "value": 38.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: item weight 38.0 kg (the box weighs a little more)"
+     "source": "Read by AI from the listing: item weight 38.0 kg (the box weighs a little more)"
     },
     "count": 1
    }
@@ -831,23 +831,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 120.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"120*45*73cm\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"120*45*73cm\"; not checked by us"
    },
    "w": {
     "value": 45.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"120*45*73cm\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"120*45*73cm\"; not checked by us"
    },
    "h": {
     "value": 73.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"120*45*73cm\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"120*45*73cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"DIY easy assembly\""
+   "source": "Read by AI from the listing: \"DIY easy assembly\""
   },
   "boxes": [
    {
@@ -925,23 +925,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 120.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"120*55*110cm\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"120*55*110cm\"; not checked by us"
    },
    "w": {
     "value": 55.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"120*55*110cm\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"120*55*110cm\"; not checked by us"
    },
    "h": {
     "value": 110.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"120*55*110cm\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"120*55*110cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"Self-Assembly Assembly Instruction provided\""
+   "source": "Read by AI from the listing: \"Self-Assembly Assembly Instruction provided\""
   },
   "boxes": [
    {
@@ -1019,23 +1019,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 120.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"120cm (L) x 40cm (W) x110(H)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"120cm (L) x 40cm (W) x110(H)\"; not checked by us"
    },
    "w": {
     "value": 40.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"120cm (L) x 40cm (W) x110(H)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"120cm (L) x 40cm (W) x110(H)\"; not checked by us"
    },
    "h": {
     "value": 110.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"120cm (L) x 40cm (W) x110(H)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"120cm (L) x 40cm (W) x110(H)\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"Self assembly required\""
+   "source": "Read by AI from the listing: \"Self assembly required\""
   },
   "boxes": [
    {
@@ -1113,17 +1113,17 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 120.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"120*43*120cm with door\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"120*43*120cm with door\"; not checked by us"
    },
    "w": {
     "value": 43.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"120*43*120cm with door\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"120*43*120cm with door\"; not checked by us"
    },
    "h": {
     "value": 120.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"120*43*120cm with door\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"120*43*120cm with door\"; not checked by us"
    }
   },
   "shipsAssembled": {
@@ -1214,23 +1214,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 190.5,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Queen - 190.5cm x 153.5cm x 25cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Queen - 190.5cm x 153.5cm x 25cm\"; not checked by us"
    },
    "w": {
     "value": 153.5,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Queen - 190.5cm x 153.5cm x 25cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Queen - 190.5cm x 153.5cm x 25cm\"; not checked by us"
    },
    "h": {
     "value": 25.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Queen - 190.5cm x 153.5cm x 25cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Queen - 190.5cm x 153.5cm x 25cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": true,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: arrives in one piece"
+   "source": "Read by AI from the listing: arrives in one piece"
   },
   "boxes": [
    {
@@ -1308,23 +1308,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 200.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"120 x 200 x 20 cm\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"120 x 200 x 20 cm\"; not checked by us"
    },
    "w": {
     "value": 120.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"120 x 200 x 20 cm\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"120 x 200 x 20 cm\"; not checked by us"
    },
    "h": {
     "value": 20.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"120 x 200 x 20 cm\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"120 x 200 x 20 cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": true,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: arrives in one piece"
+   "source": "Read by AI from the listing: arrives in one piece"
   },
   "boxes": [
    {
@@ -1402,23 +1402,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 190.5,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Queen - 190.5cm x 153.5cm x 27cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Queen - 190.5cm x 153.5cm x 27cm\"; not checked by us"
    },
    "w": {
     "value": 153.5,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Queen - 190.5cm x 153.5cm x 27cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Queen - 190.5cm x 153.5cm x 27cm\"; not checked by us"
    },
    "h": {
     "value": 27.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Queen - 190.5cm x 153.5cm x 27cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Queen - 190.5cm x 153.5cm x 27cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": true,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: arrives in one piece"
+   "source": "Read by AI from the listing: arrives in one piece"
   },
   "boxes": [
    {
@@ -1496,23 +1496,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 202.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"- (Queen) : 202cm (L) X 154cm (W) X 122cm (H)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"- (Queen) : 202cm (L) X 154cm (W) X 122cm (H)\"; not checked by us"
    },
    "w": {
     "value": 154.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"- (Queen) : 202cm (L) X 154cm (W) X 122cm (H)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"- (Queen) : 202cm (L) X 154cm (W) X 122cm (H)\"; not checked by us"
    },
    "h": {
     "value": 122.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"- (Queen) : 202cm (L) X 154cm (W) X 122cm (H)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"- (Queen) : 202cm (L) X 154cm (W) X 122cm (H)\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"FREE Installation at all states in (Peninsular Malaysia) - FREE Assemble for Divan Leg\""
+   "source": "Read by AI from the listing: \"FREE Installation at all states in (Peninsular Malaysia) - FREE Assemble for Divan Leg\""
   },
   "boxes": [
    {
@@ -1590,23 +1590,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 190.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Product Dimension : 1520mm(W) x 1900mm(L) x 960mm(H)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Product Dimension : 1520mm(W) x 1900mm(L) x 960mm(H)\"; not checked by us"
    },
    "w": {
     "value": 152.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Product Dimension : 1520mm(W) x 1900mm(L) x 960mm(H)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Product Dimension : 1520mm(W) x 1900mm(L) x 960mm(H)\"; not checked by us"
    },
    "h": {
     "value": 96.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Product Dimension : 1520mm(W) x 1900mm(L) x 960mm(H)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Product Dimension : 1520mm(W) x 1900mm(L) x 960mm(H)\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"MUDAH DIPASANG\""
+   "source": "Read by AI from the listing: \"MUDAH DIPASANG\""
   },
   "boxes": [
    {
@@ -1614,22 +1614,22 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
     "l": {
      "value": 153.4,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"153.4x11.5x95 cm 23.6 kg\"; not checked by us"
+     "source": "Read by AI from the listing: \"153.4x11.5x95 cm 23.6 kg\"; not checked by us"
     },
     "w": {
      "value": 11.5,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"153.4x11.5x95 cm 23.6 kg\"; not checked by us"
+     "source": "Read by AI from the listing: \"153.4x11.5x95 cm 23.6 kg\"; not checked by us"
     },
     "h": {
      "value": 95.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"153.4x11.5x95 cm 23.6 kg\"; not checked by us"
+     "source": "Read by AI from the listing: \"153.4x11.5x95 cm 23.6 kg\"; not checked by us"
     },
     "kg": {
      "value": 23.6,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"153.4x11.5x95 cm 23.6 kg\"; not checked by us"
+     "source": "Read by AI from the listing: \"153.4x11.5x95 cm 23.6 kg\"; not checked by us"
     },
     "count": 1
    }
@@ -1676,17 +1676,17 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 192.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"Queen 192cm 153cm Height Headboard: 107cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"Queen 192cm 153cm Height Headboard: 107cm\"; not checked by us"
    },
    "w": {
     "value": 153.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"Queen 192cm 153cm Height Headboard: 107cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"Queen 192cm 153cm Height Headboard: 107cm\"; not checked by us"
    },
    "h": {
     "value": 107.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"Queen 192cm 153cm Height Headboard: 107cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"Queen 192cm 153cm Height Headboard: 107cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
@@ -1778,12 +1778,12 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 190.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"variant BLACK-75CM; 190cm on gallery-09\". Width from the variant name; 190 cm length is drawn on the 120 cm bed photo; height not stated; not checked by us"
+    "source": "Read by AI from the listing's text: \"variant BLACK-75CM; 190cm on gallery-09\". Width from the variant name; 190 cm length is drawn on the 120 cm bed photo; height not stated; not checked by us"
    },
    "w": {
     "value": 75.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"variant BLACK-75CM; 190cm on gallery-09\". Width from the variant name; 190 cm length is drawn on the 120 cm bed photo; height not stated; not checked by us"
+    "source": "Read by AI from the listing's text: \"variant BLACK-75CM; 190cm on gallery-09\". Width from the variant name; 190 cm length is drawn on the 120 cm bed photo; height not stated; not checked by us"
    },
    "h": {
     "value": null,
@@ -1794,7 +1794,7 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
   "shipsAssembled": {
    "value": true,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"FREE INSTALLATION\""
+   "source": "Read by AI from the listing: \"FREE INSTALLATION\""
   },
   "boxes": [
    {
@@ -1879,23 +1879,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 200.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"3.5' SUPER SINGLE Size : L200cm X W109.8cm X H90.5cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"3.5' SUPER SINGLE Size : L200cm X W109.8cm X H90.5cm\"; not checked by us"
    },
    "w": {
     "value": 109.8,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"3.5' SUPER SINGLE Size : L200cm X W109.8cm X H90.5cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"3.5' SUPER SINGLE Size : L200cm X W109.8cm X H90.5cm\"; not checked by us"
    },
    "h": {
     "value": 90.5,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"3.5' SUPER SINGLE Size : L200cm X W109.8cm X H90.5cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"3.5' SUPER SINGLE Size : L200cm X W109.8cm X H90.5cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"DIY product , Simple Self Assembly Required\""
+   "source": "Read by AI from the listing: \"DIY product , Simple Self Assembly Required\""
   },
   "boxes": [
    {
@@ -1973,23 +1973,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 196.5,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"Size: Super single (Inner Size : 1080 x 1930 mm) 1965mm 810mm 1270mm\". Converted from mm; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"Size: Super single (Inner Size : 1080 x 1930 mm) 1965mm 810mm 1270mm\". Converted from mm; not checked by us"
    },
    "w": {
     "value": 127.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"Size: Super single (Inner Size : 1080 x 1930 mm) 1965mm 810mm 1270mm\". Converted from mm; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"Size: Super single (Inner Size : 1080 x 1930 mm) 1965mm 810mm 1270mm\". Converted from mm; not checked by us"
    },
    "h": {
     "value": 81.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"Size: Super single (Inner Size : 1080 x 1930 mm) 1965mm 810mm 1270mm\". Converted from mm; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"Size: Super single (Inner Size : 1080 x 1930 mm) 1965mm 810mm 1270mm\". Converted from mm; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"Self assembly required ( we will provide the assembly instruction)\""
+   "source": "Read by AI from the listing: \"Self assembly required ( we will provide the assembly instruction)\""
   },
   "boxes": [
    {
@@ -2067,23 +2067,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 60.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"Width: 60 cm Depth: 35 cm Height: 148 cm / 60cm 35.5cm 147cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"Width: 60 cm Depth: 35 cm Height: 148 cm / 60cm 35.5cm 147cm\"; not checked by us"
    },
    "w": {
     "value": 35.5,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"Width: 60 cm Depth: 35 cm Height: 148 cm / 60cm 35.5cm 147cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"Width: 60 cm Depth: 35 cm Height: 148 cm / 60cm 35.5cm 147cm\"; not checked by us"
    },
    "h": {
     "value": 147.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"Width: 60 cm Depth: 35 cm Height: 148 cm / 60cm 35.5cm 147cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"Width: 60 cm Depth: 35 cm Height: 148 cm / 60cm 35.5cm 147cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"This product requires assembly\""
+   "source": "Read by AI from the listing: \"This product requires assembly\""
   },
   "boxes": [
    {
@@ -2161,23 +2161,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 117.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"(L)117x (W)29 x (H)175\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"(L)117x (W)29 x (H)175\"; not checked by us"
    },
    "w": {
     "value": 29.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"(L)117x (W)29 x (H)175\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"(L)117x (W)29 x (H)175\"; not checked by us"
    },
    "h": {
     "value": 175.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"(L)117x (W)29 x (H)175\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"(L)117x (W)29 x (H)175\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"ADULT ASSEMBLY REQUIRED\""
+   "source": "Read by AI from the listing: \"ADULT ASSEMBLY REQUIRED\""
   },
   "boxes": [
    {
@@ -2200,7 +2200,7 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
     "kg": {
      "value": 35.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: item weight 35.0 kg (the box weighs a little more)"
+     "source": "Read by AI from the listing: item weight 35.0 kg (the box weighs a little more)"
     },
     "count": 1
    }
@@ -2256,17 +2256,17 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 40.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"L 40cm W 24cm H 180cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"L 40cm W 24cm H 180cm\"; not checked by us"
    },
    "w": {
     "value": 24.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"L 40cm W 24cm H 180cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"L 40cm W 24cm H 180cm\"; not checked by us"
    },
    "h": {
     "value": 180.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"L 40cm W 24cm H 180cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"L 40cm W 24cm H 180cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
@@ -2357,23 +2357,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 120.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"8 Grids ：120*24*60cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"8 Grids ：120*24*60cm\"; not checked by us"
    },
    "w": {
     "value": 24.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"8 Grids ：120*24*60cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"8 Grids ：120*24*60cm\"; not checked by us"
    },
    "h": {
     "value": 60.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"8 Grids ：120*24*60cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"8 Grids ：120*24*60cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"Provide self-assembly assembly instructions\""
+   "source": "Read by AI from the listing: \"Provide self-assembly assembly instructions\""
   },
   "boxes": [
    {
@@ -2451,23 +2451,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 59.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Product Size: 59cm(L) x 29cm(W) x 169.3cm(H)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Product Size: 59cm(L) x 29cm(W) x 169.3cm(H)\"; not checked by us"
    },
    "w": {
     "value": 29.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Product Size: 59cm(L) x 29cm(W) x 169.3cm(H)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Product Size: 59cm(L) x 29cm(W) x 169.3cm(H)\"; not checked by us"
    },
    "h": {
     "value": 169.3,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Product Size: 59cm(L) x 29cm(W) x 169.3cm(H)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Product Size: 59cm(L) x 29cm(W) x 169.3cm(H)\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"Self-assembly required\""
+   "source": "Read by AI from the listing: \"Self-assembly required\""
   },
   "boxes": [
    {
@@ -2475,22 +2475,22 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
     "l": {
      "value": 174.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"174x35x7 cm\"; not checked by us"
+     "source": "Read by AI from the listing: \"174x35x7 cm\"; not checked by us"
     },
     "w": {
      "value": 35.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"174x35x7 cm\"; not checked by us"
+     "source": "Read by AI from the listing: \"174x35x7 cm\"; not checked by us"
     },
     "h": {
      "value": 7.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"174x35x7 cm\"; not checked by us"
+     "source": "Read by AI from the listing: \"174x35x7 cm\"; not checked by us"
     },
     "kg": {
      "value": 19.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: item weight 19.0 kg (the box weighs a little more)"
+     "source": "Read by AI from the listing: item weight 19.0 kg (the box weighs a little more)"
     },
     "count": 1
    }
@@ -2538,23 +2538,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 79.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"(L)79 x (W) 40 x (H) 105\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"(L)79 x (W) 40 x (H) 105\"; not checked by us"
    },
    "w": {
     "value": 40.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"(L)79 x (W) 40 x (H) 105\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"(L)79 x (W) 40 x (H) 105\"; not checked by us"
    },
    "h": {
     "value": 105.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"(L)79 x (W) 40 x (H) 105\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"(L)79 x (W) 40 x (H) 105\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"ADULT ASSEMBLY REQUIRED\""
+   "source": "Read by AI from the listing: \"ADULT ASSEMBLY REQUIRED\""
   },
   "boxes": [
    {
@@ -2562,22 +2562,22 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
     "l": {
      "value": 109.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"109x44.3x15 cm 35 kg\"; not checked by us"
+     "source": "Read by AI from the listing: \"109x44.3x15 cm 35 kg\"; not checked by us"
     },
     "w": {
      "value": 44.3,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"109x44.3x15 cm 35 kg\"; not checked by us"
+     "source": "Read by AI from the listing: \"109x44.3x15 cm 35 kg\"; not checked by us"
     },
     "h": {
      "value": 15.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"109x44.3x15 cm 35 kg\"; not checked by us"
+     "source": "Read by AI from the listing: \"109x44.3x15 cm 35 kg\"; not checked by us"
     },
     "kg": {
      "value": 35.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"109x44.3x15 cm 35 kg\"; not checked by us"
+     "source": "Read by AI from the listing: \"109x44.3x15 cm 35 kg\"; not checked by us"
     },
     "count": 1
    }
@@ -2625,23 +2625,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 75.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"4 Drawer (BELLE) : L75cm x W40cm x H83cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"4 Drawer (BELLE) : L75cm x W40cm x H83cm\"; not checked by us"
    },
    "w": {
     "value": 40.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"4 Drawer (BELLE) : L75cm x W40cm x H83cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"4 Drawer (BELLE) : L75cm x W40cm x H83cm\"; not checked by us"
    },
    "h": {
     "value": 83.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"4 Drawer (BELLE) : L75cm x W40cm x H83cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"4 Drawer (BELLE) : L75cm x W40cm x H83cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"assembly instruction included / Easy To Install\""
+   "source": "Read by AI from the listing: \"assembly instruction included / Easy To Install\""
   },
   "boxes": [
    {
@@ -2719,17 +2719,17 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 76.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"76*40*83cm\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"76*40*83cm\"; not checked by us"
    },
    "w": {
     "value": 40.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"76*40*83cm\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"76*40*83cm\"; not checked by us"
    },
    "h": {
     "value": 83.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"76*40*83cm\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"76*40*83cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
@@ -2820,23 +2820,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 79.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"790 mm, 395 mm, 810 mm\". Converted from mm; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"790 mm, 395 mm, 810 mm\". Converted from mm; not checked by us"
    },
    "w": {
     "value": 39.5,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"790 mm, 395 mm, 810 mm\". Converted from mm; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"790 mm, 395 mm, 810 mm\". Converted from mm; not checked by us"
    },
    "h": {
     "value": 81.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"790 mm, 395 mm, 810 mm\". Converted from mm; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"790 mm, 395 mm, 810 mm\". Converted from mm; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": true,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"This Chest Drawer is done assembly\""
+   "source": "Read by AI from the listing: \"This Chest Drawer is done assembly\""
   },
   "boxes": [
    {
@@ -2915,17 +2915,17 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 63.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Dimensi: 63cm (L) x 56cm (D) x 93cm (T)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Dimensi: 63cm (L) x 56cm (D) x 93cm (T)\"; not checked by us"
    },
    "w": {
     "value": 56.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Dimensi: 63cm (L) x 56cm (D) x 93cm (T)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Dimensi: 63cm (L) x 56cm (D) x 93cm (T)\"; not checked by us"
    },
    "h": {
     "value": 93.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Dimensi: 63cm (L) x 56cm (D) x 93cm (T)\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Dimensi: 63cm (L) x 56cm (D) x 93cm (T)\"; not checked by us"
    }
   },
   "shipsAssembled": {
@@ -3016,17 +3016,17 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 55.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"48cm*55cm*95cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"48cm*55cm*95cm\"; not checked by us"
    },
    "w": {
     "value": 48.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"48cm*55cm*95cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"48cm*55cm*95cm\"; not checked by us"
    },
    "h": {
     "value": 95.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"48cm*55cm*95cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"48cm*55cm*95cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
@@ -3055,7 +3055,7 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
     "kg": {
      "value": 4.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: item weight 4.0 kg (the box weighs a little more)"
+     "source": "Read by AI from the listing: item weight 4.0 kg (the box weighs a little more)"
     },
     "count": 1
    }
@@ -3117,23 +3117,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 71.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"109.5 - 117cm, Ø 71cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"109.5 - 117cm, Ø 71cm\"; not checked by us"
    },
    "w": {
     "value": 71.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"109.5 - 117cm, Ø 71cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"109.5 - 117cm, Ø 71cm\"; not checked by us"
    },
    "h": {
     "value": 117.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"109.5 - 117cm, Ø 71cm\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"109.5 - 117cm, Ø 71cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"Assembly Required : Yes\""
+   "source": "Read by AI from the listing: \"Assembly Required : Yes\""
   },
   "boxes": [
    {
@@ -3141,22 +3141,22 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
     "l": {
      "value": 68.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"68x32x64 cm\"; not checked by us"
+     "source": "Read by AI from the listing: \"68x32x64 cm\"; not checked by us"
     },
     "w": {
      "value": 32.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"68x32x64 cm\"; not checked by us"
+     "source": "Read by AI from the listing: \"68x32x64 cm\"; not checked by us"
     },
     "h": {
      "value": 64.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"68x32x64 cm\"; not checked by us"
+     "source": "Read by AI from the listing: \"68x32x64 cm\"; not checked by us"
     },
     "kg": {
      "value": 14.2,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: item weight 14.2 kg (the box weighs a little more)"
+     "source": "Read by AI from the listing: item weight 14.2 kg (the box weighs a little more)"
     },
     "count": 1
    }
@@ -3203,23 +3203,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 55.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"L45.5 x W55 x H80\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"L45.5 x W55 x H80\"; not checked by us"
    },
    "w": {
     "value": 45.5,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"L45.5 x W55 x H80\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"L45.5 x W55 x H80\"; not checked by us"
    },
    "h": {
     "value": 80.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"L45.5 x W55 x H80\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"L45.5 x W55 x H80\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"Simple assembly required. With assembled legs, only screw them in seat to complete whole installation\""
+   "source": "Read by AI from the listing: \"Simple assembly required. With assembled legs, only screw them in seat to complete whole installation\""
   },
   "boxes": [
    {
@@ -3227,22 +3227,22 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
     "l": {
      "value": 48.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"48x47x47 cm\"; not checked by us"
+     "source": "Read by AI from the listing: \"48x47x47 cm\"; not checked by us"
     },
     "w": {
      "value": 47.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"48x47x47 cm\"; not checked by us"
+     "source": "Read by AI from the listing: \"48x47x47 cm\"; not checked by us"
     },
     "h": {
      "value": 47.0,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: \"48x47x47 cm\"; not checked by us"
+     "source": "Read by AI from the listing: \"48x47x47 cm\"; not checked by us"
     },
     "kg": {
      "value": 4.25,
      "status": "stated",
-     "source": "Read by AI (Gemini Flash-Lite) from the listing: item weight 4.25 kg (the box weighs a little more)"
+     "source": "Read by AI from the listing: item weight 4.25 kg (the box weighs a little more)"
     },
     "count": 1
    }
@@ -3290,23 +3290,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 140.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"140CM*24CM*38CM\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"140CM*24CM*38CM\"; not checked by us"
    },
    "w": {
     "value": 24.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"140CM*24CM*38CM\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"140CM*24CM*38CM\"; not checked by us"
    },
    "h": {
     "value": 38.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's size picture: \"140CM*24CM*38CM\"; not checked by us"
+    "source": "Read by AI from the listing's size picture: \"140CM*24CM*38CM\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"Girls can also easily install, fun and achievement coexist.\""
+   "source": "Read by AI from the listing: \"Girls can also easily install, fun and achievement coexist.\""
   },
   "boxes": [
    {
@@ -3384,23 +3384,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 150.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"L 1500 X W 300 X H 460 MM\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"L 1500 X W 300 X H 460 MM\"; not checked by us"
    },
    "w": {
     "value": 30.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"L 1500 X W 300 X H 460 MM\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"L 1500 X W 300 X H 460 MM\"; not checked by us"
    },
    "h": {
     "value": 46.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's chosen option's picture: \"L 1500 X W 300 X H 460 MM\"; not checked by us"
+    "source": "Read by AI from the listing's chosen option's picture: \"L 1500 X W 300 X H 460 MM\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"SELF ASSEMBLY REQUIRED\""
+   "source": "Read by AI from the listing: \"SELF ASSEMBLY REQUIRED\""
   },
   "boxes": [
    {
@@ -3479,23 +3479,23 @@ export const CATALOG: (Listing & { catalogue: string })[] = [
    "l": {
     "value": 180.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Product Dimension : L180 x W40x H42 cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Product Dimension : L180 x W40x H42 cm\"; not checked by us"
    },
    "w": {
     "value": 40.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Product Dimension : L180 x W40x H42 cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Product Dimension : L180 x W40x H42 cm\"; not checked by us"
    },
    "h": {
     "value": 42.0,
     "status": "stated",
-    "source": "Read by AI (Gemini Flash-Lite) from the listing's text: \"Product Dimension : L180 x W40x H42 cm\"; not checked by us"
+    "source": "Read by AI from the listing's text: \"Product Dimension : L180 x W40x H42 cm\"; not checked by us"
    }
   },
   "shipsAssembled": {
    "value": false,
    "status": "stated",
-   "source": "Read by AI (Gemini Flash-Lite) from the listing: \"Assembly Required\""
+   "source": "Read by AI from the listing: \"Assembly Required\""
   },
   "boxes": [
    {

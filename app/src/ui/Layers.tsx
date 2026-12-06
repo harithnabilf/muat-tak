@@ -29,7 +29,7 @@ export const NAMES: Record<LayerId, string> = { wheelchair: 'Wheelchair', childr
 const HINTS: Record<LayerId, string> = {
   wheelchair: 'Someone uses a wheelchair: show where it can go, the door widths and room to turn',
   children: 'A baby or young child at home: show what can tip over, sharp corners and what a child could climb to a window',
-  fengShui: 'Show Chinese Feng Shui (风水) placement tips on the room',
+  fengShui: 'Show Feng Shui placement tips on the room',
   sun: 'Show where the sun comes in and what gets hot',
   qibla: 'Show the qibla and a place to pray',
 };
@@ -110,7 +110,7 @@ export function WheelchairCard({ room, result }: { room: Room; result: MuatResul
 export function FengShuiCard({ findings }: { findings: Finding[] }) {
   return (
     <div className="panel layer-card">
-      <CardHead id="fengShui">Feng Shui · 风水</CardHead>
+      <CardHead id="fengShui">Feng Shui</CardHead>
       {findings.length ? (
         <ul className="seglist" aria-live="polite">
           {findings.map((f, i) => (
@@ -123,7 +123,7 @@ export function FengShuiCard({ findings }: { findings: Finding[] }) {
       ) : <p>Nothing to point out in this layout.</p>}
       <p className="footnote">A cultural tradition, not a prediction.</p>
       <details className="disclose">
-        <summary>Check your room · 常见风水自查 ({fengShuiGuide.length})</summary>
+        <summary>Check your room ({fengShuiGuide.length})</summary>
         {fengShuiGuide.map((rule) => (
           <details key={rule.title} style={{ margin: '10px 0' }}>
             <summary>{rule.title}</summary><p>{rule.question}</p><p>{rule.meaning}</p><p>{rule.action}</p>
