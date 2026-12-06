@@ -65,7 +65,8 @@ export default function App() {
         <a className="logo-link" href="#/"><Logo height={24} /><small>Will it fit?</small></a>
         <div className="right">
           <a className="nav-link" href="#/models">3D models</a>
-          {hasRooms ? <RoomMenu /> : <a className="btn primary" href="#/room">Create your room</a>}
+          <RoomMenu />
+          {!hasRooms && <a className="btn primary" href="#/room">Create your room</a>}
           <AccountButton />
         </div>
       </header>

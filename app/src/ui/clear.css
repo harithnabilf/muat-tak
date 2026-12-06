@@ -36,3 +36,17 @@
    the floor still show what is tight), back as soon as it is dropped. */
 .label3d { font-family: inherit; font-weight: 600; font-size: 12.5px; letter-spacing: -0.01em; transition: opacity 0.15s ease; }
 .room-canvas.dragging .label3d { opacity: 0; }
+
+/* The three example rooms, switched over the room. */
+.example-switch {
+  position: absolute; top: 16px; right: 16px; z-index: 5; display: flex; align-items: center; gap: 10px;
+  padding: 4px 6px 4px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.example-label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.example-switch .segmented button { font-size: 13px; padding: 6px 12px; }
+.example-switch .link { padding-right: 6px; }
+.room-pop-h { padding: 8px 14px 4px 38px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+@media (max-width: 575.98px) {
+  .example-switch { top: 10px; left: 10px; right: 10px; justify-content: space-between; }
+}

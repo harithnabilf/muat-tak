@@ -1,11 +1,14 @@
 // Which room the listings are checked in: a pull-down menu of your rooms (and the example room),
 // with Edit and Add a room. Like a pop-up button on Apple platforms: the button shows the choice.
 import { useEffect, useRef, useState } from 'react';
+import { EXAMPLES, type ExampleId } from '../data/fixtures';
 import { activeRoom, useApp } from '../store';
 
 export function RoomMenu() {
   const rooms = useApp((s) => s.rooms), roomId = useApp((s) => s.roomId), selectRoom = useApp((s) => s.selectRoom);
   const active = useApp(activeRoom);
+  const exampleId = useApp((s) => s.exampleId), selectExample = useApp((s) => s.selectExample);
+  const example = (EXAMPLES.find((e) => e.id === exampleId) ?? EXAMPLES[0]).room;
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null), menu = useRef<HTMLDivElement>(null);
 
@@ -31,12 +34,14 @@ export function RoomMenu() {
     else if (e.key === 'Tab') setOpen(false);
   };
   const pick = (id: string | null) => { selectRoom(id); close(); };
+  const pickExample = (id: ExampleId) => { selectExample(id); close(); };
+  const shown = active ? active.name : example.name;
 
   return (
     <div className="room-menu">
       <button ref={button} className="btn room-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-        aria-label={`Room: ${active ? active.name : 'Example room'}. Change room`}>
-        <span className="room-btn-name">{active ? active.name : 'Example room'}</span>
+        aria-label={`Room: ${shown}. Change room`}>
+        <span className="room-btn-name">{shown}</span>
         <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       {open && (
@@ -45,13 +50,16 @@ export function RoomMenu() {
             <button key={r.id} role="menuitemradio" aria-checked={r.id === roomId} onClick={() => pick(r.id)}>
               <span className="tick" aria-hidden="true">{r.id === roomId ? '✓' : ''}</span>
               <span className="nm">{r.name}</span>
-              <span className="sz">{Math.round(r.width)} × {Math.round(r.depth)}</span>
             </button>
           ))}
-          <button role="menuitemradio" aria-checked={roomId === null} onClick={() => pick(null)}>
-            <span className="tick" aria-hidden="true">{roomId === null ? '✓' : ''}</span>
-            <span className="nm">Example room</span>
-          </button>
+          {rooms.length > 0 && <div className="sep" role="separator" />}
+          <div className="room-pop-h" aria-hidden="true">Examples</div>
+          {EXAMPLES.map((e) => (
+            <button key={e.id} role="menuitemradio" aria-checked={roomId === null && exampleId === e.id} onClick={() => pickExample(e.id)}>
+              <span className="tick" aria-hidden="true">{roomId === null && exampleId === e.id ? '✓' : ''}</span>
+              <span className="nm">{e.room.name}</span>
+            </button>
+          ))}
           <div className="sep" role="separator" />
           {active && <a role="menuitem" href="#/room" onClick={() => setOpen(false)}><span className="tick" aria-hidden="true" /><span className="nm">Edit {active.name}</span></a>}
           <a role="menuitem" href="#/room?new" onClick={() => setOpen(false)}><span className="tick" aria-hidden="true">+</span><span className="nm">Add a room</span></a>
