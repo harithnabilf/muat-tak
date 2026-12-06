@@ -50,7 +50,11 @@ export default function App() {
     const m = hash.match(/^#\/(muat|berbaloi)(?:\/([\w-]+))?/);
     if (m) { setView(m[1] as View); if (m[2] && listings.some((l) => l.id === m[2])) setListing(m[2]); }
   }, [hash]); // eslint-disable-line react-hooks/exhaustive-deps
+  // #/demo: everything back to how the demo starts, then the new-room page (the floor plan comes first).
+  const startDemo = useApp((s) => s.startDemo);
+  useEffect(() => { if (hash.startsWith('#/demo')) { startDemo(); window.location.replace('#/room?new'); } }, [hash, startDemo]);
 
+  if (hash.startsWith('#/demo')) return null; // being reset (the effect above), then on to a new room
   if (hash.startsWith('#/signin')) return <SignIn />;
   if (hash.startsWith('#/models')) return <ModelsPage listings={listings} />;
   if (hash.startsWith('#/room/')) return <SharedRoom code={hash.slice('#/room/'.length)} />;
