@@ -265,7 +265,7 @@ export function PlanImport({ onImport, onClose, first }: { onImport: (c: Confirm
       <PlanConfirm start={start}
         source={{ width: 'label', depth: sideCm === null ? 'drawing' : 'label' }}
         notes={[...seedNotes.filter((n) => !n.includes('Type the')).map((n) => (n.startsWith('No door') ? 'No door on the plan: check where the room door is.' : n)), ...(skipped.length ? [`Left out: ${skipped.join(', ')}.`] : [])]}
-        onBack={() => setChecking(null)} onConfirm={onImport} />
+        onBack={() => setChecking(null)} onConfirm={(c) => onImport({ ...c, name: ai.state === 'done' ? ai.reading.rooms[ai.room]?.name : undefined })} />
     );
   }
 
