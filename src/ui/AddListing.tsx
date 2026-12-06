@@ -141,12 +141,12 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
           </p>
         )}
         <section className="sheet-sec">
-          <h3>1. Read it from the listing</h3>
-          {health === null && <p className="small muted">Reading listings with AI isn't available here. Type the details below.</p>}
+          <h3>{health === null ? '1. Type it in' : '1. Read it from the listing'}</h3>
+          {health === null && <p className="small muted">Reading listings with AI isn't available here. Type the sizes and price from the listing below.</p>}
           {health === null && images.length > 0 && (
             <div className="thumbs">{images.map((src, i) => <div key={i} className="thumbimg"><img src={src} alt={`Shared screenshot ${i + 1}`} /></div>)}</div>
           )}
-          {health !== 'checking' && (
+          {live && (
             <>
               {live && <div className={`drop ${busy ? 'busy' : ''}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}
                 onPaste={(e) => { const f = [...e.clipboardData.files]; if (f.length) addFiles(f); }} tabIndex={0}>
@@ -162,7 +162,7 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
                 )}
                 <input ref={file} type="file" accept="image/*" multiple hidden onChange={(e) => e.target.files && addFiles(e.target.files)} />
               </div>}
-              <textarea className="paste" rows={3} placeholder={live ? '…or paste the listing text' : 'Paste the listing text'} value={text} onChange={(e) => setText(e.target.value)} />
+              <textarea className="paste" rows={3} placeholder="…or paste the listing text" value={text} onChange={(e) => setText(e.target.value)} />
               <input className="urlin" placeholder="Listing link (optional)" value={url} onChange={(e) => setUrl(e.target.value)} />
               <div className="row" style={{ gap: 10, marginTop: 8 }}>
                 <button className="btn primary" disabled={busy || (!images.length && !text.trim())} onClick={read}>{busy ? 'Reading…' : 'Read listing'}</button>
