@@ -55,7 +55,9 @@ describe('Reading a floor plan', () => {
   it('reads the saved sample plan: the wheelchair room', () => {
     const { room: r, reading } = build(SAMPLE_PLAN.raw, SAMPLE_IMG);
     expect(reading.rooms).toHaveLength(1);
-    expect(roomNameFromPlan(reading.rooms[0].name)).toBe('Wheelchair room');
+    // The drawing says only BEDROOM; the room made from it is the Wheelchair room.
+    expect(reading.rooms[0].name).toBe('Bedroom');
+    expect(SAMPLE_PLAN.name).toBe('Wheelchair room');
     expect([r.width, r.depth]).toEqual([380, 400]);
     expect(r.doors[0].wall).toBe(0);
     expect(r.windows[0].wall).toBe(2);
@@ -85,7 +87,7 @@ describe('Reading a floor plan', () => {
   });
 
   it("names the room as the plan does, in sentence case, but not when it only says 'Room'", () => {
-    expect(roomNameFromPlan('WHEELCHAIR ROOM')).toBe('Wheelchair room');
+    expect(roomNameFromPlan('BEDROOM')).toBe('Bedroom');
     expect(roomNameFromPlan('Master Bedroom')).toBe('Master Bedroom');
     expect(roomNameFromPlan('ROOM')).toBeNull();
     expect(roomNameFromPlan('  ')).toBeNull();

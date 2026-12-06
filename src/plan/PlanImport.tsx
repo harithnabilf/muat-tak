@@ -25,7 +25,7 @@ interface Furn { id: string; kind: FixedKind; label: string; a: P; b: P }
 type Ai =
   | { state: 'idle' }
   | { state: 'reading' }
-  | { state: 'done'; reading: PlanReading; room: number; by: string; lined: number[] }
+  | { state: 'done'; reading: PlanReading; room: number; by: string; lined: number[]; name?: string }
   | { state: 'failed'; why: string };
 
 const UNITS: [LengthUnit, string][] = [['mm', 'mm'], ['cm', 'cm'], ['m', 'm'], ['ft', 'ft & in']];
@@ -124,9 +124,10 @@ export function PlanImport({ onImport, onClose, first }: { onImport: (c: Confirm
     setSeedNotes(s.notes);
   };
 
-  const open = async (f: Blob, saved?: { raw: unknown; by: string }) => {
+  /** `saved`: a reading kept with the app (the sample plan's), and the name its room takes. */
+  const open = async (f: Blob, saved?: { raw: unknown; by: string; name?: string }) => {
     setLoadErr('');
-    if (!saved && await isSample(f)) saved = { raw: SAMPLE_PLAN.raw, by: SAMPLE_PLAN.readBy };
+    if (!saved && await isSample(f)) saved = { raw: SAMPLE_PLAN.raw, by: SAMPLE_PLAN.readBy, name: SAMPLE_PLAN.name };
     let photo: { url: string; w: number; h: number };
     try {
       photo = await loadPhoto(f as File);
@@ -158,7 +159,7 @@ export function PlanImport({ onImport, onClose, first }: { onImport: (c: Confirm
       const snapped = read.rooms.map((r) => (gray ? snapToDrawing(r, gray) : { room: r, walls: 0, openings: 0, furniture: 0 }));
       const reading = { ...read, rooms: snapped.map((x) => x.room) };
       showRoom(reading, 0);
-      setAi({ state: 'done', reading, room: 0, by: got.by, lined: snapped.map((x) => x.walls + x.openings + x.furniture) });
+      setAi({ state: 'done', reading, room: 0, by: got.by, lined: snapped.map((x) => x.walls + x.openings + x.furniture), name: got.name });
       setStraightOn(reading.rooms.length === 1);
     } catch (e) {
       if (mine === job.current) setAi({ state: 'failed', why: `${(e as Error).message} Drag the dots onto the room's corners and door.` });
@@ -176,7 +177,7 @@ export function PlanImport({ onImport, onClose, first }: { onImport: (c: Confirm
     try {
       const r = await fetch(`${import.meta.env.BASE_URL}${SAMPLE_PLAN.image}`);
       if (!r.ok) throw new Error();
-      await open(await r.blob(), { raw: SAMPLE_PLAN.raw, by: SAMPLE_PLAN.readBy });
+      await open(await r.blob(), { raw: SAMPLE_PLAN.raw, by: SAMPLE_PLAN.readBy, name: SAMPLE_PLAN.name });
     } catch {
       setWaiting(false);
       setLoadErr("The sample plan couldn't be loaded.");
@@ -265,7 +266,7 @@ export function PlanImport({ onImport, onClose, first }: { onImport: (c: Confirm
       <PlanConfirm start={start}
         source={{ width: 'label', depth: sideCm === null ? 'drawing' : 'label' }}
         notes={[...seedNotes.filter((n) => !n.includes('Type the')).map((n) => (n.startsWith('No door') ? 'No door on the plan: check where the room door is.' : n)), ...(skipped.length ? [`Left out: ${skipped.join(', ')}.`] : [])]}
-        onBack={() => setChecking(null)} onConfirm={(c) => onImport({ ...c, name: ai.state === 'done' ? ai.reading.rooms[ai.room]?.name : undefined })} />
+        onBack={() => setChecking(null)} onConfirm={(c) => onImport({ ...c, name: ai.state === 'done' ? ai.name ?? ai.reading.rooms[ai.room]?.name : undefined })} />
     );
   }
 

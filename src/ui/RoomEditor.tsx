@@ -254,7 +254,7 @@ export function RoomEditor() {
     // A new room that had nothing in it yet: the plan is the room, so it is saved and opened straight away.
     const ready = !saved && !had ? toRoom(built) : null;
     // A new room from its plan: one more question, which way it faces, then into the room.
-    // It takes the name the plan writes on it ("WHEELCHAIR ROOM" becomes "Wheelchair room"), unless the
+    // It takes the name the plan writes on it ("MASTER BEDROOM" becomes "Master bedroom"), unless the
     // person typed one or a room of theirs already has it.
     if (ready) {
       const fromPlan = roomNameFromPlan(planName);
