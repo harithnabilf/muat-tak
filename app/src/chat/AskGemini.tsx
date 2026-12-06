@@ -13,6 +13,7 @@ import type { VerdictState } from '../verdict';
 import { askGemini, type ChatAction, ChatError } from './api';
 import { knownFits, roomFits } from './fits';
 import { chatListings, chatRoom, type Fit, overBudget } from './rows';
+import { SAVED_ANSWERS } from './saved';
 import './ask.css';
 
 type Msg =
@@ -35,12 +36,8 @@ function listingsFor(extra: Listing[]): Listing[] {
 /** Turns sent with each question (the server keeps the same number: server/chat.ts MAX_TURNS). */
 const MAX_TURNS = 16;
 
-const EXAMPLES = [
-  'A wardrobe under RM300 for my small room',
-  'A grey sofa for 3 that isn’t too deep',
-  'A cheap study desk that fits my room',
-  'A chest of drawers, 4th floor, no lift',
-];
+/** The suggested questions: each has a saved answer (./saved.ts), so a tap answers at once. */
+const EXAMPLES = Object.keys(SAVED_ANSWERS);
 
 // The catalogue sheet's words: they hold for the example room as well as the person's own.
 const FIT_WORDS: Record<VerdictState, string> = { yes: 'Has a clear spot', handling: 'Fits, with handling', close: 'Tight', no: 'No clear spot', unknown: 'Can’t tell yet' };
@@ -133,6 +130,9 @@ export function AskGemini({ onClose, onBrowse }: { onClose: () => void; /** Open
   /** Ask about the conversation as it stands (its last message is the person's). */
   const run = async (conv: Msg[], fresh = false) => {
     const id = ++lastRequest;
+    // A suggested question, asked first: its saved answer, at once and with no network.
+    const saved = !fresh && conv.length === 1 && conv[0].role === 'user' ? SAVED_ANSWERS[conv[0].text] : undefined;
+    if (saved) { useChat.setState({ msgs: [...conv, { role: 'assistant', ...saved }], pending: null }); return; }
     const current = () => useChat.getState().pending?.id === id;
     const ready = knownFits(room, listings, thresholds);
     useChat.setState({ msgs: conv, pending: { id, phase: ready ? 'asking' : 'checking' } });
