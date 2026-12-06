@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { EXAMPLE_ROOM } from './data/fixtures';
+import { EXAMPLES, exampleRoom, type ExampleId } from './data/fixtures';
 import { CATALOG } from './data/catalog';
 import { LISTINGS } from './data/listings';
 import type { FixedItem, Listing, Room } from './data/types';
@@ -41,6 +41,10 @@ interface AppState {
   rooms: Room[];
   /** The room the listings are checked in: one of `rooms`, or null for the example room. */
   roomId: string | null;
+  /** Which example room is shown while roomId is null. */
+  exampleId: ExampleId;
+  /** Look at one of the example rooms, fresh, with its household's needs switched on. */
+  selectExample: (id: ExampleId) => void;
   /** Furniture moved in the example room (it is not the user's room, so it is never saved as theirs). */
   exampleMoves: Record<string, FixedMove>;
   /** Furniture taken out of the example room. */
@@ -116,7 +120,7 @@ export function sameShape(a: Room, b: Room): boolean {
   return shape(a) === shape(b);
 }
 
-type Saved = Pick<AppState, 'household' | 'layers' | 'listingId' | 'positions' | 'rooms' | 'roomId' | 'exampleMoves' | 'exampleRemoved' | 'inRoom' | 'tolerance' | 'ikeaZone' | 'includeAssembly' | 'extraListings'>;
+type Saved = Pick<AppState, 'household' | 'layers' | 'listingId' | 'positions' | 'rooms' | 'roomId' | 'exampleId' | 'exampleMoves' | 'exampleRemoved' | 'inRoom' | 'tolerance' | 'ikeaZone' | 'includeAssembly' | 'extraListings'>;
 
 /** Storage written before version 1 kept one room (`room`) and one set of placements for it. Bring it
  * into the list of rooms, keeping that room and where things were placed in it (or in the example room). */
@@ -147,6 +151,7 @@ export const useApp = create<AppState>()(
       positions: {},
       rooms: [],
       roomId: null,
+      exampleId: 'single',
       exampleMoves: {},
       exampleRemoved: [],
       inRoom: {},
@@ -169,6 +174,12 @@ export const useApp = create<AppState>()(
         return { rooms: old ? s.rooms.map((x) => (x.id === r.id ? r : x)) : [...s.rooms, r], roomId: r.id, positions: keep ? s.positions : without(s.positions, r.id) };
       }),
       selectRoom: (id) => set((s) => ({ roomId: id !== null && s.rooms.some((r) => r.id === id) ? id : null })),
+      selectExample: (id) => set((s) => ({
+        roomId: null, exampleId: id, undo: null, exampleMoves: {}, exampleRemoved: [],
+        positions: without(s.positions, EXAMPLE_KEY), inRoom: without(s.inRoom, EXAMPLE_KEY),
+        household: { ...(EXAMPLES.find((e) => e.id === id) ?? EXAMPLES[0]).household },
+        layers: { fengShui: false, sun: false, qibla: false },
+      })),
       deleteRoom: (id) => set((s) => {
         const rooms = s.rooms.filter((r) => r.id !== id);
         const positions = without(s.positions, id);
@@ -232,7 +243,7 @@ export const useApp = create<AppState>()(
       name: 'muat-tak-v2',
       version: 1,
       migrate: (old, version) => migrateSaved(old, version) as AppState,
-      partialize: (s): Saved => ({ household: s.household, layers: s.layers, listingId: s.listingId, positions: s.positions, rooms: s.rooms, roomId: s.roomId, exampleMoves: s.exampleMoves, exampleRemoved: s.exampleRemoved, inRoom: s.inRoom, tolerance: s.tolerance, ikeaZone: s.ikeaZone, includeAssembly: s.includeAssembly, extraListings: s.extraListings }),
+      partialize: (s): Saved => ({ household: s.household, layers: s.layers, listingId: s.listingId, positions: s.positions, rooms: s.rooms, roomId: s.roomId, exampleId: s.exampleId, exampleMoves: s.exampleMoves, exampleRemoved: s.exampleRemoved, inRoom: s.inRoom, tolerance: s.tolerance, ikeaZone: s.ikeaZone, includeAssembly: s.includeAssembly, extraListings: s.extraListings }),
     },
   ),
 );
@@ -245,7 +256,7 @@ export function allListings(extra: Listing[]): Listing[] {
  *  the listings kept in it (all but the one being looked at, which is the new item). Dragging the new item
  *  leaves it the same object, so what is worked out from the room alone isn't worked out again. */
 export function useRoom(): Room {
-  const room = useApp(activeRoom), moves = useApp((s) => s.exampleMoves), removed = useApp((s) => s.exampleRemoved);
+  const room = useApp(activeRoom), moves = useApp((s) => s.exampleMoves), removed = useApp((s) => s.exampleRemoved), exampleId = useApp((s) => s.exampleId);
   // The kept listings and where they stand, as a string: the same text is the same room.
   const kept = useApp((s) => {
     const ids = (s.inRoom[roomKey(s)] ?? []).filter((id) => id !== s.listingId);
@@ -254,17 +265,17 @@ export function useRoom(): Room {
   });
   const extra = useApp((s) => s.extraListings);
   return useMemo(() => {
-    const base = room ?? withMoves(EXAMPLE_ROOM, moves, removed);
+    const base = room ?? withMoves(exampleRoom(exampleId), moves, removed);
     if (!kept) return base;
     const list = JSON.parse(kept) as [string, Pos | null][];
     const positions = Object.fromEntries(list.filter(([, p]) => p).map(([id, p]) => [id, p as Pos]));
     return withKept(base, keptListings(list.map(([id]) => id), extra, null), positions);
-  }, [room, moves, removed, kept, extra]);
+  }, [room, moves, removed, exampleId, kept, extra]);
 }
 
 /** The same room as useRoom, read from the store outside React (a drag that just ended). */
 export function roomFromState(s: AppState): Room {
-  return withKept(activeRoom(s) ?? withMoves(EXAMPLE_ROOM, s.exampleMoves, s.exampleRemoved), keptListings(s.inRoom[roomKey(s)] ?? [], s.extraListings, s.listingId), s.positions[roomKey(s)]);
+  return withKept(activeRoom(s) ?? withMoves(exampleRoom(s.exampleId), s.exampleMoves, s.exampleRemoved), keptListings(s.inRoom[roomKey(s)] ?? [], s.extraListings, s.listingId), s.positions[roomKey(s)]);
 }
 
 /** The listings kept in the room, without the one being looked at. */
