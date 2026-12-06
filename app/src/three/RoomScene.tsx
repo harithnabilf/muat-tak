@@ -397,8 +397,8 @@ export function RoomScene({ room, item, itemKind, itemColour, itemGlb, result, o
           <Label3D position={[0, item.h + 22, 0]} className={`label3d ${bad ? 'red' : selected === NEW_ITEM ? 'sel' : ''}`}>{bad ? 'Overlaps' : selected === NEW_ITEM ? `${item.label} · ${Math.round(item.l)} × ${Math.round(item.w)} cm` : item.label}</Label3D>
         </group>
       )}
-      {pinchGroups(result.walkways.filter((w) => w.pinch && w.width !== null && w.state !== 'green')).map(({ w, text }) => (
-        <WalkwayMark key={w.target} pinch={w.pinch!} state={w.state} text={text} rects={rects} room={room} />
+      {pinchGroups(result.walkways.filter((w) => w.pinch && w.width !== null && w.state !== 'green')).map(({ w, text }, i) => (
+        <WalkwayMark key={`${i}:${w.target}`} pinch={w.pinch!} state={w.state} text={text} rects={rects} room={room} />
       ))}
       {marks && marks.length > 0 && <Marks marks={marks} />}
       <OrbitControls ref={orbit as never} makeDefault enabled={!drag} target={[room.width / 2, 0, -room.depth / 2]} maxPolarAngle={Math.PI / 2.2} minDistance={200} maxDistance={1400} />

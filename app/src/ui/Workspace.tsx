@@ -141,7 +141,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     const label = names.length ? `Arranged for ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}` : 'Arranged for clear walkways';
     const notes: string[] = [];
     if (!names.length) notes.push('Switch on Wheelchair, Children, Feng Shui, Sun or Qibla above to arrange for them too.');
-    if ((sunOnLayer || qibla) && !sun && !room.heading && !room.prayer) notes.push("Sun and Qibla need to know which way the room faces: set it in Edit room, step 7.");
+    if ((sunOnLayer || qibla) && !sun && !room.heading && !room.prayer) notes.push("Sun and Qibla need to know which way the room faces: set it in Edit room, under More.");
     setPicked(null);
     arrange.run(room, pieces, { wheelchair: mobility, fengShui, sun, children, qibla }, label, notes);
   };
@@ -161,6 +161,8 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
       if (f && rot !== null && rot !== f.rot) moveFixed(id, { x: f.x, y: f.y, rot });
     }
   };
+  /** Move the new item to the spot where it fits best. */
+  const bestSpot = () => { const b = v.base && findBestSpot(room, v.base, 10, v.thresholds); if (b) setPos(listing.id, { x: b.placed.x, y: b.placed.y, rot: b.placed.rot }); };
   /** Turn the selected piece (the new item when nothing is selected) 90°, kept inside the walls. */
   const turn = () => {
     if (fixedSel) { pin(); moveFixed(fixedSel.id, turnOnFloor(room, fixedSel)); }
@@ -209,12 +211,14 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
                 <>
                   <span className="sel-name" title={v.placed!.label}>{v.placed!.label}</span>
                   <button className="btn" onClick={turn} aria-label={`Turn the ${v.placed!.label.toLowerCase()} 90 degrees`} title="Turn 90° (R)">Turn</button>
-                  <button className="btn" onClick={() => { const b = v.base && findBestSpot(room, v.base, 10, v.thresholds); if (b) setPos(listing.id, { x: b.placed.x, y: b.placed.y, rot: b.placed.rot }); }}>Best spot</button>
+                  <button className="btn" onClick={bestSpot}>Best spot</button>
                   <button className="icon-btn" onClick={() => setPicked(null)} aria-label="Done">×</button>
                 </>
               ) : (
                 <>
-                  {!touched && <span className="stage-hint">Drag to move · Tap to turn</span>}
+                  {!touched && <span className="stage-hint">Drag to move · Tap a piece to turn it</span>}
+                  {/* When it doesn't fit where it stands, the way out is one tap away. */}
+                  {(v.muatState === 'no' || v.muatState === 'close') && <button className="btn" onClick={bestSpot}>Best spot</button>}
                   <ArrangeButton busy={arrange.busy} anyNeed={needsOn.length > 0} onClick={runArrange} />
                   {v.placed && <QuickLookButton target={itemRef} version={`${listing.id}:${v.placed.l}x${v.placed.w}x${v.placed.h}:${listing.colour ?? ''}:${listing.model?.glb ?? ''}`} />}
                 </>

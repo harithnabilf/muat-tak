@@ -63,13 +63,13 @@ export function fitHeadline(r: MuatResult): string {
 export function tidyReasons(reasons: string[]): string[] {
   const out: string[] = [], ways = new Map<string, string[]>(), doors = new Map<string, number>();
   for (const t of reasons) {
-    const w = t.match(/^(No way through|Only \d+ cm of walkway|Tight: \d+ cm of walkway) to (?:the )?(.+)$/);
-    if (w) { if (!ways.has(w[1])) { ways.set(w[1], []); out.push(w[1]); } ways.get(w[1])!.push(w[2]); continue; }
+    const w = t.match(/^(No way through|Only \d+ cm of walkway|Tight: \d+ cm of walkway) to (.+)$/);
+    if (w) { if (!ways.has(w[1])) { ways.set(w[1], []); out.push(w[1]); } if (!ways.get(w[1])!.includes(w[2])) ways.get(w[1])!.push(w[2]); continue; }
     const d = t.match(/^(.+?) (?:opens only \d+°|only just clears)/);
     if (d) { const k = `${d[1]}${/only just clears/.test(t) ? ' only just clears' : " can't open fully"}`; doors.set(k, (doors.get(k) ?? 0) + 1); if (!out.includes(k)) out.push(k); continue; }
     out.push(t);
   }
-  return out.map((k) => (ways.has(k) ? `${k} to the ${andList(ways.get(k)!)}` : doors.get(k)! > 1 ? k.replace(/ door /, ' doors ') : k));
+  return out.map((k) => (ways.has(k) ? `${k} to ${andList(ways.get(k)!)}` : doors.get(k)! > 1 ? k.replace(/ door /, ' doors ').replace(/ clears$/, ' clear') : k));
 }
 
 /** Room fit, as Apple's apps report status: people expect it to fit, so only what is wrong is listed. When

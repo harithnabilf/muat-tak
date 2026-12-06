@@ -3,10 +3,10 @@
 import type { Listing, Room } from '../data/types';
 import { childToDo, type ChildFinding, type ChildPiece } from '../muat/children';
 import type { Placed } from '../muat/roomChecks';
-import { allListings, useApp } from '../store';
+import { allListings } from '../store';
 import { StateBadge } from './bits';
 import { FixWith, ShoppingList } from './ChildShop';
-import { CardHead, ICONS } from './Layers';
+import { CardHead } from './Layers';
 
 /** Every piece in the room for the children's checks, the new item last, each with its listing's words. */
 export function childPieces(room: Room, placed: Placed | null, listing: Listing, extra: Listing[]): ChildPiece[] {
@@ -59,21 +59,6 @@ export function ChildCard({ findings }: { findings: ChildFinding[] }) {
           <a href="https://www.anchorit.gov/" target="_blank" rel="noreferrer">Anchor It! tip-over advice ↗</a>
         </p>
       </details>
-    </div>
-  );
-}
-
-/** While the Children need is off: one line and a switch, so a parent sees it without opening anything. */
-export function ChildPrompt() {
-  const set = useApp((s) => s.setHousehold);
-  return (
-    <div className="panel child-prompt">
-      <span className="layer-icon" aria-hidden="true">{ICONS.children}</span>
-      <label htmlFor="young-children" className="child-prompt-text">
-        <strong>Baby or young child at home?</strong>
-        <span className="small muted">Check what can tip over, sharp corners and windows a child could climb to.</span>
-      </label>
-      <input id="young-children" className="switch" type="checkbox" role="switch" checked={false} onChange={(e) => set('youngChildren', e.target.checked)} />
     </div>
   );
 }
