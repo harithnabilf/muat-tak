@@ -15,6 +15,7 @@ import { PrayerMat } from './PrayerMat';
 import { Label3D } from './Label3D';
 import { Marks } from './Marks';
 import { planks, StudioLight } from './look';
+import { WINDOW_HEAD, WINDOW_SILL } from '../muat/sun';
 
 const V = (x: number, y: number, h = 0) => new THREE.Vector3(x, h, -y);
 const rotY = (rot: number) => (rot * Math.PI) / 180 + Math.PI;
@@ -63,14 +64,84 @@ function wallStart(room: Room, wall: number): [number, number] {
   return wall === 0 ? [0, 0] : wall === 1 ? [room.width, 0] : wall === 2 ? [room.width, room.depth] : [0, room.depth];
 }
 
-/** Low cut-away walls with the door openings left open, on every wall. */
+/** Where a window shows in the cut-away wall: from its sill (taken as usual when not measured) up to the cut. */
+const windowSill = (w: Room['windows'][number]) => Math.max(0, w.sill ?? WINDOW_SILL);
+
+/** A vertical fade (opaque at the bottom, clear at the top) for the part of a window above the cut-away wall. */
+let fadeTex: THREE.Texture | null = null;
+function fadeUp(): THREE.Texture {
+  if (fadeTex) return fadeTex;
+  const c = document.createElement('canvas');
+  c.width = 4; c.height = 64;
+  const g = c.getContext('2d')!, grad = g.createLinearGradient(0, 64, 0, 0);
+  grad.addColorStop(0, '#fff'); grad.addColorStop(1, '#000');
+  g.fillStyle = grad; g.fillRect(0, 0, 4, 64);
+  fadeTex = new THREE.CanvasTexture(c);
+  return fadeTex;
+}
+
+/** One window, drawn as a window and not a bar: the wall stops at the sill, and a slim white frame holds the glass
+ *  (two panes on a wide window), with a window board on the room side. Where the wall is cut away, the frame and
+ *  glass carry on a little above the cut and fade out, so the window reads at a glance without hiding the room.
+ *  On the near wall (the see-through door wall) it stops at the cut. A window set higher than the cut stands on
+ *  the wall as a short strip of framed glass. */
+function WindowIn({ room, win, H, t }: { room: Room; win: Room['windows'][number]; H: number; t: number }) {
+  const [sx, sy] = wallStart(room, win.wall), [tx, ty] = WALL_T[win.wall], [nx, ny] = WALL_N[win.wall];
+  const rot = Math.atan2(ty, tx);
+  const F = 5, GHOST = 45; // frame profile; how far the window shows above the cut, cm
+  /** A box along the wall: from `a` to `b` along it, `h0` to `h1` up, `d` deep, centred `inset` cm into the room. */
+  const piece = (key: string, a: number, b: number, h0: number, h1: number, d: number, inset: number, mat: React.ReactNode) => {
+    const mid = (a + b) / 2, x = sx + tx * mid + nx * inset, y = sy + ty * mid + ny * inset;
+    return <mesh key={key} position={[x, (h0 + h1) / 2, -y]} rotation-y={rot} receiveShadow><boxGeometry args={[b - a, h1 - h0, d]} />{mat}</mesh>;
+  };
+  const near = win.wall === 0;
+  const FRAME = '#f7f6f3', GLASS = '#bcdcf2';
+  const frame = <meshStandardMaterial color={FRAME} roughness={0.45} transparent={near} opacity={near ? 0.6 : 1} />;
+  const glass = <meshPhysicalMaterial color={GLASS} roughness={0.04} transparent opacity={near ? 0.3 : 0.45} clearcoat={1} clearcoatRoughness={0.05} depthWrite={false} />;
+  const fadedFrame = <meshStandardMaterial color={FRAME} roughness={0.45} transparent alphaMap={fadeUp()} depthWrite={false} />;
+  const fadedGlass = <meshPhysicalMaterial color={GLASS} roughness={0.04} transparent opacity={0.45} alphaMap={fadeUp()} clearcoat={1} clearcoatRoughness={0.05} depthWrite={false} />;
+  const a = win.offset, b = win.offset + win.width, sill = windowSill(win);
+  const head = Math.max(sill + 30, WINDOW_HEAD);
+  const low = sill < H - 12; // the wall is cut away down to its sill
+  const parts: React.ReactNode[] = [];
+  const mullion = win.width >= 90;
+  if (low) {
+    if (sill > 0) parts.push(piece('below', a, b, 0, sill, t, -t / 2, <meshStandardMaterial color="#fbfaf7" roughness={0.9} transparent={near} opacity={near ? 0.5 : 1} />));
+    parts.push(piece('jamb-a', a, a + F, sill, H, t + 1, -t / 2, frame), piece('jamb-b', b - F, b, sill, H, t + 1, -t / 2, frame));
+    parts.push(piece('rail', a, b, sill, sill + F, t + 1, -t / 2, frame));
+    if (mullion) parts.push(piece('mullion', (a + b) / 2 - 2, (a + b) / 2 + 2, sill, H, t, -t / 2, frame));
+    parts.push(piece('glass', a + F, b - F, sill + F, H, 0.8, -t / 2, glass));
+    // The window board, a ledge on the room side at the sill.
+    parts.push(piece('board', a - 3, b + 3, sill - 2, sill + 0.5, 6, 2, <meshStandardMaterial color="#ffffff" roughness={0.35} transparent={near} opacity={near ? 0.6 : 1} />));
+    // Above the cut: the same frame and glass, fading out (not on the near wall, which would hide the room).
+    if (!near) {
+      const top = Math.min(head, H + GHOST);
+      parts.push(piece('ghost-a', a, a + F, H, top, t + 1, -t / 2, fadedFrame), piece('ghost-b', b - F, b, H, top, t + 1, -t / 2, fadedFrame));
+      if (mullion) parts.push(piece('ghost-m', (a + b) / 2 - 2, (a + b) / 2 + 2, H, top, t, -t / 2, fadedFrame));
+      parts.push(piece('ghost-glass', a + F, b - F, H, top, 0.8, -t / 2, fadedGlass));
+    }
+  } else {
+    // Set higher than the cut: a short strip of framed glass along the top of the wall.
+    const h0 = H, h1 = H + 14;
+    parts.push(piece('strip-frame', a, b, h0, h0 + 3, t + 1, -t / 2, frame), piece('strip-head', a, b, h1 - 3, h1, t + 1, -t / 2, frame));
+    parts.push(piece('strip-a', a, a + 3, h0, h1, t + 1, -t / 2, frame), piece('strip-b', b - 3, b, h0, h1, t + 1, -t / 2, frame));
+    parts.push(piece('strip-glass', a + 3, b - 3, h0 + 3, h1 - 3, 0.8, -t / 2, glass));
+  }
+  return <group>{parts}</group>;
+}
+
+/** Low cut-away walls with the door and window openings left open, on every wall. */
 function Walls({ room }: { room: Room }) {
   const H = 110, t = 6, c = '#fbfaf7';
   const out: React.ReactNode[] = [];
   for (let w = 0; w < 4; w++) {
     const len = w % 2 === 0 ? room.width : room.depth;
     const [sx, sy] = wallStart(room, w), [tx, ty] = WALL_T[w], [nx, ny] = WALL_N[w];
-    const gaps = room.doors.filter((d) => d.wall === w).map((d) => [Math.max(0, d.offset), Math.min(len, d.offset + d.width)]).sort((p, q) => p[0] - q[0]);
+    // Doors are open to the floor; a window below the cut leaves its own gap, filled by WindowIn.
+    const gaps = [
+      ...room.doors.filter((d) => d.wall === w).map((d) => [d.offset, d.offset + d.width]),
+      ...room.windows.filter((x) => x.wall === w && windowSill(x) < H - 12).map((x) => [x.offset, x.offset + x.width]),
+    ].map(([g0, g1]) => [Math.max(0, g0), Math.min(len, g1)]).sort((p, q) => p[0] - q[0]);
     let at = -t; // run past the corners so the walls meet
     for (const [g0, g1] of [...gaps, [len + t, len + t]]) {
       if (g0 > at) {
@@ -99,16 +170,7 @@ function Walls({ room }: { room: Room }) {
   return (
     <group>
       {out}
-      {room.windows.map((win) => {
-        const [sx, sy] = wallStart(room, win.wall), [tx, ty] = WALL_T[win.wall], [nx, ny] = WALL_N[win.wall];
-        const mid = win.offset + win.width / 2;
-        const cx = sx + tx * mid - nx * 3, cy = sy + ty * mid - ny * 3;
-        return (
-          <group key={win.id}>
-            <mesh position={[cx, H + 4, -cy]} rotation-y={Math.atan2(ty, tx)}><boxGeometry args={[win.width, 8, 8]} /><meshStandardMaterial color="#9fd0ff" transparent opacity={0.8} /></mesh>
-          </group>
-        );
-      })}
+      {room.windows.map((win) => <WindowIn key={win.id} room={room} win={win} H={H} t={t} />)}
     </group>
   );
 }

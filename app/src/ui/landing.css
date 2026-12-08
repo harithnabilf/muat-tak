@@ -170,3 +170,9 @@
 @media (prefers-reduced-motion: reduce) {
   .landing [data-reveal] { opacity: 1; transform: none; transition: none; }
 }
+
+/* The needs come first after the hero, on white: their tiles turn grey to stand apart. Sections then alternate
+   grey (How it works), white (the answers), grey (Your room), white (the last call). */
+.l-needs-sec .l-need { background: var(--l-alt); }
+.l-needs-sec .l-need-i { background: #fff; }
+.l-cta.l-white { background: #fff; }

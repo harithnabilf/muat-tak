@@ -14,8 +14,6 @@
 .ask-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
 .ask-head h2 svg { color: var(--gold); }
 .ask-head p { margin: 4px 0 0; }
-.ask-head-btns { display: flex; gap: 8px; flex: none; }
-.ask-head-btns .btn { min-height: 44px; }
 
 .ask-log { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 18px 24px 8px; display: flex; flex-direction: column; gap: 16px; overscroll-behavior: contain; }
 
@@ -85,7 +83,6 @@
   .ask-compose { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
   .ask-why { padding-left: 0; }
   .ask-open { margin-left: 0; align-self: stretch; }
-  .ask-head-btns { flex-direction: column-reverse; align-items: flex-end; gap: 4px; }
 }
 
 @keyframes ask-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -95,7 +92,80 @@
   .ask-dots i { opacity: 0.6; }
 }
 
-/* The public demo without live AI: say so plainly, and keep the saved questions under the answer. */
-.ask-notice { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: #fff6e5; color: #6b4a00; line-height: 1.4; }
 .ask-more { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
 .ask-more p { margin: 0; }
+
+/* The sheet as apple.com would make it (8 Dec 2026): a round close button, the title centred over a short line,
+   the questions as one grouped list with chevrons, plain pick cards with a "›" link, no boxes round notes. */
+.sheet.ask { outline: none; background: #fff; }
+.ask-head { position: relative; display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 10px 56px; border-bottom: 0; }
+.ask-head.talking { border-bottom: 1px solid var(--line-2); }
+.ask-head h2 { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.ask-close {
+  position: absolute; right: 14px; top: 12px; width: 32px; height: 32px; border: 0; border-radius: 50%; display: grid; place-items: center;
+  background: #e8e8ed; color: #6e6e73; cursor: pointer; transition: background 0.2s, color 0.2s;
+}
+.ask-close::after { content: ''; position: absolute; inset: -6px; } /* a 44-point target */
+.ask-close:hover { background: #dcdce1; color: var(--ink); }
+.ask-close:focus-visible, .ask-start-over:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.ask-start-over { position: absolute; left: 12px; top: 10px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 99px; background: none; font: inherit; font-size: 15px; color: var(--accent-ink); cursor: pointer; }
+.ask-start-over:hover { background: var(--sand); }
+
+.ask-log { padding: 8px 32px 24px; gap: 20px; }
+.ask-empty { margin: 0; gap: 0; }
+.ask-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 0 0; }
+.ask-hero-mark { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--sand); color: var(--gold); }
+.ask-empty .ask-hero-title { margin: 14px 0 0; font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+.ask-hero-sub { margin: 8px 0 0; max-width: 400px; font-size: 17px; line-height: 25px; letter-spacing: -0.012em; color: #6e6e73; }
+.ask-offline { margin: 14px auto 0; max-width: 400px; text-align: center; font-size: 12px; line-height: 16px; color: #86868b; }
+
+/* The questions: one white card, rows split by hairlines, a chevron at the end. */
+.ask-list { list-style: none; margin: 24px 0 0; padding: 0; border: 1px solid #d2d2d7; border-radius: 14px; overflow: hidden; }
+.ask-list li + li { border-top: 1px solid #e8e8ed; }
+.ask-list button {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 14px 18px;
+  border: 0; background: #fff; font: inherit; font-size: 17px; line-height: 22px; letter-spacing: -0.012em; color: var(--ink); text-align: left; cursor: pointer;
+  transition: background 0.15s;
+}
+.ask-list button:hover { background: #f5f5f7; }
+.ask-list button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 14px; }
+.ask-list .ask-chev { flex: none; color: #86868b; }
+.ask-foot { margin: 16px 0 0; text-align: center; font-size: 14px; line-height: 20px; color: #6e6e73; }
+.ask-foot a { color: var(--accent-ink); }
+
+/* The conversation. */
+.ask-msg.user .bubble { background: #f5f5f7; font-size: 17px; line-height: 24px; padding: 10px 16px; border-radius: 20px 20px 6px 20px; }
+.ask-who { font-size: 12px; color: #6e6e73; }
+.ask-reply { font-size: 17px; line-height: 25px; letter-spacing: -0.012em; }
+.ask-picks { gap: 12px; }
+.ask-pick, .ask-pick.best { border: 1px solid #d2d2d7; border-radius: 14px; padding: 16px 18px; background: #fff; box-shadow: none; gap: 8px; }
+.ask-pick-tag { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: -0.01em; text-transform: none; color: #b64400; }
+.ask-pick .t1 { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.012em; }
+.ask-pick .t2 { font-family: var(--font); font-size: 14px; line-height: 20px; letter-spacing: -0.01em; color: #6e6e73; }
+.ask-why { padding-left: 68px; font-size: 14px; line-height: 20px; color: #424245; }
+.ask-open {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin-left: 68px; min-height: 32px; padding: 0;
+  border: 0; background: none; font: inherit; font-size: 15px; color: var(--accent-ink); cursor: pointer;
+}
+.ask-open:hover { text-decoration: underline; }
+.ask-open:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+.ask-after .small { font-size: 12px; color: #86868b; }
+.ask-more { gap: 0; margin-top: 8px; }
+.ask-more-h { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: #6e6e73; }
+.ask-more .ask-list { margin-top: 8px; }
+.ask-more .ask-list button { font-size: 15px; min-height: 44px; padding: 11px 16px; }
+.ask-compose { border-top: 1px solid var(--line-2); padding: 12px 32px 14px; }
+.ask-privacy { font-size: 11px; color: #86868b; }
+
+@media (max-width: 600px) {
+  .ask-log { padding: 4px 16px 20px; }
+  .ask-compose { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .ask-why { padding-left: 0; }
+  .ask-open { margin-left: 0; align-self: flex-start; }
+  .ask-empty .ask-hero-title { font-size: 24px; line-height: 28px; }
+  .ask-list button { font-size: 16px; }
+}
+/* Before the first question the sheet is only as tall as what it shows. */
+.sheet.ask.fresh { height: auto; max-height: min(86dvh, 860px); }
+.ask-log { position: relative; }
+@media (max-width: 600px) { .sheet.ask.fresh { height: 100%; max-height: none; } }

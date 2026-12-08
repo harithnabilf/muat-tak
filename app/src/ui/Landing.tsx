@@ -72,6 +72,35 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
         </figure>
       </header>
 
+      {/* Who lives there: the five needs and Arrange, the app's main features, first */}
+      <section className="l-sec l-needs-sec" id="needs">
+        <div className="l-wrap">
+          <div className="l-head">
+            <p className="l-eyebrow" data-reveal>Your needs</p>
+            <h2 data-reveal>Planned for <em>who lives there.</em></h2>
+            <p className="l-intro" data-reveal>Switch on what matters in your home. Each one <b>draws on the floor</b> of the 3D room and adds its own check.</p>
+          </div>
+          <div className="l-needs">
+            <article className="l-need wide" data-reveal>
+              <span className="l-need-k">Arrange for my needs</span>
+              <h3>One press moves <em>every piece.</em></h3>
+              <p>The room's furniture and the listings you're trying are placed again, aiming for <b>every door free to open, a way to every piece</b> and the widest walkway. It says what it couldn't avoid. Deterministic code, no AI, with Undo.</p>
+              <div className="l-ba">
+                <figure><img src="landing/before.webp" alt="Before: the desk stands in the door's swing, and the gap between the bed and the wardrobe is 55 cm" width={960} height={661} loading="lazy" decoding="async" /><figcaption>Before</figcaption></figure>
+                <figure><img src="landing/after.webp" alt="After Arrange: the desk has moved beside the wardrobe so the door opens, the sofa is in the far corner, and there is a 150 cm circle to turn in" width={960} height={661} loading="lazy" decoding="async" /><figcaption>After Arrange</figcaption></figure>
+              </div>
+            </article>
+            {NEEDS.map(([id, d], i) => (
+              <article className={`l-need n-${id}`} key={id} data-reveal style={{ ['--d' as string]: `${(i + 1) * 60}ms` }}>
+                <span className="l-need-i">{ICONS[id]}</span>
+                <h3>{NAMES[id]}</h3>
+                <p>{d}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* How it works: the room builds itself in 3D as you scroll */}
       <section className="l-story" id="how" ref={story} aria-label="How it works">
         <div className="l-story-pin">
@@ -129,37 +158,8 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
         </div>
       </section>
 
-      {/* Who lives there: the five needs and Arrange */}
-      <section className="l-sec l-alt" id="needs">
-        <div className="l-wrap">
-          <div className="l-head">
-            <p className="l-eyebrow" data-reveal>Your needs</p>
-            <h2 data-reveal>Planned for <em>who lives there.</em></h2>
-            <p className="l-intro" data-reveal>Switch on what matters in your home. Each one <b>draws on the floor</b> of the 3D room and adds its own check.</p>
-          </div>
-          <div className="l-needs">
-            <article className="l-need wide" data-reveal>
-              <span className="l-need-k">Arrange for my needs</span>
-              <h3>One press moves <em>every piece.</em></h3>
-              <p>The room's furniture and the listings you're trying are placed again, aiming for <b>every door free to open, a way to every piece</b> and the widest walkway. It says what it couldn't avoid. Deterministic code, no AI, with Undo.</p>
-              <div className="l-ba">
-                <figure><img src="landing/before.webp" alt="Before: the desk stands in the door's swing, and the gap between the bed and the wardrobe is 55 cm" width={960} height={661} loading="lazy" decoding="async" /><figcaption>Before</figcaption></figure>
-                <figure><img src="landing/after.webp" alt="After Arrange: the desk has moved beside the wardrobe so the door opens, the sofa is in the far corner, and there is a 150 cm circle to turn in" width={960} height={661} loading="lazy" decoding="async" /><figcaption>After Arrange</figcaption></figure>
-              </div>
-            </article>
-            {NEEDS.map(([id, d], i) => (
-              <article className={`l-need n-${id}`} key={id} data-reveal style={{ ['--d' as string]: `${(i + 1) * 60}ms` }}>
-                <span className="l-need-i">{ICONS[id]}</span>
-                <h3>{NAMES[id]}</h3>
-                <p>{d}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Your room: the room editor */}
-      <section className="l-sec">
+      <section className="l-sec l-alt">
         <div className="l-wrap">
           <div className="l-head">
             <p className="l-eyebrow" data-reveal>Your room</p>
@@ -176,7 +176,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
       </section>
 
       {/* Call to action */}
-      <section className="l-cta">
+      <section className="l-cta l-white">
         <div className="l-wrap center">
           <div className="l-cta-mark" data-reveal><Mark size={64} draw /></div>
           <h2 data-reveal>Check before you <em>check out.</em></h2>
@@ -190,7 +190,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
       <footer className="l-foot">
         <div className="l-foot-brand">
           <Logo height={26} tone="dark" />
-          <span>Built for Malaysian renters. <b>Third place</b>, ATOX × TAMAPUSC Malaysia AI Hackathon 2026.</span>
+          <span><b>Third place</b>, ATOX × TAMAPUSC Malaysia AI Hackathon 2026.</span>
         </div>
         <div className="l-foot-meta">
           <span>By <a href="https://github.com/harithnabilf">Harith Nabil</a>, <a href="https://github.com/nasuhv">Nur Anis Nasuha</a> and <a href="https://github.com/tansyehng">Tan Sye Hng</a></span>

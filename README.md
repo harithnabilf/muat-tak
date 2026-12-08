@@ -10,12 +10,12 @@ Third place at the **ATOX × TAMAPUSC Malaysia AI Hackathon 2026** (Kuala Lumpur
 
 ## What it does
 
-- **Your room, measured once.** Type in two wall lengths, the ceiling, doors, windows and the furniture already there, or start from our sample floor plan. The plan redraws as you type. Reading your own plan image needs the AI reader, so it is offered only when you run the app locally with a key.
-- **Any listing at true size, in 3D.** IKEA and Lazada listings to try (the hand-read ones as Hi3D models made from one product photo each), or type in any listing's size and price. Keep several in one room and drag or turn them.
+- **Your room, measured once.** Type in two wall lengths, the ceiling, doors, windows and the furniture already there. The plan redraws as you type. The app can also build your room from a picture of its floor plan, read with AI; that is switched off on the public site because each plan it reads costs an AI fee, so there you can try our sample plan instead, and reading your own plan works when you run the app locally with a key.
+- **Any listing at true size, in 3D.** 55 IKEA and Lazada listings to try, from sofas and storage to desks, beds and chairs (eleven as Hi3D models made from one product photo each), or type in any listing's size and price. Keep several in one room and drag or turn them, or pick none to see the room on its own.
 - **Two verdicts.** **Room fit**: door swings, the walkway and the ceiling, checked by deterministic code. **Cost**: the price delivered to your floor, in MYR, with every fee marked stated, official, estimated or unknown.
 - **Planned for who lives there.** Wheelchair, Children, Feng Shui, Sun and Qibla each draw on the floor and add a check, and **Arrange for my needs** moves every piece at once to suit them.
 
-> The public site runs without AI now that the hackathon is over. Everything above works. Ask Muat Tak? shows the answers it gave to its suggested questions during the hackathon, and says so. Reading listings and floor plans with AI, and typed questions to Ask Muat Tak?, work when you run the app locally with your own Gemini key.
+> The public site runs without AI now that the hackathon is over. Everything above works. Ask Muat Tak? shows the answers it gave to its suggested questions during the hackathon, and says so. Reading listings and floor plans with AI (switched off there because every read costs an AI fee), and typed questions to Ask Muat Tak?, work when you run the app locally with your own Gemini key.
 
 ## What's here
 

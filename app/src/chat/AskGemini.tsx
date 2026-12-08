@@ -85,8 +85,22 @@ function PickCard({ listing, row, why, fit, budget, best, onOpen }: {
         </div>
       </div>
       {why && <p className="ask-why">{why}</p>}
-      <button className={`btn${best ? ' primary' : ''} ask-open`} onClick={onOpen}>See it in your room</button>
+      <button className="ask-open" onClick={onOpen}>See it in your room<Chevron /></button>
     </li>
+  );
+}
+
+/** The small right-pointing chevron Apple puts after a link and at the end of a row. */
+const Chevron = () => (
+  <svg className="ask-chev" viewBox="0 0 8 14" width="7" height="12" aria-hidden="true"><path d="M1.5 1.5 6.5 7l-5 5.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+
+/** The questions to try, as a grouped list of rows (as Apple's Support pages list topics). */
+function Questions({ onAsk }: { onAsk: (q: string) => void }) {
+  return (
+    <ul className="ask-list" aria-label="Questions to try">
+      {EXAMPLES.map((x) => <li key={x}><button onClick={() => onAsk(x)}><span>{x}</span><Chevron /></button></li>)}
+    </ul>
   );
 }
 
@@ -124,12 +138,19 @@ export function AskGemini({ onClose, onBrowse, live = true }: {
     return () => window.removeEventListener('keydown', k);
   }, [onClose]);
   useEffect(() => {
-    // Focus the field on open; give focus back to whatever opened the sheet when it closes.
+    // Focus the field on open (the sheet itself where there is none: no live AI); give focus back to whatever
+    // opened the sheet when it closes.
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    inputRef.current?.focus();
+    (inputRef.current ?? sheetRef.current)?.focus();
     return () => { if (opener?.isConnected) opener.focus(); };
   }, []);
-  useEffect(() => { logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' }); }, [msgs.length, busy]);
+  // A new question or answer: scroll to the question just asked, so its answer reads from the top (the saved
+  // questions under it can wait below).
+  useEffect(() => {
+    const log = logRef.current, asked = log?.querySelectorAll<HTMLElement>('.ask-msg.user');
+    const last = asked?.[asked.length - 1];
+    if (log) log.scrollTo({ top: last ? last.offsetTop - 12 : 0, behavior: 'smooth' });
+  }, [msgs.length, busy]);
 
   /** Ask about the conversation as it stands (its last message is the person's). */
   const run = async (conv: Msg[], fresh = false) => {
@@ -161,7 +182,7 @@ export function AskGemini({ onClose, onBrowse, live = true }: {
       const err = e instanceof ChatError ? e : new ChatError('Something went wrong. Try asking again.', 'retry');
       useChat.setState({ msgs: [...conv, { role: 'error', text: err.message, action: err.action }], pending: null });
     }
-    if (sheetRef.current?.isConnected) inputRef.current?.focus();
+    if (sheetRef.current?.isConnected) (inputRef.current ?? sheetRef.current).focus();
   };
 
   const send = (text: string) => {
@@ -178,7 +199,7 @@ export function AskGemini({ onClose, onBrowse, live = true }: {
     if (i >= 0 && !busy) run(msgs.slice(0, i + 1), fresh);
   };
   // Start over also drops a question still being answered: its answer, when it comes, is ignored.
-  const startOver = () => { useChat.setState({ msgs: [], pending: null }); setDraft(''); inputRef.current?.focus(); };
+  const startOver = () => { useChat.setState({ msgs: [], pending: null }); setDraft(''); (inputRef.current ?? sheetRef.current)?.focus(); };
   const open = (id: string) => { setListing(id); setView('muat'); onClose(); };
   // Keep Tab inside the sheet while it is open.
   const trapTab = (e: React.KeyboardEvent) => {
@@ -195,27 +216,24 @@ export function AskGemini({ onClose, onBrowse, live = true }: {
 
   return (
     <div className="sheet-backdrop ask-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="sheet ask" role="dialog" aria-modal="true" aria-labelledby="ask-title" ref={sheetRef} onKeyDown={trapTab}>
-        <header className="ask-head">
-          <div>
-            <h2 id="ask-title"><SparkIcon size={18} /> Ask Muat Tak?</h2>
-            <p className="small muted">Say what you need. Muat Tak? picks from the {count} listings here.</p>
-            {!live && <p className="ask-notice small">The live AI is off on this public site. Tap a question to see the answer it gave.</p>}
-          </div>
-          <div className="ask-head-btns">
-            {(msgs.length > 0 || busy) && <button className="btn" onClick={startOver}>Start over</button>}
-            <button className="btn" onClick={onClose}>Close</button>
-          </div>
+      <div className={`sheet ask${msgs.length || busy ? '' : ' fresh'}`} role="dialog" aria-modal="true" aria-labelledby="ask-title" ref={sheetRef} onKeyDown={trapTab} tabIndex={-1}>
+        <header className={`ask-head${msgs.length || busy ? ' talking' : ''}`}>
+          {(msgs.length > 0 || busy) && <button className="ask-start-over" onClick={startOver}>Start over</button>}
+          <h2 id="ask-title" className={msgs.length || busy ? '' : 'vh'}>Ask Muat Tak?</h2>
+          <button className="ask-close" onClick={onClose} aria-label="Close"><svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg></button>
         </header>
 
         <div className="ask-log" ref={logRef} role="log" aria-live="polite" aria-relevant="additions">
           {msgs.length === 0 && !busy && (
             <div className="ask-empty">
-              <p>{live ? 'Tell Muat Tak? what you’re looking for: the type of furniture, your budget, the look, your stairs.' : 'Tap a question to try it:'}</p>
-              <div className="ask-examples" role="group" aria-label="Examples">
-                {EXAMPLES.map((x) => <button key={x} className="pill" onClick={() => send(x)}>{x}</button>)}
+              <div className="ask-hero">
+                <span className="ask-hero-mark" aria-hidden="true"><SparkIcon size={26} /></span>
+                <p className="ask-hero-title" aria-hidden="true">Ask Muat Tak?</p>
+                <p className="ask-hero-sub">Say what you need. It picks from the {count} listings here and checks each against {hasRoom ? 'your room' : 'the example room'}.</p>
               </div>
-              <p className="small muted">{hasRoom ? 'Each pick is checked against your room.' : <>Picks are checked against the example room. <a href="#/room" onClick={onClose}>Create your room</a> for a real check.</>}</p>
+              {!live && <p className="ask-offline">The live AI is off on this public site. These show the answers it gave.</p>}
+              <Questions onAsk={send} />
+              {!hasRoom && <p className="ask-foot"><a href="#/room" onClick={onClose}>Create your room</a> to check picks against your own.</p>}
             </div>
           )}
           {msgs.map((m, i) => {
@@ -251,11 +269,9 @@ export function AskGemini({ onClose, onBrowse, live = true }: {
             );
           })}
           {!live && msgs.length > 0 && !busy && (
-            <div className="ask-more" role="group" aria-label="Try another question">
-              <p className="small muted">Try another question:</p>
-              <div className="ask-examples">
-                {EXAMPLES.map((x) => <button key={x} className="pill" onClick={() => send(x)}>{x}</button>)}
-              </div>
+            <div className="ask-more">
+              <h3 className="ask-more-h">Try another question</h3>
+              <Questions onAsk={send} />
             </div>
           )}
           {busy && (
@@ -266,14 +282,14 @@ export function AskGemini({ onClose, onBrowse, live = true }: {
           )}
         </div>
 
-        <form className="ask-compose" onSubmit={(e) => { e.preventDefault(); send(draft); }}>
+        {live && <form className="ask-compose" onSubmit={(e) => { e.preventDefault(); send(draft); }}>
           <div className="ask-field">
             <textarea
               ref={inputRef}
               rows={1}
               value={draft}
               maxLength={600}
-              placeholder={!live ? 'Live AI is off here: tap a saved question' : msgs.length ? 'Ask a follow-up, e.g. “anything cheaper?”' : 'e.g. a study desk under RM200'}
+              placeholder={msgs.length ? 'Ask a follow-up, e.g. “anything cheaper?”' : 'e.g. a study desk under RM200'}
               aria-label="What do you need?"
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -286,9 +302,8 @@ export function AskGemini({ onClose, onBrowse, live = true }: {
               <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </div>
-          {live ? <p className="ask-privacy">What you type, your room (size, floor, lift, the furniture in it) and the list of listings are sent to Google’s AI to answer. It can get things wrong.</p>
-            : <p className="ask-privacy">Saved answers: nothing you type is sent anywhere.</p>}
-        </form>
+          <p className="ask-privacy">What you type, your room (size, floor, lift, the furniture in it) and the list of listings are sent to Google’s AI to answer. It can get things wrong.</p>
+        </form>}
       </div>
     </div>
   );
