@@ -4,7 +4,7 @@ import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
 import { CATALOG } from '../data/catalog';
 import { LISTINGS } from '../data/listings';
 import { Logo, Mark } from './brand';
-import { ICONS, NAMES, type LayerId } from './Layers';
+import { ICONS, LAYER_IDS, NAMES, type LayerId } from './Layers';
 import { useCountUp, useOnScreen, useReveal, useScrollProgress } from './scroll';
 import { AccountButton } from './SignIn';
 import './landing.css';
@@ -24,8 +24,8 @@ const NEEDS: [LayerId, ReactNode][] = [
   ['wheelchair', <>A way <b>at least 90 cm wide</b> to everything, each door's width, and a <b>150 cm circle</b> to turn in.</>],
   ['children', <>Tall storage to <b>anchor to the wall</b>, corners at a toddler's height, and nothing to climb up to a window.</>],
   ['fengShui', <>The bed's head on a <b>solid wall</b>, its foot away from the door, and the door in view from the desk.</>],
-  ['sun', <>Where the <b>afternoon sun</b> lands on the floor today, and which furniture it reaches.</>],
-  ['qibla', <>A clear spot for the <b>prayer mat</b>, turned to face the qibla from your city.</>],
+  ['sun', <>Once you say which way the room faces: where the <b>afternoon sun</b> lands on the floor today, and which furniture it reaches.</>],
+  ['qibla', <>Once you say which way the room faces: a clear spot for the <b>prayer mat</b>, turned to face the qibla from your city.</>],
 ];
 
 function Stat({ to, unit, label }: { to: number; unit?: string; label: ReactNode }) {
@@ -95,7 +95,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
             <p className="lead" data-reveal style={{ ['--d' as string]: '160ms' }}>Measure your room once. Then see any furniture listing in it at its <b>true size</b>, with the <b>delivery cost to your floor</b>, before you pay.</p>
             <div className="l-actions" data-reveal style={{ ['--d' as string]: '240ms' }}>
               <a className="btn primary large" href={primary.href}>{primary.text}</a>
-              <a className="btn large" href="#/example">Look around an example room</a>
+              <a className="btn large" href="#/">Look around an example room</a>
             </div>
             <div className="l-meta" data-reveal style={{ ['--d' as string]: '320ms' }}>
               <span className="pill">IKEA</span><span className="pill">Lazada</span><span className="pill">Shopee</span><span className="pill">Taobao</span>
@@ -200,7 +200,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
               <h3>Never rounded up.</h3>
               <p>If a listing leaves out a size, <b>we say which one</b>, and write the question to ask the seller.</p>
               <div className="l-ask">
-                <div className="mono">How tall is this sofa, in cm?</div>
+                <div className="mono">What is the overall height of the item?</div>
               </div>
               <span className="verdict v-unk">Unknown · height</span>
             </article></div>
@@ -221,7 +221,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
             <article className="l-need wide" data-reveal>
               <span className="l-need-k">Arrange for my needs</span>
               <h3>One press moves <em>every piece</em>.</h3>
-              <p>The room's furniture and the listings you're trying are placed again so <b>every door opens and every piece can be reached</b>, with the widest walkway left. Deterministic code, no AI, and Undo is one tap away.</p>
+              <p>The room's furniture and the listings you're trying are placed again, aiming for <b>every door free to open, a way to every piece</b> and the widest walkway. It says what it couldn't avoid. Deterministic code, no AI, with Undo.</p>
             </article>
             {NEEDS.map(([id, d], i) => (
               <article className={`l-need n-${id}`} key={id} data-reveal style={{ ['--d' as string]: `${(i + 1) * 70}ms` }}>
@@ -276,7 +276,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <div className="grid-row g-4">
             <Stat to={CATALOG.length + LISTINGS.length} label={<><b>listings</b> to try from IKEA and Lazada</>} />
             <Stat to={LISTINGS.filter((l) => l.model).length} label={<><b>listings modelled in 3D</b> with Hi3D, each from one product photo</>} />
-            <Stat to={5} label={<><b>needs</b> it plans for: wheelchair, children, Feng Shui, sun and qibla</>} />
+            <Stat to={LAYER_IDS.length} label={<><b>needs</b> it plans for: wheelchair, children, Feng Shui, sun and qibla</>} />
           </div>
         </div>
       </section>
@@ -288,7 +288,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <h2 data-reveal>Muat tak? <em>Check</em> before you check out.</h2>
           <div className="l-actions center" data-reveal>
             <a className="btn primary large" href={primary.href}>{primary.text}</a>
-            <a className="btn large" href="#/example">Look around an example room</a>
+            <a className="btn large" href="#/">Look around an example room</a>
           </div>
           <p className="l-fine">The example room uses typical numbers, not measurements.</p>
         </div>

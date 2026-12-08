@@ -1,6 +1,6 @@
 #!/bin/sh
 # Deploy the app to Cloudflare Pages (project "muattak", https://muattak.pages.dev/), free plan.
-# It builds only the last commit, never uncommitted files, and refuses to deploy if the build contains
+# It builds only this checkout's HEAD commit, never uncommitted files, and refuses to deploy if the build contains
 # anything that looks like a key or a contact detail.
 # Needs, in the environment or in the private .env (C:\Users\User\Documents\Claude\.env):
 #   CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_WORKERS_TOKEN (the "Edit Cloudflare Workers" template, which
@@ -35,7 +35,9 @@ echo "1/3 install, test and build that commit"
 ( cd "$CLONE/app" && npm ci --prefer-offline --no-audit --no-fund >/dev/null && npm test >/dev/null && npm run build >/dev/null )
 
 echo "2/3 scan the build"
-if grep -rEl "$BAD" "$CLONE/app/dist"; then echo "Refusing: the build contains a key or a contact detail." >&2; exit 1; fi
+# grep exits 1 when nothing matches; anything else (a match, or an error) stops the deploy.
+set +e; grep -rEl "$BAD" "$CLONE/app/dist"; FOUND=$?; set -e
+if [ "$FOUND" -ne 1 ]; then echo "Refusing: the build contains a key or a contact detail, or could not be scanned." >&2; exit 1; fi
 
 echo "3/3 upload to Cloudflare Pages"
 # Read just the two Cloudflare values, so nothing else from the private .env reaches the build or wrangler.

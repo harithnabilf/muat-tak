@@ -4,7 +4,7 @@
 
 Third place at the **ATOX × TAMAPUSC Malaysia AI Hackathon 2026** (Kuala Lumpur, 5–6 December 2026, Hi3D Special Track), team MY-82.
 
-**Try it:** https://muattak.pages.dev/ · MIT licence
+**Try it:** https://muattak.pages.dev/ · [MIT licence](LICENSE)
 
 ![A room arranged for a wheelchair user, with the afternoon sun shown on the floor and the Room fit and Cost verdicts beside it](submission/demo/screens/d7-arranged.jpg)
 
