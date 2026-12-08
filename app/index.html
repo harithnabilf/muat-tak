@@ -2,6 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Self-heal after a deploy: a visitor who asked for the new script or stylesheet the moment it went live may
+      // have been sent the page instead, and kept it (built files are cached for good). If one fails to load, fetch
+      // it again past the cache, which replaces the bad copy, then reload: once per visit.
+      addEventListener('error', function (e) {
+        var t = e.target, url = t && (t.src || t.href);
+        if (!url || !/\/assets\//.test(url) || (t.tagName !== 'SCRIPT' && t.tagName !== 'LINK')) return;
+        try { if (sessionStorage.getItem('mt-heal')) return; sessionStorage.setItem('mt-heal', '1'); } catch (_) { return; }
+        fetch(url, { cache: 'reload' }).finally(function () { location.reload(); });
+      }, true);
+    </script>
     <link rel="icon" type="image/svg+xml" href="./favicon-muat.svg" />
     <meta name="theme-color" content="#F7F7F7" />
     <link rel="manifest" href="./manifest.webmanifest" />
