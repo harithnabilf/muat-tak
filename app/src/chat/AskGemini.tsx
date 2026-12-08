@@ -152,14 +152,25 @@ export function AskGemini({ onClose, onBrowse, live = true }: {
     if (log) log.scrollTo({ top: last ? last.offsetTop - 12 : 0, behavior: 'smooth' });
   }, [msgs.length, busy]);
 
+  /** After an answer: back to the field; with no field (no live AI), to the answer's first "See it in your room"
+   *  once it is drawn (the effect below), so a keyboard keeps its place in the sheet. */
+  const focusAnswer = useRef(false);
+  const refocus = () => { if (inputRef.current) inputRef.current.focus(); else focusAnswer.current = true; };
+  useEffect(() => {
+    if (!focusAnswer.current) return;
+    focusAnswer.current = false;
+    const sheet = sheetRef.current, answers = sheet?.querySelectorAll<HTMLElement>('.ask-msg.assistant, .ask-msg.error');
+    (answers?.[answers.length - 1]?.querySelector<HTMLElement>('.ask-open, button') ?? sheet)?.focus({ preventScroll: true });
+  }, [msgs]);
   /** Ask about the conversation as it stands (its last message is the person's). */
   const run = async (conv: Msg[], fresh = false) => {
     const id = ++lastRequest;
     // A suggested question, asked first: its saved answer, at once and with no network.
     const saved = !fresh && conv.length === 1 && conv[0].role === 'user' ? SAVED_ANSWERS[conv[0].text] : undefined;
-    if (saved) { useChat.setState({ msgs: [...conv, { role: 'assistant', ...saved }], pending: null }); return; }
+    if (saved) { useChat.setState({ msgs: [...conv, { role: 'assistant', ...saved }], pending: null }); refocus(); return; }
     if (!live) {
       useChat.setState({ msgs: [...conv, { role: 'error', text: 'Typed questions need the live AI, which is off on this public site. Tap one of the questions above instead.', action: 'rephrase' }], pending: null });
+      refocus();
       return;
     }
     const current = () => useChat.getState().pending?.id === id;
@@ -182,7 +193,7 @@ export function AskGemini({ onClose, onBrowse, live = true }: {
       const err = e instanceof ChatError ? e : new ChatError('Something went wrong. Try asking again.', 'retry');
       useChat.setState({ msgs: [...conv, { role: 'error', text: err.message, action: err.action }], pending: null });
     }
-    if (sheetRef.current?.isConnected) (inputRef.current ?? sheetRef.current).focus();
+    refocus();
   };
 
   const send = (text: string) => {
@@ -207,8 +218,10 @@ export function AskGemini({ onClose, onBrowse, live = true }: {
     const f = [...sheetRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
     if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    // The sheet itself holds the focus where there is no field (no live AI): Tab goes on from it, never out.
+    const atSheet = document.activeElement === sheetRef.current;
+    if (e.shiftKey && (atSheet || document.activeElement === first)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (atSheet || document.activeElement === last)) { e.preventDefault(); first.focus(); }
   };
   const lastAssistant = msgs.map((m) => m.role).lastIndexOf('assistant');
   const count = listings.length;

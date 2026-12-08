@@ -151,7 +151,7 @@
 .ask-open:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
 .ask-after .small { font-size: 12px; color: #86868b; }
 .ask-more { gap: 0; margin-top: 8px; }
-.ask-more-h { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: #6e6e73; }
+.sheet .ask-more-h { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: #6e6e73; }
 .ask-more .ask-list { margin-top: 8px; }
 .ask-more .ask-list button { font-size: 15px; min-height: 44px; padding: 11px 16px; }
 .ask-compose { border-top: 1px solid var(--line-2); padding: 12px 32px 14px; }
@@ -169,3 +169,4 @@
 .sheet.ask.fresh { height: auto; max-height: min(86dvh, 860px); }
 .ask-log { position: relative; }
 @media (max-width: 600px) { .sheet.ask.fresh { height: 100%; max-height: none; } }
+@media (max-width: 359.98px) { .ask-head.talking h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }

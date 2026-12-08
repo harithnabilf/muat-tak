@@ -100,7 +100,10 @@ function WindowIn({ room, win, H, t }: { room: Room; win: Room['windows'][number
   const glass = <meshPhysicalMaterial color={GLASS} roughness={0.04} transparent opacity={near ? 0.3 : 0.45} clearcoat={1} clearcoatRoughness={0.05} depthWrite={false} />;
   const fadedFrame = <meshStandardMaterial color={FRAME} roughness={0.45} transparent alphaMap={fadeUp()} depthWrite={false} />;
   const fadedGlass = <meshPhysicalMaterial color={GLASS} roughness={0.04} transparent opacity={0.45} alphaMap={fadeUp()} clearcoat={1} clearcoatRoughness={0.05} depthWrite={false} />;
-  const a = win.offset, b = win.offset + win.width, sill = windowSill(win);
+  // Kept inside the wall, as its gap in the wall is (a window typed past a corner is flagged in the editor).
+  const len = win.wall % 2 === 0 ? room.width : room.depth;
+  const a = Math.max(0, win.offset), b = Math.min(len, win.offset + win.width), sill = windowSill(win);
+  if (b - a < 2 * F + 2) return null;
   const head = Math.max(sill + 30, WINDOW_HEAD);
   const low = sill < H - 12; // the wall is cut away down to its sill
   const parts: React.ReactNode[] = [];
