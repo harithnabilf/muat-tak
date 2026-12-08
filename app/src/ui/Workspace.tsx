@@ -262,7 +262,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
               </section>
             ) : <section className="panel verdict">
               <h2 className={`sec-h ${v.muatState}`}>{fitHeadline(v.muat)}</h2>
-              <MuatList r={v.muat} />
+              <MuatList r={v.muat} onArrange={arrange.busy ? undefined : runArrange} />
               {mismatch && proportions && <p className="small warn">The 3D model's shape doesn't match the listed size. Check you picked the right variant.</p>}
             </section>}
             {mobility && <WheelchairCard room={room} result={v.muat} />}

@@ -137,7 +137,7 @@ export function AskGemini({ onClose, onBrowse, live = true }: {
     const saved = !fresh && conv.length === 1 && conv[0].role === 'user' ? SAVED_ANSWERS[conv[0].text] : undefined;
     if (saved) { useChat.setState({ msgs: [...conv, { role: 'assistant', ...saved }], pending: null }); return; }
     if (!live) {
-      useChat.setState({ msgs: [...conv, { role: 'error', text: 'Typed questions need the live AI, which is switched off on this public demo. Tap one of the saved questions to see how it answers.', action: 'rephrase' }], pending: null });
+      useChat.setState({ msgs: [...conv, { role: 'error', text: 'Typed questions need the live AI, which is off on this public site. Tap one of the questions above instead.', action: 'rephrase' }], pending: null });
       return;
     }
     const current = () => useChat.getState().pending?.id === id;
@@ -199,7 +199,7 @@ export function AskGemini({ onClose, onBrowse, live = true }: {
           <div>
             <h2 id="ask-title"><SparkIcon size={18} /> Ask Muat Tak?</h2>
             <p className="small muted">Say what you need. Muat Tak? picks from the {count} listings here.</p>
-            {!live && <p className="ask-notice small">The live AI is switched off on this public demo, since it runs on a paid API key. The questions below show answers it gave during the hackathon; the room check under each pick is worked out live.</p>}
+            {!live && <p className="ask-notice small">The live AI is off on this public site. Tap a question to see the answer it gave.</p>}
           </div>
           <div className="ask-head-btns">
             {(msgs.length > 0 || busy) && <button className="btn" onClick={startOver}>Start over</button>}

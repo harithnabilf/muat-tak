@@ -110,6 +110,9 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
   }, [live]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (patch: Partial<Listing>) => setD((x) => ({ ...x, ...patch }));
+  // Anything filled in below the size (by the reader or by hand) keeps that part open.
+  const hasExtra = d.shipsAssembled.value !== null || d.shipping.value !== null || d.upstairsFee.value !== null || d.assemblyFee.value !== null
+    || d.boxes.some((b) => [b.l, b.w, b.h, b.kg].some((x) => x.value !== null));
   const setBox = (i: number, patch: Partial<ListingBox>) => setD((x) => ({ ...x, boxes: x.boxes.map((b, j) => (j === i ? { ...b, ...patch } : b)) }));
   const title = d.titleEn.trim() || d.titleOriginal.trim();
   const canAdd = title.length > 0;
@@ -140,10 +143,10 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
             {onPlan && shared.images.length > 0 && <> <button className="link" onClick={onPlan}>It's a floor plan? Start your room from it</button></>}
           </p>
         )}
-        <section className="sheet-sec">
-          <h3>{health === null ? '1. Type it in' : '1. Read it from the listing'}</h3>
-          {health === null && <p className="small muted">Reading listings with AI isn't available here. Type the sizes and price from the listing below.</p>}
-          {health === null && images.length > 0 && (
+        {!live && <p className="small muted" style={{ margin: '6px 0 0' }}>Type the size and price from the listing. That's all a fit needs.</p>}
+        {(live || images.length > 0) && <section className="sheet-sec">
+          {live && <h3>1. Read it from the listing</h3>}
+          {!live && images.length > 0 && (
             <div className="thumbs">{images.map((src, i) => <div key={i} className="thumbimg"><img src={src} alt={`Shared screenshot ${i + 1}`} /></div>)}</div>
           )}
           {live && (
@@ -172,15 +175,15 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
               {!shared && <p className="small muted" style={{ margin: '6px 0 0' }}>On your phone, you can send a screenshot here straight from the Share button. <a href="#/app">Get the app</a></p>}
             </>
           )}
-        </section>
+        </section>}
 
         <section className="sheet-sec">
-          <h3>2. Check against the listing</h3>
+          {live && <h3>2. Check against the listing</h3>}
           {problems.length > 0 && <ul className="problems small">{problems.map((p, i) => <li key={i}>{p}</li>)}</ul>}
           <div className="grid2">
             <label className="field wide"><span className="small muted">Name</span><input value={d.titleEn} onChange={(e) => set({ titleEn: e.target.value })} placeholder="e.g. 3-seat fabric sofa" /></label>
             <label className="field"><span className="small muted">Shop</span>
-              <select value={d.platform} onChange={(e) => set({ platform: e.target.value as Platform })}>
+              <select value={d.platform} onChange={(e) => { const platform = e.target.value as Platform; set({ platform, currency: platform === 'taobao' ? 'CNY' : 'MYR' }); }}>
                 <option value="shopee">Shopee</option><option value="lazada">Lazada</option><option value="taobao">Taobao</option><option value="ikea">IKEA</option><option value="other">Other</option>
               </select></label>
             <label className="field"><span className="small muted">Kind</span>
@@ -188,8 +191,6 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
                 <option value="sofa">Sofa</option><option value="wardrobe">Wardrobe</option><option value="bookcase">Bookcase</option><option value="desk">Desk</option><option value="bed">Bed</option><option value="other">Other</option>
               </select></label>
             <Num label="Price" unit={d.currency === 'CNY' ? '¥' : 'RM'} s={d.price} onChange={(price) => set({ price })} />
-            <label className="field"><span className="small muted">Currency</span>
-              <select value={d.currency} onChange={(e) => set({ currency: e.target.value as Listing['currency'] })}><option value="MYR">Ringgit (RM)</option><option value="CNY">Yuan (¥)</option></select></label>
           </div>
           <h4>Assembled size</h4>
           <div className="grid3">
@@ -197,6 +198,11 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
             <Num label="Depth" s={d.assembled.w} onChange={(w) => set({ assembled: { ...d.assembled, w } })} />
             <Num label="Height" s={d.assembled.h} onChange={(h) => set({ assembled: { ...d.assembled, h } })} />
           </div>
+          {/* The rest only sharpens the cost: folded away, and open by itself once any of it has a value. */}
+          <details className="disclose add-more" open={hasExtra || undefined}>
+          <summary>Delivery, boxes and fees <span className="muted">(optional)</span></summary>
+          <label className="field"><span className="small muted">Currency</span>
+            <select value={d.currency} onChange={(e) => set({ currency: e.target.value as Listing['currency'] })}><option value="MYR">Ringgit (RM)</option><option value="CNY">Yuan (¥)</option></select></label>
           <h4>Shipping boxes</h4>
           <label className="field"><span className="small muted">Ships assembled?</span>
             <select value={d.shipsAssembled.value === null ? '' : d.shipsAssembled.value ? 'yes' : 'no'}
@@ -223,6 +229,7 @@ export function AddListing({ onClose, shared, onPlan }: { onClose: () => void; s
             <Num label="Carry upstairs" unit="RM" s={d.upstairsFee} onChange={(upstairsFee) => set({ upstairsFee })} />
             <Num label="Assembly" unit="RM" s={d.assemblyFee} onChange={(assemblyFee) => set({ assemblyFee })} />
           </div>
+          </details>
           <p className="small muted">Leave blank anything the listing doesn't say.</p>
           {d.missing.length > 0 && (
             <>

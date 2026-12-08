@@ -167,3 +167,9 @@ a.shelf-action { color: inherit; text-decoration: none; }
 .dir-pick.big .dir-compass { min-width: 260px; }
 .dir-pick.big .dir-or { margin: 6px 0 0; }
 .plan-start.facing .manual-link { margin-top: 12px; }
+/* Under the room's own problems: the way to put them right, one tap away. */
+.verdict .fit-fix { margin-top: 10px; }
+/* Add a listing: the optional part, folded under the size. */
+.sheet details.add-more { font-size: inherit; margin-top: 18px; }
+.sheet details.add-more > summary { font-size: 15px; }
+.sheet details.add-more[open] > summary { margin-bottom: 4px; }

@@ -76,7 +76,7 @@ export function tidyReasons(reasons: string[]): string[] {
 
 /** Room fit, as Apple's apps report status: people expect it to fit, so only what is wrong is listed. When
  *  nothing is, the headline alone says so. Problems the room already had are said once, quietly. */
-export function MuatList({ r }: { r: MuatResult }) {
+export function MuatList({ r, onArrange }: { r: MuatResult; /** Arrange the room: offered when the room itself has problems. */ onArrange?: () => void }) {
   const tone = (t: string) => (/^Tight|only just clears|less than \d+ cm to spare/.test(t) ? 'close' : r.state === 'unknown' ? 'unknown' : 'no');
   // A note (the ceiling taken as a door's height because it wasn't measured) is said quietly, not as a problem.
   const isNote = (t: string) => /is not measured/.test(t);
@@ -97,6 +97,7 @@ export function MuatList({ r }: { r: MuatResult }) {
           <ul className="fit-problems existing">
             {tidyReasons(r.existing).map((t) => <li key={t} className="fit-problem close">{t.replace(/^Tight: /, '')}</li>)}
           </ul>
+          {onArrange && <button className="btn fit-fix" onClick={onArrange}>Arrange the room</button>}
         </>
       )}
     </>
