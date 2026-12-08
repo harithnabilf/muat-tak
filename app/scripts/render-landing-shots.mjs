@@ -2,7 +2,7 @@
 //   app.webp     the wheelchair example room on a laptop (1440 × 900), Wheelchair and Sun on, after Arrange
 //   cost.webp    the Cost panel beside it
 //   before.webp, after.webp   the laptop's 3D room before and after Arrange
-//   phone.webp   the same room on a phone (390 × 844), as it opens; phone-arranged.webp after Arrange
+//   phone.webp   the same room on a phone (390 × 844), as it opens; phone-arranged.webp after Arrange, its note closed
 //   room.webp    measuring a room on a phone
 //   og.jpg       the share picture (1200 × 630) that link previews show, cut from the top of app.webp
 // Starts the dev server and a headless Chrome itself, like render-thumbs.mjs. Run it after the app's look changes:
@@ -127,6 +127,8 @@ try {
   await open('#/');
   await shot('phone');
   await arrange();
+  await click('/^×$/'); // the note would cover the room on a phone's screen
+  await wait(800);
   await shot('phone-arranged');
   await open('#/room?new');
   await shot('room');

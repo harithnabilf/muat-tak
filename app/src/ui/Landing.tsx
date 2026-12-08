@@ -104,7 +104,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
       <section className="l-story" id="how" ref={story} aria-label="How it works">
         <div className="l-story-pin">
           <div className="l-story-copy">
-            <p className="l-eyebrow">How it works</p>
+            <h2 className="l-eyebrow">How it works</h2>
             <ol className="l-story-steps">
               {STORY.map((s, i) => (
                 <li key={s.n} className={i === phase ? 'on' : i < phase ? 'done' : ''}>
@@ -122,7 +122,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
             </Suspense>
             <div className={`l-verdict-float${phase >= 2 ? ' on' : ''}`}>
               <div className="l-vf-row"><b>Room fit</b><span className="verdict v-fit">Yes · fits</span></div>
-              <div className="l-vf-row"><b>Cost</b><span className="mono">RM 999 <small>at your door</small></span></div>
+              <div className="l-vf-row"><b>Cost</b><span className="mono">RM 999 <small>delivered</small></span></div>
             </div>
           </div>
         </div>
@@ -141,9 +141,9 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
               <div className="l-tile-copy">
                 <p className="l-tile-k">Room fit</p>
                 <h3>Checked to the centimetre.</h3>
-                <p>Door swings, the walkway and the ceiling, checked against <b>your own room</b>. A sofa that blocks the door says so, with the gap in centimetres.</p>
+                <p>Door swings, the walkway and the ceiling, checked against <b>your own room</b>. Anything in a door's swing says so, and every narrow gap shows its centimetres.</p>
               </div>
-              <div className="l-tile-pic l-pic-phone"><Phone src="landing/phone.webp" alt="Muat Tak? on a phone: a sofa in the wheelchair room leaves 55 cm by the bed and blocks the door" /></div>
+              <div className="l-tile-pic l-pic-phone"><Phone src="landing/phone.webp" alt="Muat Tak? on a phone: in the wheelchair room the desk stands in the door's swing, marked Door blocked, and the gap between the bed and the wardrobe is 55 cm" /></div>
             </article>
             <article className="l-tile" data-reveal style={{ ['--d' as string]: '100ms' }}>
               <div className="l-tile-copy">
@@ -171,8 +171,8 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
               <h3>One press moves <em>every piece.</em></h3>
               <p>The room's furniture and the listings you're trying are placed again, aiming for <b>every door free to open, a way to every piece</b> and the widest walkway. It says what it couldn't avoid. Deterministic code, no AI, with Undo.</p>
               <div className="l-ba">
-                <figure><img src="landing/before.webp" alt="Before: the sofa blocks the door and leaves 55 cm by the bed" width={960} height={661} loading="lazy" decoding="async" /><figcaption>Before</figcaption></figure>
-                <figure><img src="landing/after.webp" alt="After Arrange: the door opens, a 150 cm circle to turn in, the sofa by the far wall" width={960} height={661} loading="lazy" decoding="async" /><figcaption>After Arrange</figcaption></figure>
+                <figure><img src="landing/before.webp" alt="Before: the desk stands in the door's swing, and the gap between the bed and the wardrobe is 55 cm" width={960} height={661} loading="lazy" decoding="async" /><figcaption>Before</figcaption></figure>
+                <figure><img src="landing/after.webp" alt="After Arrange: the desk has moved beside the wardrobe so the door opens, the sofa is in the far corner, and there is a 150 cm circle to turn in" width={960} height={661} loading="lazy" decoding="async" /><figcaption>After Arrange</figcaption></figure>
               </div>
             </article>
             {NEEDS.map(([id, d], i) => (
