@@ -300,7 +300,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <span>Built for Malaysian renters. <b>Third place</b>, ATOX × TAMAPUSC Malaysia AI Hackathon 2026, Hi3D Special Track.</span>
         </div>
         <div className="l-foot-meta">
-          <span>By <a href="https://github.com/harithnabilf">Harith Nabil</a>, <a href="https://github.com/nasuhv">Anis</a> (design) and <a href="https://github.com/tansyehng">Tan Sye Hng</a></span>
+          <span>By <a href="https://github.com/harithnabilf">Harith Nabil</a>, <a href="https://github.com/nasuhv">Nur Anis Nasuha</a> and <a href="https://github.com/tansyehng">Tan Sye Hng</a></span>
           <span><a href="https://github.com/harithnabilf/muat-tak">Source on GitHub</a> · 3D models by <a href="https://www.hi3d.ai/">Hi3D</a></span>
         </div>
       </footer>

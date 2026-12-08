@@ -42,8 +42,8 @@ For the AI features, put `GEMINI_API_KEY=<your key>` in `app/.env` (a free key f
 
 ## Team
 
-- Harith Nabil ([@harithnabilf](https://github.com/harithnabilf)): build
-- Anis ([@nasuhv](https://github.com/nasuhv)): UI and UX
+- Harith Nabil ([@harithnabilf](https://github.com/harithnabilf))
+- Nur Anis Nasuha ([@nasuhv](https://github.com/nasuhv))
 - Tan Sye Hng ([@tansyehng](https://github.com/tansyehng))
 
 3D furniture models made with [Hi3D](https://www.hi3d.ai/). The code was written with Claude Code.
