@@ -26,6 +26,8 @@ export interface Listing {
   url: string;
   titleOriginal: string;
   titleEn: string;
+  /** The name shown in the app ("Klippan 2-seat sofa"); see displayName. The titles stay as the data. */
+  short?: string;
   kind: 'sofa' | 'wardrobe' | 'bookcase' | 'desk' | 'bed' | 'drawers' | 'chair' | 'tv' | 'other';
   price: Sourced<number>;
   currency: 'MYR' | 'CNY';
@@ -143,4 +145,7 @@ export interface Room {
   /** Which way the room faces, for the sun and the qibla: the compass bearing of the far wall seen from the
    *  door wall, as RoomPrayer.heading (which a room with a place to pray uses instead). null = not set. */
   heading?: number | null;
+  /** The direction is made up, not taken in the room: the sample plan's, as the example rooms' are. Cleared
+   *  when the person sets the direction. */
+  headingMadeUp?: boolean;
 }

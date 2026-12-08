@@ -1,4 +1,5 @@
 // /models: the Hi3D creations, each scaled to the listing's true size inside its dimension box.
+import { displayName } from '../data/names';
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { useEffect, useRef, useState, type ComponentRef, type KeyboardEvent } from 'react';
@@ -56,7 +57,7 @@ export function Viewer({ l, glb }: { l: Listing; glb?: string }) {
       tabIndex={0}
       role="application"
       aria-roledescription="3D viewer"
-      aria-label={`${l.titleEn} in 3D, ${size}. Arrow keys turn it; plus and minus zoom.`}
+      aria-label={`${displayName(l)} in 3D, ${size}. Arrow keys turn it; plus and minus zoom.`}
       onPointerDown={() => setZoom(true)}
       onPointerLeave={() => setZoom(false)}
       onBlur={() => setZoom(false)}
@@ -126,13 +127,13 @@ export function ModelsPage({ listings }: { listings: Listing[] }) {
                 <div key={l.id} className={made.length === 1 ? 'col-12' : 'col-12 col-md-6'}>
                   <article className="panel m-card">
                     <div className="m-card-head">
-                      <div><strong>{l.titleEn}</strong><div className="small muted">{m ? `Hi3D ${m.hi3dModel ?? ''} · ${m.credits ?? '?'} credits` : 'Stand-in from dimensions (not Hi3D)'}</div></div>
+                      <div><strong>{displayName(l)}</strong><div className="small muted">{m ? `Hi3D ${m.hi3dModel ?? ''} · ${m.credits ?? '?'} credits` : 'Stand-in from dimensions (not Hi3D)'}</div></div>
                       {m?.hi3dLink && <a className="btn small-btn" href={m.hi3dLink} target="_blank" rel="noreferrer">Hi3D page ↗</a>}
                     </div>
                     <Viewer l={l} glb={m?.glb} />
                     {m?.source && (
                       <div className="grid-row g-2 m-thumbs">
-                        <div className="col-4 col-sm-3 col-xl-2"><figure><img src={m.source} alt={`Source photo of ${l.titleEn}`} /><figcaption>Source photo</figcaption></figure></div>
+                        <div className="col-4 col-sm-3 col-xl-2"><figure><img src={m.source} alt={`Source photo of ${displayName(l)}`} /><figcaption>Source photo</figcaption></figure></div>
                         {m.process.map((src, i) => <div key={src} className="col-4 col-sm-3 col-xl-2"><figure><img src={src} alt="Hi3D generation screenshot" /><figcaption>Hi3D step {i + 1}</figcaption></figure></div>)}
                       </div>
                     )}
@@ -155,7 +156,7 @@ export function ModelsPage({ listings }: { listings: Listing[] }) {
               {standIns.slice(made.length ? 0 : 2).map((l) => (
                 <div key={l.id}>
                   <article className="panel m-card compact">
-                    <div className="m-card-head"><div><strong>{l.titleEn}</strong><div className="small muted">Stand-in · {l.platform === 'ikea' ? 'IKEA' : l.platform[0].toUpperCase() + l.platform.slice(1)}</div></div></div>
+                    <div className="m-card-head"><div><strong>{displayName(l)}</strong><div className="small muted">Stand-in · {l.platform === 'ikea' ? 'IKEA' : l.platform[0].toUpperCase() + l.platform.slice(1)}</div></div></div>
                     <Viewer l={l} />
                   </article>
                 </div>

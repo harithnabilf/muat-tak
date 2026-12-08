@@ -34,7 +34,8 @@ interface AppState {
   layers: Layers;
   setLayer: (layer: keyof Layers, on: boolean) => void;
   setHousehold: (option: 'youngChildren' | 'mobility', enabled: boolean) => void;
-  listingId: string;
+  /** The listing being looked at, or null when none is picked (the room is shown on its own). */
+  listingId: string | null;
   view: View;
   /** Where each listing was placed, per room (room id, or EXAMPLE_KEY), then per listing id. */
   positions: Record<string, Record<string, Pos>>;
@@ -67,7 +68,10 @@ interface AppState {
   includeAssembly: boolean;
   /** Listings read live from screenshots in this browser. */
   extraListings: Listing[];
-  setListing: (id: string) => void;
+  /** The listing rail's row of items folded away, so the 3D room is taller (the category tabs stay). */
+  railFolded: boolean;
+  setRailFolded: (folded: boolean) => void;
+  setListing: (id: string | null) => void;
   setView: (v: View) => void;
   /** Place a listing in the room being looked at. */
   setPos: (id: string, p: Pos) => void;
@@ -139,7 +143,7 @@ const ownNeedsBack = (s: AppState): Partial<AppState> => ({
 const DEMO = 'mt-demo';
 const inDemo = () => { try { return sessionStorage.getItem(DEMO) === '1'; } catch { return false; } };
 
-type Saved = Pick<AppState, 'household' | 'layers' | 'ownNeeds' | 'demoRooms' | 'listingId' | 'positions' | 'rooms' | 'roomId' | 'exampleId' | 'exampleMoves' | 'exampleRemoved' | 'inRoom' | 'tolerance' | 'ikeaZone' | 'includeAssembly' | 'extraListings'>;
+type Saved = Pick<AppState, 'household' | 'layers' | 'ownNeeds' | 'demoRooms' | 'listingId' | 'positions' | 'rooms' | 'roomId' | 'exampleId' | 'exampleMoves' | 'exampleRemoved' | 'inRoom' | 'tolerance' | 'ikeaZone' | 'includeAssembly' | 'extraListings' | 'railFolded'>;
 
 /** Storage written before version 1 kept one room (`room`) and one set of placements for it. Bring it
  * into the list of rooms, keeping that room and where things were placed in it (or in the example room). */
@@ -200,6 +204,8 @@ export const useApp = create<AppState>()(
       ikeaZone: null,
       includeAssembly: false,
       extraListings: [],
+      railFolded: false,
+      setRailFolded: (folded) => set({ railFolded: folded }),
       setListing: (id) => set({ listingId: id }),
       setView: (v) => set({ view: v }),
       setPos: (id, p) => set((s) => {
@@ -284,7 +290,7 @@ export const useApp = create<AppState>()(
       setAssembly: (b) => set({ includeAssembly: b }),
       addListing: (l) => set((s) => ({ extraListings: [...s.extraListings.filter((x) => x.id !== l.id), l], listingId: l.id })),
       removeListing: (id) => set((s) => ({
-        extraListings: s.extraListings.filter((x) => x.id !== id), listingId: s.listingId === id ? LISTINGS[0].id : s.listingId,
+        extraListings: s.extraListings.filter((x) => x.id !== id), listingId: s.listingId === id ? null : s.listingId,
         inRoom: Object.fromEntries(Object.entries(s.inRoom).map(([k, v]) => [k, v.filter((x) => x !== id)])),
       })),
     }),
@@ -292,7 +298,7 @@ export const useApp = create<AppState>()(
       name: 'muat-tak-v2',
       version: 1,
       migrate: (old, version) => migrateSaved(old, version) as AppState,
-      partialize: (s): Saved => ({ household: s.household, layers: s.layers, ownNeeds: s.ownNeeds, demoRooms: s.demoRooms, listingId: s.listingId, positions: s.positions, rooms: s.rooms, roomId: s.roomId, exampleId: s.exampleId, exampleMoves: s.exampleMoves, exampleRemoved: s.exampleRemoved, inRoom: s.inRoom, tolerance: s.tolerance, ikeaZone: s.ikeaZone, includeAssembly: s.includeAssembly, extraListings: s.extraListings }),
+      partialize: (s): Saved => ({ household: s.household, layers: s.layers, ownNeeds: s.ownNeeds, demoRooms: s.demoRooms, listingId: s.listingId, positions: s.positions, rooms: s.rooms, roomId: s.roomId, exampleId: s.exampleId, exampleMoves: s.exampleMoves, exampleRemoved: s.exampleRemoved, inRoom: s.inRoom, tolerance: s.tolerance, ikeaZone: s.ikeaZone, includeAssembly: s.includeAssembly, extraListings: s.extraListings, railFolded: s.railFolded }),
     },
   ),
 );

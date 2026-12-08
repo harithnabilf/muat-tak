@@ -173,3 +173,73 @@ a.shelf-action { color: inherit; text-decoration: none; }
 .sheet details.add-more { font-size: inherit; margin-top: 18px; }
 .sheet details.add-more > summary { font-size: 15px; }
 .sheet details.add-more[open] > summary { margin-bottom: 4px; }
+
+/* The listing rail's row of items folds away under the tabs (Hide / Show at the tabs' end), so the 3D room gets
+   the height. The tabs scroll on a phone; the fold control stays put beside them. */
+.shelf-top { display: flex; align-items: center; gap: 8px; }
+.shelf-top .shelf-tabs { flex: 1 1 auto; min-width: 0; }
+.shelf-fold {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px 0 8px; border: 0; border-radius: 99px;
+  background: none; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink-2); transition: background 0.2s, color 0.2s;
+}
+.shelf-fold:hover { color: var(--ink); background: rgba(0, 0, 0, 0.04); }
+.shelf-fold:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.shelf-fold svg { transition: transform 0.25s var(--ease); }
+.shelf-fold[aria-expanded='false'] svg { transform: rotate(180deg); }
+.shelf-row[hidden] { display: none; }
+@media (max-width: 575.98px) {
+  /* A 44-point target with the chevron alone. */
+  .shelf-fold { min-width: 44px; min-height: 36px; justify-content: center; padding: 0; }
+  .shelf-fold-text { display: none; }
+}
+
+/* No listing picked: one quiet line where the product would be, then the room as it is. */
+.side .pick-hint { margin: 0 0 24px; padding: 14px 16px; border-radius: 12px; background: var(--bg); font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+
+/* The product, after apple.com's buy panel (measured 8 Dec 2026): a 12 px eyebrow in grey, a 24 px name, a 17 px
+   line for the price and size, plain option cards, and headings that inform rather than alarm. */
+.side .product { margin-bottom: 18px; }
+.product-eyebrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: -0.01em; color: #6e6e73; }
+.product-eyebrow .link { font-size: 12px; font-weight: 400; }
+.side .product-title { margin: 4px 0 0; font-size: 24px; line-height: 28px; font-weight: 600; letter-spacing: -0.012em; text-wrap: balance; }
+.product-title a { color: var(--ink); text-decoration: none; }
+.product-title a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.product-title a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+/* The cue that the name opens the shop's page: a small arrow, lighter than the name. */
+.product-out { display: inline-block; margin-left: 5px; font-size: 15px; font-weight: 400; color: #86868b; transform: translateY(-1px); }
+.product-title a:hover .product-out { color: var(--ink); }
+.side .product-line { margin: 6px 0 0; gap: 2px 12px; font-size: 17px; line-height: 25px; letter-spacing: -0.012em; }
+.side .product-price { font-weight: 400; color: var(--ink); }
+.side .product-size { color: #6e6e73; }
+.side .product .missing { margin: 6px 0 0; font-size: 14px; line-height: 20px; }
+
+/* Add to room: a quiet pill, not a slab. */
+.side .keep-row { margin: 0 0 24px; }
+.side .keep-row .btn.primary.keep-btn {
+  flex: none; min-height: 36px; padding: 7px 16px 7px 13px; gap: 5px; font-size: 15px; font-weight: 500;
+  color: var(--accent-ink); background: var(--sand); border-color: transparent; border-radius: 99px; box-shadow: none;
+}
+.side .keep-row .btn.primary.keep-btn:not(:disabled):hover { background: #efe1c8; border-color: transparent; box-shadow: none; transform: none; }
+.side .keep-btn svg { width: 15px; height: 15px; }
+.side .keep-state { font-size: 13px; padding: 5px 11px; }
+
+/* The two verdicts as Apple's option cards: a small label, the answer under it, a thin border. */
+.side .tiles { gap: 10px; margin-bottom: 28px; }
+.side .tile { padding: 12px 14px; border-radius: 12px; border-color: #d2d2d7; }
+.side .tile[aria-pressed='true'] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.side .tile .word { margin-bottom: 6px; font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+.side .tile .tile-sub { font-family: var(--font); font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.012em; }
+.side .tile .tile-note { margin-top: 1px; font-size: 12px; line-height: 16px; color: #6e6e73; }
+
+/* The verdict's headline: the answer in the ink of the text, its colour kept to the small round mark. */
+.side .verdict .sec-h, .side .verdict .sec-h.no, .side .verdict .sec-h.close, .side .verdict .sec-h.unknown {
+  align-items: flex-start; gap: 10px; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink);
+}
+.side .verdict .sec-h::before { width: 22px; height: 22px; margin-top: 1px; font-size: 12px; }
+.side .verdict .sec-h.no::before { font-size: 10px; }
+.side .verdict .fit-problems { margin-top: 12px; }
+.side .verdict .fit-problem { font-size: 15px; line-height: 20px; padding: 11px 0 11px 20px; }
+.side .verdict .fit-problem::before { top: 17px; }
+/* The needs' cards under it: headings the same calm size as the verdict's. */
+.side .layer-head h2 { font-size: 19px; line-height: 24px; letter-spacing: -0.015em; }
+.side .layer-icon { width: 24px; height: 24px; border-radius: 7px; }

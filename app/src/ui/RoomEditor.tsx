@@ -242,7 +242,7 @@ export function RoomEditor() {
   };
 
   /** The room the person confirmed on the plan screens: walls, doors, windows and, when the plan showed any, furniture. */
-  const importPlan = ({ room: made, measured: marks, name: planName }: ConfirmedPlan) => {
+  const importPlan = ({ room: made, measured: marks, name: planName, heading: madeUp }: ConfirmedPlan) => {
     const brings = made.fixed.length > 0;
     const had = d.width || d.depth || d.doors.length || d.windows.length || (brings && d.fixed.length);
     if (had && !confirm(brings
@@ -272,6 +272,9 @@ export function RoomEditor() {
     if (ready) {
       const fromPlan = roomNameFromPlan(planName);
       const name = ready.name.trim() === nextRoomName(rooms) && fromPlan && !rooms.some((r) => r.name === fromPlan) ? fromPlan : ready.name.trim() || nextRoomName(rooms);
+      // Our sample drawing faces nowhere real: it comes with the example rooms' made-up direction, said as such,
+      // instead of asking someone to stand at a door that isn't theirs.
+      if (madeUp !== undefined) { closePlan(); saveRoom({ ...ready, name, heading: madeUp, headingMadeUp: true }); window.location.hash = '#/muat'; return; }
       closePlan(); setFacing({ ...ready, name }); return;
     }
     setD(built);
@@ -335,7 +338,7 @@ export function RoomEditor() {
         ) : (
           <>
             <h1>Start your room</h1>
-            <p className="muted">See how it works with our sample floor plan, or type your own room's measurements from a tape.</p>
+            <p className="muted">Muat Tak? can build your room from a picture of its floor plan. {import.meta.env.PROD ? 'On this public site' : 'Here'} that is switched off, because each plan it reads costs us an AI fee. Try it with our sample plan, or type your room's measurements.</p>
             <button className="btn primary large" onClick={() => startPlan('sample')}>Try our sample plan</button>
             <button className="link" onClick={() => setManual(true)}>Type the measurements</button>
           </>
@@ -450,13 +453,14 @@ export function RoomEditor() {
             <Seg value={d.hasLift} options={[[true, 'Lift'], [false, 'No lift']]} onChange={(v) => set({ hasLift: v })} />
             <h3 id="facing">Which way the room faces</h3>
             <DirectionPicker heading={d.prayer ? d.prayer.heading : d.heading ?? null}
-              onChange={(h, hw) => { setNote(''); setD((x) => ({ ...x, heading: h, ...(x.prayer ? { prayer: { ...x.prayer, heading: h, headingHow: hw } } : {}) })); }} />
+              onChange={(h, hw) => { setNote(''); setD((x) => ({ ...x, heading: h, headingMadeUp: undefined, ...(x.prayer ? { prayer: { ...x.prayer, heading: h, headingHow: hw } } : {}) })); }} />
+            {d.headingMadeUp && <p className="small muted">Made up for our sample plan, as the example rooms' directions are. Set your own room's here.</p>}
             <h3>A place to pray</h3>
             {d.prayer ? (
               <PrayerPlace p={d.prayer} update={(f) => { setNote(''); setD((x) => (x.prayer ? { ...x, prayer: f(x.prayer) } : x)); }} how={how} mark={mark}
                 onRemove={() => { const { matW: _w, matL: _l, ...rest } = d.measured ?? {}; set({ prayer: undefined, measured: rest, heading: d.prayer?.heading ?? d.heading ?? null }); }} />
             ) : (
-              <button className="btn" disabled={!room} onClick={() => set({ prayer: { ...newPrayer(), heading: d.heading ?? null, headingHow: d.heading != null ? 'typed' : null } })}>+ Add a place to pray</button>
+              <button className="btn" disabled={!room} onClick={() => set({ prayer: { ...newPrayer(), heading: d.heading ?? null, headingHow: d.heading != null && !d.headingMadeUp ? 'typed' : null } })}>+ Add a place to pray</button>
             )}
           </details>
 

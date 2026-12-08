@@ -2,6 +2,7 @@
 // is shown as a 3D picture in the same style as the listing rail (its stand-in at its own size and colour).
 // The room check runs in a background worker, one listing at a time, so the sheet opens at once.
 // Tapping a picture opens the item in 3D, at its true size, to turn round before checking it in the room.
+import { displayName } from '../data/names';
 import { useEffect, useMemo, useState } from 'react';
 import { CATALOG } from '../data/catalog';
 import type { Listing, Room } from '../data/types';
@@ -68,7 +69,7 @@ export function Catalogue({ onClose }: { onClose: () => void }) {
         {viewing ? (
           <div className="cat-3d">
             <button className="link cat-back" onClick={() => setViewing(null)}>← All listings</button>
-            <h3 className="cat-3d-title">{viewing.titleEn}</h3>
+            <h3 className="cat-3d-title">{displayName(viewing)}</h3>
             <Item3D l={viewing} fit={fitBadge(fits[viewing.id])} onPick={() => pick(viewing)} />
           </div>
         ) : (
@@ -86,12 +87,12 @@ export function Catalogue({ onClose }: { onClose: () => void }) {
               {shown.map((l) => (
                 <li key={l.id}>
                   <div className="cat-card">
-                    <button className="cat-pic" onClick={() => setViewing(l)} aria-label={`See ${l.titleEn} in 3D`}>
+                    <button className="cat-pic" onClick={() => setViewing(l)} aria-label={`See ${displayName(l)} in 3D`}>
                       <Thumb l={l} size={128} />
                       <span className="cat-3d-chip" aria-hidden="true">3D</span>
                     </button>
                     <button className="cat-pick" onClick={() => pick(l)}>
-                      <span className="t1">{l.titleEn}</span>
+                      <span className="t1">{displayName(l)}</span>
                       <span className="t2"><strong>{l.price.value === null ? 'Price unknown' : fmtRM(l.price.value)}</strong> · {sizeOf(l)} cm</span>
                       <span className="cat-fit">{fitBadge(fits[l.id])}</span>
                     </button>

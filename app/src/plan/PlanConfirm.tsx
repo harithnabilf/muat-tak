@@ -17,6 +17,8 @@ export interface ConfirmedPlan {
   measured: Record<string, MeasuredHow>;
   /** The room's name: as the plan writes it ("MASTER BEDROOM") when the AI read one, or the sample plan's own. */
   name?: string;
+  /** The sample plan's made-up direction (a real plan's room is asked which way it faces). */
+  heading?: number;
 }
 
 type Src = 'label' | 'drawing' | 'typical';

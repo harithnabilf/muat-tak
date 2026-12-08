@@ -164,11 +164,11 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <div className="l-head">
             <p className="l-eyebrow" data-reveal>Your room</p>
             <h2 data-reveal>Measure once, <em>check every listing.</em></h2>
-            <p className="l-intro" data-reveal>Type in the walls, the ceiling, every door and window and the furniture already there, <b>from a tape measure</b>. Or start from our sample floor plan to see how it works.</p>
+            <p className="l-intro" data-reveal>Type in the walls, the ceiling, every door and window and the furniture already there, <b>from a tape measure</b>. Muat Tak? can also build your room from a picture of its floor plan, but that is <b>switched off on this public site</b> because each plan it reads costs us an AI fee. Our sample plan shows how it works.</p>
           </div>
           <ul className="l-methods">
             <li data-reveal><b>Tape measure</b><span>Type each length in. The plan redraws as you go, so a wrong corner shows at once.</span></li>
-            <li data-reveal style={{ ['--d' as string]: '80ms' }}><b>Sample plan</b><span>Our own drawing of a room, built in 3D in one tap, to see how it works.</span></li>
+            <li data-reveal style={{ ['--d' as string]: '80ms' }}><b>Floor plan</b><span>Your own plan is read with AI when you run the app yourself. Here, try our sample drawing, built in 3D in one tap.</span></li>
             <li data-reveal style={{ ['--d' as string]: '160ms' }}><b>Several rooms</b><span>Keep a bedroom, a study or a room you're about to rent, and switch between them.</span></li>
           </ul>
           <figure className="l-shot" data-reveal><img src="landing/editor.webp" alt="The room editor with the room our sample floor plan makes: walls of 380 and 400 cm typed in, the room in 3D beside them, and the door's swing marked Door blocked" width={1440} height={900} loading="lazy" decoding="async" /></figure>

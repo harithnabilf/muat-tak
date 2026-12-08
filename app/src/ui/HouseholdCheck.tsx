@@ -9,12 +9,12 @@ import { FixWith, ShoppingList } from './ChildShop';
 import { CardHead } from './Layers';
 
 /** Every piece in the room for the children's checks, the new item last, each with its listing's words. */
-export function childPieces(room: Room, placed: Placed | null, listing: Listing, extra: Listing[]): ChildPiece[] {
+export function childPieces(room: Room, placed: Placed | null, listing: Listing | null, extra: Listing[]): ChildPiece[] {
   const all = room.fixed.some((f) => f.listingId) ? allListings(extra) : [];
   const words = (l: Listing | undefined) => (l ? `${l.titleEn} ${l.titleOriginal}` : undefined);
   return [
     ...room.fixed.map((f) => ({ ...f, text: words(all.find((l) => l.id === f.listingId)) })),
-    ...(placed ? [{ ...placed, label: `New ${placed.label.toLowerCase()}`, kind: listing.kind, text: words(listing) }] : []),
+    ...(placed && listing ? [{ ...placed, label: `New ${placed.label.toLowerCase()}`, kind: listing.kind, text: words(listing) }] : []),
   ];
 }
 

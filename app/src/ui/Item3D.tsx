@@ -1,6 +1,7 @@
 // A listing in 3D, in one style wherever it is opened: in the catalogue, and in the sheet the listing rail opens
 // when you tap an item's picture. The item turns at its true size (Viewer); under it come its price and size,
 // whether it has a clear spot in your room, and the two ways on: the shop's page, or checking it in the room.
+import { displayName } from '../data/names';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Listing, Room } from '../data/types';
 import { useRoom, useThresholds } from '../store';
@@ -73,7 +74,7 @@ const Chevron = ({ dir }: { dir: 'left' | 'right' }) => (
 export function ItemSheet({ groups, l, activeId, kept, onStep, onPick, onClose }: {
   groups: ItemGroup[];
   l: Listing;
-  activeId: string;
+  activeId: string | null;
   kept?: string[];
   onStep: (id: string) => void;
   onPick: (id: string) => void;
@@ -123,11 +124,11 @@ export function ItemSheet({ groups, l, activeId, kept, onStep, onPick, onClose }
         <div className="item-sheet-head">
           <div className="item-sheet-name">
             <div className="item-sheet-eyebrow">{shopName(l)}{group ? ` · ${group.label}` : ''}</div>
-            <h2 id="item-sheet-title">{l.titleEn}</h2>
+            <h2 id="item-sheet-title">{displayName(l)}</h2>
           </div>
           <div className="item-sheet-nav">
-            <button className="icon-btn" disabled={!prev} onClick={() => prev && onStep(prev.id)} aria-label={prev ? `Previous: ${prev.titleEn}` : 'Previous'} title="Previous (←)"><Chevron dir="left" /></button>
-            <button className="icon-btn" disabled={!next} onClick={() => next && onStep(next.id)} aria-label={next ? `Next: ${next.titleEn}` : 'Next'} title="Next (→)"><Chevron dir="right" /></button>
+            <button className="icon-btn" disabled={!prev} onClick={() => prev && onStep(prev.id)} aria-label={prev ? `Previous: ${displayName(prev)}` : 'Previous'} title="Previous (←)"><Chevron dir="left" /></button>
+            <button className="icon-btn" disabled={!next} onClick={() => next && onStep(next.id)} aria-label={next ? `Next: ${displayName(next)}` : 'Next'} title="Next (→)"><Chevron dir="right" /></button>
             <button className="btn" onClick={onClose}>Close</button>
           </div>
         </div>
@@ -143,9 +144,9 @@ export function ItemSheet({ groups, l, activeId, kept, onStep, onPick, onClose }
               <h3>{group.label} <span>{group.items.length}</span></h3>
               <div className="item-sheet-row">
                 {group.items.map((x) => (
-                  <button key={x.id} className="item-sheet-pick" aria-pressed={x.id === l.id} disabled={!has3D(x)} onClick={() => onStep(x.id)} title={x.titleEn}>
+                  <button key={x.id} className="item-sheet-pick" aria-pressed={x.id === l.id} disabled={!has3D(x)} onClick={() => onStep(x.id)} title={displayName(x)}>
                     <Thumb l={x} size={56} />
-                    <span>{x.titleEn}</span>
+                    <span>{displayName(x)}</span>
                   </button>
                 ))}
               </div>

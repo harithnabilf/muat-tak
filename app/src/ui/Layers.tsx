@@ -154,8 +154,9 @@ export function QiblaCard({ room, result, placed }: { room: Room; result: MuatRe
           <p className="small">The qibla is {fromDoorWall(s.angle)} ({s.qibla}° from {s.from}). The green mat shows where to pray.</p>
           {state !== 'yes' && <ul className="fit-problems"><li className={`fit-problem ${state === 'close' ? 'close' : 'no'}`}>{state === 'close' ? 'Only a tight spot to pray' : state === 'no' ? 'No clear spot to pray' : 'No spot set yet'}</li></ul>}
           {own && !room.prayer && s.spot && (
-            <p><button className="btn" onClick={() => setRoomPrayer({ ...newPrayer(), heading: roomHeading(room), headingHow: 'typed' })}>Keep this spot clear</button></p>
+            <p><button className="btn" onClick={() => setRoomPrayer({ ...newPrayer(), heading: roomHeading(room), headingHow: room.headingMadeUp ? null : 'typed' })}>Keep this spot clear</button></p>
           )}
+          {(room.placeholder || room.headingMadeUp) && <p className="footnote">{room.placeholder ? "The example room's direction is made up." : <>The sample plan's direction is made up. Set your room's own in <a href="#/room">Edit room</a>.</>}</p>}
           {own && room.prayer && <p className="footnote">The checks keep this spot clear. Change the city or the mat in <a href="#/room">Edit room</a>.</p>}
           <details className="disclose">
             <summary>About this check</summary>
@@ -187,6 +188,7 @@ export function SunCard({ room, sun, hot, day, onCool }: {
           )}
           {onCool && <p><button className="btn" onClick={onCool}>Move it out of the sun</button></p>}
           <p className="footnote">Orange on the floor: afternoon sun. Yellow: morning.</p>
+          {room.headingMadeUp && <p className="footnote">The sample plan's direction is made up. Set your room's own in <a href="#/room">Edit room</a>.</p>}
           <details className="disclose">
             <summary>About this check</summary>
             <p className="footnote">
@@ -195,7 +197,7 @@ export function SunCard({ room, sun, hot, day, onCool }: {
               where the low sun shines straight in. Blinds, curtains or an awning on those keep the room cooler.
             </p>
             <p className="footnote">
-              The sun's path over {place.name} on {date}{room.placeholder ? ", in the example room's made-up direction" : ''}. Windows are taken
+              The sun's path over {place.name} on {date}{room.placeholder ? ", in the example room's made-up direction" : room.headingMadeUp ? ", in the sample plan's made-up direction" : ''}. Windows are taken
               as {WINDOW_SILL}–{WINDOW_HEAD} cm above the floor where not measured, and furniture in the way doesn't cast its shade here.
             </p>
           </details>

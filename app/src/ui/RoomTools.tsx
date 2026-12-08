@@ -1,5 +1,6 @@
 // Tools for the room as a whole: keeping several listings in it at once, taking furniture out, arranging every
 // piece for the household's needs with one press, and undoing the last of those.
+import { displayName } from '../data/names';
 import { useEffect, useRef, useState } from 'react';
 import type { Listing, Room } from '../data/types';
 import type { ArrangePiece, Needs } from '../muat/arrange';
@@ -43,7 +44,7 @@ export function KeepButton({ listing, at }: { listing: Listing; at: Pos | null }
 }
 
 /** Every listing kept in the room: tap one to look at it, × to take it out. With what they cost together. */
-export function InRoomCard({ activeId }: { activeId: string }) {
+export function InRoomCard({ activeId }: { activeId: string | null }) {
   const ids = useKept(), extra = useApp((s) => s.extraListings);
   const setListing = useApp((s) => s.setListing), takeOut = useApp((s) => s.takeOutOfRoom);
   const all = allListings(extra);
@@ -62,10 +63,10 @@ export function InRoomCard({ activeId }: { activeId: string }) {
           <li key={l.id} className={l.id === activeId ? 'on' : ''}>
             <button className="in-room-pick" onClick={() => setListing(l.id)} aria-current={l.id === activeId ? 'true' : undefined}>
               <span className="thumb" aria-hidden="true"><Thumb l={l} size={40} /></span>
-              <span className="in-room-name">{l.titleEn}</span>
+              <span className="in-room-name">{displayName(l)}</span>
               <span className="in-room-price">{priceRM(l) === null ? '—' : fmtRM(Math.round(priceRM(l)!))}</span>
             </button>
-            <button className="icon-btn" onClick={() => takeOut(l.id)} aria-label={`Take ${l.titleEn} out of the room`} title="Take out of the room">×</button>
+            <button className="icon-btn" onClick={() => takeOut(l.id)} aria-label={`Take ${displayName(l)} out of the room`} title="Take out of the room">×</button>
           </li>
         ))}
       </ul>

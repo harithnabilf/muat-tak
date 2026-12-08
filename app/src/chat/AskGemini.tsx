@@ -2,6 +2,7 @@
 // from the app's own list. Under each pick, the price, size and room check come from the listing and the room,
 // not from Gemini; only the one-line reason is Gemini's. The conversation, and a question still being answered,
 // live in a store outside the sheet, so closing the sheet to look at a pick loses nothing.
+import { displayName } from '../data/names';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { create } from 'zustand';
 import type { ChatListing, ChatOutput, ChatTurn } from '../../server/chat';
@@ -72,7 +73,7 @@ function PickCard({ listing, row, why, fit, budget, best, onOpen }: {
       <div className="ask-pick-main">
         <span className="thumb pic" aria-hidden="true"><Thumb l={listing} size={56} /></span>
         <div className="ask-pick-text">
-          <div className="t1">{listing.titleEn}</div>
+          <div className="t1">{displayName(listing)}</div>
           <div className="t2">{price} · {sizeText(listing)}</div>
           <div className="ask-pick-badges">
             {fit === 'pending' ? <span className="small muted">Checking…</span>

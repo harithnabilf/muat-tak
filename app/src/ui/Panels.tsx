@@ -1,3 +1,4 @@
+import { displayName } from '../data/names';
 import { useState } from 'react';
 import type { CostResult } from '../berbaloi/cost';
 import { CATALOG } from '../data/catalog';
@@ -14,21 +15,27 @@ const PLATFORM: Record<string, string> = { ikea: 'IKEA Malaysia', taobao: 'Taoba
 // Listings that come with the app can't be removed; only ones you added can.
 const LISTING_IDS = new Set([...LISTINGS, ...CATALOG].map((x) => x.id));
 
+/** The listing as apple.com's buy panel shows a product: the shop as a quiet eyebrow, the name (a link to the
+ *  listing, in a new tab), then the price and size on one calm line. */
 export function ListingCard({ l }: { l: Listing }) {
   const remove = useApp((s) => s.removeListing);
   const d = l.assembled;
   const cm = (v: number | null) => (v === null ? '?' : Math.round(v));
   const price = l.price.value === null ? 'Price not stated' : l.currency === 'CNY' ? `¥${l.price.value}` : fmtRM(l.price.value);
+  const name = displayName(l);
   return (
     <div className="product">
-      <div className="row between eyebrow-row">
-        <div className="eyebrow">{PLATFORM[l.platform]}</div>
-        <div className="product-links">
-          {l.url && <a href={l.url} target="_blank" rel="noreferrer">Open listing ↗</a>}
-          {!LISTING_IDS.has(l.id) && <button className="link" onClick={() => remove(l.id)}>Remove</button>}
-        </div>
+      <div className="product-eyebrow">
+        <span>{PLATFORM[l.platform]}</span>
+        {!LISTING_IDS.has(l.id) && <button className="link" onClick={() => remove(l.id)}>Remove</button>}
       </div>
-      <h2 className="product-title">{l.titleEn}</h2>
+      <h2 className="product-title">
+        {l.url ? (
+          <a href={l.url} target="_blank" rel="noreferrer" title={`Open the listing on ${PLATFORM[l.platform]}`}>
+            {name}<span className="product-out" aria-hidden="true">↗</span><span className="vh"> (opens the listing in a new tab)</span>
+          </a>
+        ) : name}
+      </h2>
       <p className="product-line"><span className="product-price">{price}</span><span className="product-size">{cm(d.l.value)} × {cm(d.w.value)} × {cm(d.h.value)} cm</span></p>
       {l.missing.length > 0 && <p className="small missing">The seller doesn't say the {orList(l.missing.map((m) => m.field.charAt(0).toLowerCase() + m.field.slice(1)))}.</p>}
     </div>

@@ -94,6 +94,7 @@ export function validRoom(raw: unknown): Room | null {
     id: str(r.id) ? r.id : 'my-room', name: str(r.name) ? r.name : 'Your room', source: str(r.source, 400) ? r.source : '',
     ceiling: (r.ceiling ?? null) as number | null, floor: (r.floor ?? null) as number | null, hasLift: (r.hasLift ?? null) as boolean | null,
     measured, placeholder: false, schema: r.schema === 2 ? 2 : undefined, prayer, heading: (r.heading ?? null) as number | null,
+    headingMadeUp: r.heading != null && r.headingMadeUp === true ? true : undefined,
   };
 }
 
@@ -126,7 +127,7 @@ export function roomFacts(r: Room): string[] {
     `Walls ${Math.round(r.width)} × ${Math.round(r.depth)} cm; ceiling ${r.ceiling === null ? 'not measured' : `${Math.round(r.ceiling)} cm`}.`,
     `${r.doors.length} door${r.doors.length === 1 ? '' : 's'}, ${r.windows.length} window${r.windows.length === 1 ? '' : 's'}.`,
     fixed.length ? `Already in it: ${fixed.join(', ')}.` : 'Nothing else in it yet.',
-    ...(r.prayer ? [r.prayer.heading === null ? 'A place to pray: the qibla direction is not set yet.' : `A place to pray: the qibla is set ${r.prayer.headingHow === 'compass' ? "with the phone's compass" : r.prayer.headingHow === 'sign' ? 'from a qibla sign in the room' : 'from a compass reading'}.`] : []),
+    ...(r.prayer ? [r.prayer.heading === null ? 'A place to pray: the qibla direction is not set yet.' : r.headingMadeUp ? "A place to pray: the qibla uses the sample plan's made-up direction." : `A place to pray: the qibla is set ${r.prayer.headingHow === 'compass' ? "with the phone's compass" : r.prayer.headingHow === 'sign' ? 'from a qibla sign in the room' : 'from a compass reading'}.`] : []),
     r.floor === null || r.hasLift === null ? 'Floor and lift not entered.' : `${r.floor === 0 ? 'Ground floor' : `Floor ${r.floor}`}, ${r.hasLift ? 'with a lift' : 'no lift'}.`,
     ...(r.placeholder ? [] : [lengthsLine(r, how)]),
   ];

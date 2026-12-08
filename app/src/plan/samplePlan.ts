@@ -6,6 +6,9 @@
 export const SAMPLE_PLAN = {
   image: 'plans/wheelchair-room.png',
   name: 'Wheelchair room',
+  /** Our drawing has no compass, so the room made from it gets the example rooms' made-up direction (the window
+   *  wall facing west) and is labelled as made up, rather than asking which way a drawing faces. */
+  heading: 270,
   readBy: 'Gemini gemini-flash-lite-latest, saved 6 Dec 2026',
   raw: {
   "planKind": "single room",

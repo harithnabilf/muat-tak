@@ -12,7 +12,7 @@ import { ModelsPage } from './ui/Models';
 import { RoomEditor, SharedRoom } from './ui/RoomEditor';
 import { AccountButton, SignIn } from './ui/SignIn';
 import { Logo, Mark } from './ui/brand';
-import { Rail, railGroups } from './ui/Rail';
+import { Rail, RAIL_CATALOGUE, railGroups } from './ui/Rail';
 import { ItemSheet } from './ui/Item3D';
 import { RoomMenu } from './ui/RoomMenu';
 import { GetApp } from './share/GetApp';
@@ -33,7 +33,8 @@ export default function App() {
   const { listingId, setListing, setView, extraListings } = useApp();
   const hasRooms = useApp((s) => s.rooms.length > 0);
   const listings = allListings(extraListings);
-  const listing = listings.find((l) => l.id === listingId) ?? listings[0];
+  // None picked (the picked one tapped again in the rail): the room is shown on its own.
+  const listing = listingId === null ? null : listings.find((l) => l.id === listingId) ?? null;
   const room = useRoom(), opt = useOptions();
   // A sheet belongs to the page it was opened on: going to another page closes it.
   const [addingAt, setAddingAt] = useState<string | null>(null);
@@ -45,10 +46,11 @@ export default function App() {
   // The rail listing open in 3D, if any, and the page it was opened on.
   const [viewingAt, setViewingAt] = useState<{ at: string; id: string } | null>(null);
   const adding = addingAt === hash, browsing = browsingAt === hash, asking = askingAt === hash;
-  // The rail keeps the hand-read listings, any you added, the catalogue item you picked and the ones in your room.
+  // The rail keeps the hand-read listings, a choice from the catalogue, any you added, and the catalogue items
+  // you picked or kept in your room.
   const kept = useApp((s) => s.inRoom[roomKey(s)]);
-  const picked = CATALOG.filter((l) => l.id === listing.id || kept?.includes(l.id));
-  const rail = [...picked, ...LISTINGS, ...extraListings];
+  const fromCatalogue = CATALOG.filter((l) => RAIL_CATALOGUE.includes(l.id) || l.id === listing?.id || kept?.includes(l.id));
+  const rail = [...LISTINGS, ...fromCatalogue, ...extraListings];
   const viewing = viewingAt?.at === hash ? rail.find((l) => l.id === viewingAt.id) : undefined;
 
   useEffect(() => {
@@ -81,9 +83,9 @@ export default function App() {
           <AccountButton />
         </div>
       </header>
-      <Rail items={rail} activeId={listing.id} kept={kept} onPick={setListing} onView={(id) => setViewingAt({ at: hash, id })} onBrowse={() => setBrowsingAt(hash)} onAdd={() => setAddingAt(hash)} catalogCount={CATALOG.length} />
+      <Rail items={rail} activeId={listing?.id ?? null} kept={kept} onPick={setListing} onView={(id) => setViewingAt({ at: hash, id })} onBrowse={() => setBrowsingAt(hash)} onAdd={() => setAddingAt(hash)} catalogCount={CATALOG.length - RAIL_CATALOGUE.length} />
       {viewing && (
-        <ItemSheet groups={railGroups(rail)} l={viewing} activeId={listing.id} kept={kept}
+        <ItemSheet groups={railGroups(rail)} l={viewing} activeId={listing?.id ?? null} kept={kept}
           onStep={(id) => setViewingAt({ at: hash, id })} onPick={(id) => { setListing(id); setViewingAt(null); }} onClose={() => setViewingAt(null)} />
       )}
       {adding && <AddListing onClose={() => setAddingAt(null)} />}

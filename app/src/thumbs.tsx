@@ -31,9 +31,9 @@ const KIND_SIZE: Record<Listing['kind'], [number, number, number]> = {
   bed: [200, 160, 40], drawers: [80, 45, 100], chair: [50, 52, 82], tv: [150, 40, 50], other: [80, 50, 60],
 };
 
-// Everything there is to draw: each listing that has a model, each catalogue listing, then each kind's stand-in.
+// Everything there is to draw: each listing (its model, or its stand-in), each catalogue listing, then each kind's stand-in.
 window.thumbTargets = [
-  ...LISTINGS.filter((l) => l.model).map((l) => `id=${l.id}`),
+  ...LISTINGS.map((l) => `id=${l.id}`),
   ...CATALOG.map((l) => `id=${l.id}`),
   ...Object.keys(KIND_SIZE).map((k) => `kind=${k}`),
 ];
