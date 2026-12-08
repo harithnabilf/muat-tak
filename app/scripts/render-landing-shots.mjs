@@ -1,9 +1,9 @@
 // Takes the landing page's pictures of the real app and saves them to public/landing/ as WebP:
 //   app.webp     the wheelchair example room on a laptop (1440 × 900), Wheelchair and Sun on, after Arrange
-//   cost.webp    the Cost panel beside it
+//   fit.webp     the Room fit panel beside it, before Arrange; cost.webp the Cost panel after
+//   editor.webp  the room made from the sample floor plan, in the room editor (laptop)
 //   before.webp, after.webp   the laptop's 3D room before and after Arrange
-//   phone.webp   the same room on a phone (390 × 844), as it opens; phone-arranged.webp after Arrange, its note closed
-//   room.webp    measuring a room on a phone
+//   phone-arranged.webp   the arranged room on a phone (390 × 844), its note closed: the hero on small screens
 //   og.jpg       the share picture (1200 × 630) that link previews show, cut from the top of app.webp
 // Starts the dev server and a headless Chrome itself, like render-thumbs.mjs. Run it after the app's look changes:
 //   node scripts/render-landing-shots.mjs
@@ -108,6 +108,8 @@ try {
   await size(1440, 900, 2, false);
   await open('#/');
   await shot('before', await stage());
+  const side = async () => evaluate('(() => { const r = document.querySelector("aside.side").getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: Math.min(r.height, innerHeight - r.y) }; })()');
+  await shot('fit', await side());
   await arrange();
   await shot('app');
   // 1440 × 756 CSS px at 2x, scaled to 1200 × 630.
@@ -119,19 +121,22 @@ try {
   // The Cost panel: the side column from its top, as tall as a laptop shows it.
   await click('/^Cost/');
   await wait(800);
-  const side = await evaluate('(() => { const r = document.querySelector("aside.side").getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: Math.min(r.height, innerHeight - r.y) }; })()');
-  await shot('cost', side);
+  await shot('cost', await side());
+
+  // The room editor, with the room the sample floor plan makes.
+  await open('#/room?new');
+  await click('/Try our sample plan/');
+  await until('the room editor', '[...document.querySelectorAll("button")].some((b) => /Use this room/.test(b.textContent))');
+  await wait(3000);
+  await shot('editor');
 
   // Phone: the same room, then measuring a room.
   await size(390, 844, 3, true);
   await open('#/');
-  await shot('phone');
   await arrange();
   await click('/^×$/'); // the note would cover the room on a phone's screen
   await wait(800);
   await shot('phone-arranged');
-  await open('#/room?new');
-  await shot('room');
 } finally {
   ws?.close();
   if (process.platform === 'win32') spawn('taskkill', ['/pid', String(browser.pid), '/T', '/F'], { stdio: 'ignore' });

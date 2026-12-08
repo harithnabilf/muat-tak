@@ -13,7 +13,7 @@ Built for Malaysian renters, especially students in rented rooms, who buy furnit
 
 Every verdict can be **yes**, **yes, with handling**, **tight** (a narrow walkway, or less than the measuring tolerance to spare), **no**, or **unknown** (it names exactly what to measure or ask). Unknown is a valid answer and is never rounded up or down.
 
-Entry for the ATOX × TAMAPUSC Malaysia AI Hackathon 2026 (Kuala Lumpur, 5–6 December 2026), Hi3D Special Track. **It won third place.**
+Entry for the ATOX × TAMAPUSC Malaysia AI Hackathon 2026 (Kuala Lumpur, 5–6 December 2026). **It won third place.**
 
 **Try it:** https://muattak.pages.dev/
 
@@ -31,7 +31,7 @@ npm run serve      # build, then serve the app and the /api reader on http://loc
 
 The app works fully offline on saved listings, and anyone can add a listing by typing its numbers in. With an AI key (locally, see below) it can also read a listing from screenshots or pasted text. It runs behind a small proxy that holds the API keys: locally inside `npm run dev` and `npm run serve` (`server/`). During the hackathon the public site also used a free Cloudflare Worker (`worker/`, deployed with `tools/deploy-reader.sh`, keys kept as Worker secrets, a few reads a minute per visitor); it has been taken down. To run your own, deploy it and build the site with `VITE_READER_URL=<its address>`. The app tries the local proxy first, then that public one if the build names it. Locally, keys are read from `GEMINI_API_KEY`, `MISTRAL_API_KEY` and `OPENROUTER_API_KEY` in the environment, a file named by `MUAT_ENV`, or the first `.env.local` or `.env` in this folder or its parents. They never reach the browser.
 
-- Opening the site shows the landing page (`#/home`): Muat Tak? over "Will it fit?", screenshots of the app itself (Room fit, Cost, Arrange before and after, the floor-plan screen), a 3D room that builds itself as you scroll, and the five needs. `node scripts/render-landing-shots.mjs` retakes its pictures (`public/landing/`, and the link-preview picture `og.jpg`) from the running app after its look changes. **Look around an example room** opens the app (`#/`) on an example room (typical numbers, not measured) until you save your own, and **Create your room** starts yours.
+- Opening the site shows the landing page (`#/home`): Muat Tak? over "Will it fit?", screenshots of the app itself (Room fit, Cost, Arrange before and after, the room editor), a 3D room that builds itself as you scroll, and the five needs. `node scripts/render-landing-shots.mjs` retakes its pictures (`public/landing/`, and the link-preview picture `og.jpg`) from the running app after its look changes. **Look around an example room** opens the app (`#/`) on an example room (typical numbers, not measured) until you save your own, and **Create your room** starts yours.
 - `#/room` edits the room you are looking at, `#/room?new` adds another (the room menu in the top bar switches between them and the example room). `#/room/<code>` adds a room sent from another device.
 - `#/models` shows the 3D models at true scale, and says which are Hi3D and which are stand-ins.
 - `#/app` puts Muat Tak? in the phone's Share menu (below). `#/shared…` is where a shared screenshot opens.

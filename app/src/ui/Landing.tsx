@@ -2,23 +2,18 @@
 // line of grey text with its key words in ink, and the real app as the picture. The pictures in
 // public/landing/ are screenshots of this app, taken by scripts/render-landing-shots.mjs.
 import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
-import { CATALOG } from '../data/catalog';
-import { LISTINGS } from '../data/listings';
 import { Logo, Mark } from './brand';
-import { ICONS, LAYER_IDS, NAMES, type LayerId } from './Layers';
-import { useCountUp, useOnScreen, useReveal, useScrollProgress } from './scroll';
+import { ICONS, NAMES, type LayerId } from './Layers';
+import { useOnScreen, useReveal, useScrollProgress } from './scroll';
 import { AccountButton } from './SignIn';
 import './landing.css';
 
 const StoryRoom = lazy(() => import('../three/StoryRoom').then((m) => ({ default: m.StoryRoom })));
 
-const LISTING_COUNT = CATALOG.length + LISTINGS.length;
-const MODEL_COUNT = LISTINGS.filter((l) => l.model).length;
-
 // The three steps the 3D room acts out as you scroll.
 const STORY: { n: string; t: string; d: ReactNode }[] = [
   { n: '01', t: 'Measure once.', d: <><b>Two wall lengths, the ceiling, every door and window.</b> From your floor plan or a tape measure. The plan redraws as you type.</> },
-  { n: '02', t: 'Drop in any listing.', d: <><b>{LISTING_COUNT} IKEA and Lazada listings to try,</b> or type in any listing's size and price. It stands in your room at its <b>true size</b>, in 3D.</> },
+  { n: '02', t: 'Drop in any listing.', d: <><b>IKEA and Lazada listings to try,</b> or type in any listing's size and price. It stands in your room at its <b>true size</b>, in 3D.</> },
   { n: '03', t: 'Get two answers.', d: <><b>Room fit:</b> it clears the door swing and the walkway, and fits under the ceiling. <b>Cost:</b> what it costs delivered to your floor.</> },
 ];
 
@@ -30,24 +25,6 @@ const NEEDS: [LayerId, ReactNode][] = [
   ['sun', <>Once you say which way the room faces: where the <b>afternoon sun</b> lands on the floor today, and what it reaches.</>],
   ['qibla', <>Once you say which way the room faces: a clear spot for the <b>prayer mat</b>, turned to face the qibla.</>],
 ];
-
-const scrollTo = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); };
-
-function Stat({ to, label }: { to: number; label: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const n = useCountUp(ref, to);
-  return (
-    <div className="l-stat" ref={ref} data-reveal>
-      <div className="l-stat-n">{n}</div>
-      <div className="l-stat-l">{label}</div>
-    </div>
-  );
-}
-
-/** A screenshot of the app in a phone's outline. */
-function Phone({ src, alt }: { src: string; alt: string }) {
-  return <div className="l-phone"><img src={src} alt={alt} width={390} height={844} loading="lazy" decoding="async" /></div>;
-}
 
 export function Landing({ hasRoom }: { hasRoom: boolean }) {
   const page = useRef<HTMLDivElement>(null);
@@ -67,12 +44,6 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
     <div className="landing" ref={page}>
       <nav className="lnav" aria-label="Main">
         <a href="#/home" className="lnav-logo" aria-label="Muat Tak? home"><Logo height={22} /></a>
-        <div className="lnav-links">
-          <a href="#/home" onClick={scrollTo('how')}>How it works</a>
-          <a href="#/home" onClick={scrollTo('verdicts')}>Two answers</a>
-          <a href="#/home" onClick={scrollTo('needs')}>Your needs</a>
-          <a href="#/models">3D models</a>
-        </div>
         <div className="lnav-cta">
           <AccountButton />
           <a className="btn primary" href={primary.href}>{primary.text}</a>
@@ -129,7 +100,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
       </section>
 
       {/* The two answers, shown in the app */}
-      <section className="l-sec l-alt" id="verdicts">
+      <section className="l-sec" id="verdicts">
         <div className="l-wrap">
           <div className="l-head center">
             <p className="l-eyebrow" data-reveal>Two answers</p>
@@ -141,9 +112,9 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
               <div className="l-tile-copy">
                 <p className="l-tile-k">Room fit</p>
                 <h3>Checked to the centimetre.</h3>
-                <p>Door swings, the walkway and the ceiling, checked against <b>your own room</b>. Anything in a door's swing says so, and every narrow gap shows its centimetres.</p>
+                <p>Door swings, the walkway and the ceiling, checked against <b>your own room</b>. A tight walkway or a door that can't open fully is named, with its centimetres.</p>
               </div>
-              <div className="l-tile-pic l-pic-phone"><Phone src="landing/phone.webp" alt="Muat Tak? on a phone: in the wheelchair room the desk stands in the door's swing, marked Door blocked, and the gap between the bed and the wardrobe is 55 cm" /></div>
+              <div className="l-tile-pic"><img src="landing/fit.webp" alt="The Room fit panel for an IKEA sofa in the wheelchair room: Tight. Fits, but tight: 85 cm of walkway to the new sofa. Already in the room: the room door can't open fully, 85 cm of walkway to the bed, the wardrobe and the desk, and only 55 cm of walkway to the window" width={480} height={661} loading="lazy" decoding="async" /></div>
             </article>
             <article className="l-tile" data-reveal style={{ ['--d' as string]: '100ms' }}>
               <div className="l-tile-copy">
@@ -151,14 +122,14 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
                 <h3>The price at your door.</h3>
                 <p>Item, delivery, SST and the carry up to your floor, <b>each marked stated, official, estimated or unknown</b>. Until your floor is known, the total says subtotal.</p>
               </div>
-              <div className="l-tile-pic l-pic-panel"><img src="landing/cost.webp" alt="The Cost panel for an IKEA sofa: item price RM 1,995, truck delivery RM 69, SST RM 4.14, carrying it to your floor unknown, subtotal RM 2,068.14" width={480} height={661} loading="lazy" decoding="async" /></div>
+              <div className="l-tile-pic"><img src="landing/cost.webp" alt="The Cost panel for an IKEA sofa: item price RM 1,995, truck delivery RM 69, SST RM 4.14, carrying it to your floor unknown, subtotal RM 2,068.14" width={480} height={661} loading="lazy" decoding="async" /></div>
             </article>
           </div>
         </div>
       </section>
 
       {/* Who lives there: the five needs and Arrange */}
-      <section className="l-sec" id="needs">
+      <section className="l-sec l-alt" id="needs">
         <div className="l-wrap">
           <div className="l-head">
             <p className="l-eyebrow" data-reveal>Your needs</p>
@@ -186,31 +157,20 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
         </div>
       </section>
 
-      {/* Measuring: the floor-plan screen */}
-      <section className="l-sec l-alt">
-        <div className="l-wrap l-measure">
-          <div className="l-measure-copy">
+      {/* Your room: the room editor */}
+      <section className="l-sec">
+        <div className="l-wrap">
+          <div className="l-head">
             <p className="l-eyebrow" data-reveal>Your room</p>
             <h2 data-reveal>Start from your <em>floor plan.</em></h2>
             <p className="l-intro" data-reveal>Upload a screenshot or a photo of it, mark the corners and doors, and <b>check every length</b> before it's used. No plan? Type the measurements from a tape.</p>
-            <ul className="l-methods">
-              <li data-reveal><b>Floor plan</b><span>Mark the corners, doors and windows on the drawing and type the lengths it labels. Your room is built in 3D from it.</span></li>
-              <li data-reveal style={{ ['--d' as string]: '80ms' }}><b>Tape measure</b><span>Type each length in. The plan redraws as you go, so a wrong corner shows at once.</span></li>
-              <li data-reveal style={{ ['--d' as string]: '160ms' }}><b>Several rooms</b><span>Keep a bedroom, a study or a room you're about to rent, and switch between them.</span></li>
-            </ul>
           </div>
-          <div className="l-measure-pic" data-reveal><Phone src="landing/room.webp" alt="Muat Tak? on a phone: Upload your floor plan, with a button to choose a plan image and a sample plan to try" /></div>
-        </div>
-      </section>
-
-      {/* Numbers */}
-      <section className="l-sec l-stats-sec">
-        <div className="l-wrap">
-          <div className="l-stats">
-            <Stat to={LISTING_COUNT} label={<><b>listings</b> to try from IKEA and Lazada</>} />
-            <Stat to={MODEL_COUNT} label={<><b>listings modelled in 3D</b> with Hi3D, each from one product photo</>} />
-            <Stat to={LAYER_IDS.length} label={<><b>needs</b> it plans for: wheelchair, children, Feng Shui, sun and qibla</>} />
-          </div>
+          <ul className="l-methods">
+            <li data-reveal><b>Floor plan</b><span>Mark the corners, doors and windows on the drawing and type the lengths it labels. Your room is built in 3D from it.</span></li>
+            <li data-reveal style={{ ['--d' as string]: '80ms' }}><b>Tape measure</b><span>Type each length in. The plan redraws as you go, so a wrong corner shows at once.</span></li>
+            <li data-reveal style={{ ['--d' as string]: '160ms' }}><b>Several rooms</b><span>Keep a bedroom, a study or a room you're about to rent, and switch between them.</span></li>
+          </ul>
+          <figure className="l-shot" data-reveal><img src="landing/editor.webp" alt="The room editor with the room our sample floor plan makes: walls of 380 and 400 cm typed in, the room in 3D beside them, and the door's swing marked Door blocked" width={1440} height={900} loading="lazy" decoding="async" /></figure>
         </div>
       </section>
 
@@ -230,7 +190,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
       <footer className="l-foot">
         <div className="l-foot-brand">
           <Logo height={26} tone="dark" />
-          <span>Built for Malaysian renters. <b>Third place</b>, ATOX × TAMAPUSC Malaysia AI Hackathon 2026, Hi3D Special Track.</span>
+          <span>Built for Malaysian renters. <b>Third place</b>, ATOX × TAMAPUSC Malaysia AI Hackathon 2026.</span>
         </div>
         <div className="l-foot-meta">
           <span>By <a href="https://github.com/harithnabilf">Harith Nabil</a>, <a href="https://github.com/nasuhv">Nur Anis Nasuha</a> and <a href="https://github.com/tansyehng">Tan Sye Hng</a></span>

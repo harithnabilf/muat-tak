@@ -44,10 +44,7 @@
 /* Nav: a thin translucent bar, like Apple's local nav */
 .lnav { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 24px; height: 52px; padding: 0 max(4vw, 18px); background: rgba(255, 255, 255, 0.8); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
 .lnav-logo { display: flex; }
-.lnav-links { display: flex; gap: 28px; margin: 0 auto; }
-.lnav-links a { color: var(--l-ink); opacity: 0.8; font-size: 13px; font-weight: 500; text-decoration: none; transition: opacity 0.2s; }
-.lnav-links a:hover, .lnav-links a:focus-visible { opacity: 1; text-decoration: none; }
-.lnav-cta { display: flex; gap: 8px; align-items: center; }
+.lnav-cta { display: flex; gap: 8px; align-items: center; margin-left: auto; }
 .lnav-cta .btn { min-height: 32px; padding: 0 14px; font-size: 13px; }
 
 /* Hero: the name, the question, then the app */
@@ -93,24 +90,19 @@
 
 /* Two answers: a tile each, words on top and the app below */
 .l-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.l-tile { background: #fff; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; transition: opacity 0.8s var(--ease) var(--d, 0ms), transform 1s var(--ease) var(--d, 0ms); }
+.l-tile { background: var(--l-alt); border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; transition: opacity 0.8s var(--ease) var(--d, 0ms), transform 1s var(--ease) var(--d, 0ms); }
 .l-tile-copy { padding: clamp(28px, 3.4vw, 44px) clamp(28px, 3.4vw, 44px) 0; }
 .l-tile-k { font-size: 17px; font-weight: 600; color: var(--gold); margin-bottom: 8px !important; }
 .l-tile h3 { font-size: clamp(28px, 2.8vw, 40px); letter-spacing: -0.03em; line-height: 1.08; }
 .l-tile-copy > p:last-child { color: var(--l-grey); font-size: 17px; margin-top: 14px; max-width: 30em; }
 .l-tile-pic { margin-top: auto; padding-top: 36px; display: flex; justify-content: center; align-items: flex-start; height: clamp(380px, 38vw, 520px); overflow: hidden; }
-.l-pic-phone .l-phone { width: min(290px, 62%); flex: none; }
-.l-pic-panel img { display: block; width: min(360px, 78%); height: auto; border-radius: 20px 20px 0 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 20px 50px rgba(0, 0, 0, 0.1); flex: none; }
-
-/* A phone outline round a screenshot */
-.l-phone { position: relative; aspect-ratio: 390 / 844; border-radius: 13% / 6%; padding: 3.2%; background: #1d1d1f; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.18); }
-.l-phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 10.5% / 4.9%; background: #fff; }
+.l-tile-pic img { display: block; width: min(360px, 78%); height: auto; border-radius: 20px 20px 0 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 20px 50px rgba(0, 0, 0, 0.1); flex: none; }
 
 /* Your needs: one wide tile for Arrange, then a tile per need, like a product page's highlights */
 .l-needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.l-need { background: var(--l-alt); border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 10px; transition: opacity 0.8s var(--ease) var(--d, 0ms), transform 1s var(--ease) var(--d, 0ms); }
+.l-need { background: #fff; border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 10px; transition: opacity 0.8s var(--ease) var(--d, 0ms), transform 1s var(--ease) var(--d, 0ms); }
 .l-need p { color: var(--l-grey); font-size: 17px; }
-.l-need-i { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: #fff; color: var(--gold); margin-bottom: 10px; }
+.l-need-i { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--l-alt); color: var(--gold); margin-bottom: 10px; }
 .l-need-i svg { width: 26px; height: 26px; }
 .l-need.wide { grid-column: span 2; grid-row: span 2; background: var(--l-ink); padding: clamp(32px, 3.6vw, 48px); }
 .l-need.wide h3 { color: #f5f5f7; font-size: clamp(34px, 3.8vw, 56px); letter-spacing: -0.035em; line-height: 1.05; max-width: 14ch; }
@@ -124,19 +116,11 @@
 .l-ba figcaption { font-size: 14px; font-weight: 600; color: #a1a1a6; margin-top: 10px; }
 
 /* Your room: words beside the floor-plan screen */
-.l-measure { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
-.l-methods { list-style: none; padding: 0; margin: 40px 0 0; display: grid; gap: 0; max-width: 560px; }
-.l-methods li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-top: 1px solid var(--l-line); font-size: 17px; transition: opacity 0.8s var(--ease) var(--d, 0ms), transform 1s var(--ease) var(--d, 0ms); }
+.l-methods { list-style: none; padding: 0; margin: 0 0 clamp(40px, 5vw, 64px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+.l-methods li { display: grid; align-content: start; gap: 6px; padding-top: 18px; border-top: 1px solid var(--l-line); font-size: 17px; transition: opacity 0.8s var(--ease) var(--d, 0ms), transform 1s var(--ease) var(--d, 0ms); }
 .l-methods li span { color: var(--l-grey); }
-.l-measure-pic { display: grid; place-items: center; }
-.l-measure-pic .l-phone { width: min(320px, 78vw); }
-
-/* Numbers */
-.l-stats-sec { padding-block: clamp(72px, 9vw, 120px); }
-.l-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
-.l-stat { border-top: 1px solid var(--l-line); padding-top: 22px; }
-.l-stat-n { font-size: clamp(64px, 8vw, 112px); font-weight: 600; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
-.l-stat-l { color: var(--l-grey); font-size: 17px; margin-top: 14px; max-width: 26ch; }
+.l-shot { margin: 0; }
+.l-shot img { display: block; width: 100%; height: auto; border-radius: clamp(12px, 1.6vw, 22px); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 30px 80px rgba(0, 0, 0, 0.12); }
 
 /* Call to action + footer */
 .l-cta { padding: clamp(96px, 12vw, 180px) max(5vw, 22px); background: var(--l-alt); }
@@ -158,8 +142,6 @@
 
 /* Tablet (Apple's 1068 px step) */
 @media (max-width: 1068px) {
-  .lnav-links { display: none; }
-  .lnav-cta { margin-left: auto; }
   .l-story { height: 300vh; }
   .l-story-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; padding: 64px 14px 14px; gap: 12px; }
   .l-story-3d { order: -1; height: auto; min-height: 0; border-radius: 22px; }
@@ -170,20 +152,19 @@
   .l-needs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .l-need.wide { grid-row: auto; }
   .l-need:last-child { grid-column: span 2; }
-  .l-measure { grid-template-columns: minmax(0, 1fr); }
   .l-foot-meta { text-align: left; }
 }
 /* Phone (Apple's 734 px step) */
 @media (max-width: 734px) {
   .lnav { gap: 10px; }
-  .l-pair, .l-stats { grid-template-columns: minmax(0, 1fr); }
+  .l-pair, .l-methods { grid-template-columns: minmax(0, 1fr); }
+  .l-methods li { padding-bottom: 18px; }
   .l-needs { grid-template-columns: minmax(0, 1fr); }
   .l-need.wide, .l-need:last-child { grid-column: auto; }
   .l-need.wide { min-height: 260px; }
-  .l-methods li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .l-hero-shot figcaption { font-size: 13px; }
-  /* The phone picture, in a phone's outline */
-  .l-hero-shot img { width: min(300px, 76vw); margin: 0 auto; border-radius: 40px; padding: 9px; background: var(--l-ink); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.18); }
+  /* The app as a phone shows it */
+  .l-hero-shot img { width: min(320px, 82vw); margin: 0 auto; border-radius: 26px; }
   .l-ba { grid-template-columns: minmax(0, 1fr); }
   .l-tile-pic { height: 400px; }
 }

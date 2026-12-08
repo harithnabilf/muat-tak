@@ -2,7 +2,7 @@
 
 *Malay for "Will it fit?"* Measure your room once, then see any furniture listing in it at its true size, in 3D, and get two answers before you pay: does it fit (**Room fit**), and what does it cost delivered to your floor (**Cost**).
 
-Third place at the **ATOX × TAMAPUSC Malaysia AI Hackathon 2026** (Kuala Lumpur, 5–6 December 2026, Hi3D Special Track), team MY-82.
+Third place at the **ATOX × TAMAPUSC Malaysia AI Hackathon 2026** (Kuala Lumpur, 5–6 December 2026), team MY-82.
 
 **Try it:** https://muattak.pages.dev/ · [MIT licence](LICENSE)
 
@@ -11,7 +11,7 @@ Third place at the **ATOX × TAMAPUSC Malaysia AI Hackathon 2026** (Kuala Lumpur
 ## What it does
 
 - **Your room, measured once.** Type in two wall lengths, the ceiling, doors, windows and the furniture already there, or start from a floor plan. The plan redraws as you type.
-- **Any listing at true size, in 3D.** 48 IKEA and Lazada listings to try (11 of them as Hi3D models made from one product photo each), or type in any listing's size and price. Keep several in one room and drag or turn them.
+- **Any listing at true size, in 3D.** IKEA and Lazada listings to try (the hand-read ones as Hi3D models made from one product photo each), or type in any listing's size and price. Keep several in one room and drag or turn them.
 - **Two verdicts.** **Room fit**: door swings, the walkway and the ceiling, checked by deterministic code. **Cost**: the price delivered to your floor, in MYR, with every fee marked stated, official, estimated or unknown.
 - **Planned for who lives there.** Wheelchair, Children, Feng Shui, Sun and Qibla each draw on the floor and add a check, and **Arrange for my needs** moves every piece at once to suit them.
 
