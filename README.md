@@ -4,23 +4,30 @@
 
 Third place at the **ATOX × TAMAPUSC Malaysia AI Hackathon 2026** (Kuala Lumpur, 5–6 December 2026, Hi3D Special Track), team MY-82.
 
-**Try it:** https://harithnabilf.github.io/muat-tak/ · **App source:** [harithnabilf/muat-tak](https://github.com/harithnabilf/muat-tak) (MIT)
+**Try it:** https://muattak.pages.dev/ · MIT licence
 
 ![A room arranged for a wheelchair user, with the afternoon sun shown on the floor and the Room fit and Cost verdicts beside it](submission/demo/screens/d7-arranged.jpg)
 
-> The public site runs without AI now that the hackathon is over. Everything else works: the room editor, the 3D room, both verdicts, the Wheelchair, Children, Feng Shui, Sun and Qibla layers, Arrange for my needs, the catalogue and the sample floor plan. Ask Muat Tak? shows the answers it gave to its suggested questions during the hackathon, and says so. Reading listings and floor plans with AI, and typed questions to Ask Muat Tak?, work when you run the app locally with your own Gemini key.
+## What it does
+
+- **Your room, measured once.** Type in two wall lengths, the ceiling, doors, windows and the furniture already there, or start from a floor plan. The plan redraws as you type.
+- **Any listing at true size, in 3D.** 48 IKEA and Lazada listings to try (11 of them as Hi3D models made from one product photo each), or type in any listing's size and price. Keep several in one room and drag or turn them.
+- **Two verdicts.** **Room fit**: door swings, the walkway and the ceiling, checked by deterministic code. **Cost**: the price delivered to your floor, in MYR, with every fee marked stated, official, estimated or unknown.
+- **Planned for who lives there.** Wheelchair, Children, Feng Shui, Sun and Qibla each draw on the floor and add a check, and **Arrange for my needs** moves every piece at once to suit them.
+
+> The public site runs without AI now that the hackathon is over. Everything above works. Ask Muat Tak? shows the answers it gave to its suggested questions during the hackathon, and says so. Reading listings and floor plans with AI, and typed questions to Ask Muat Tak?, work when you run the app locally with your own Gemini key.
 
 ## What's here
 
-This is the team's build workspace. The app itself is in `app/`, and `tools/publish-public.sh` publishes that folder to the public repo and its GitHub Pages site.
+The app is in `app/`. `tools/deploy-site.sh` builds the last commit, checks the build for keys and contact details, and deploys it to Cloudflare Pages. The rest is what the team made along the way.
 
 | Folder | What it holds |
 |---|---|
 | [`app/`](app/) | The web app (React, Three.js, Vite). Its [README](app/README.md) explains how every check works. |
-| [`tools/`](tools/) | Publish the site, deploy the optional AI reader, shrink and fix Hi3D models, build the catalogue |
+| [`tools/`](tools/) | Deploy the site, deploy the optional AI reader, shrink and fix Hi3D models, build the catalogue |
 | [`validation/`](validation/) | Accuracy checks for the listing reader, the floor-plan reader and Ask Muat Tak?, and a first-time user test |
 | [`inbox/`](inbox/) | What the team collected: Lazada listings and the Hi3D source photos and task records |
-| [`submission/`](submission/) | Pitch deck, demo screenshots and the submission notes |
+| [`submission/`](submission/) | Pitch deck, demo screenshots and the submission notes, kept as they were on the day (their links to the old GitHub Pages address now forward here) |
 
 ## Run it
 

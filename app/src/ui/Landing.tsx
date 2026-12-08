@@ -4,6 +4,7 @@ import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
 import { CATALOG } from '../data/catalog';
 import { LISTINGS } from '../data/listings';
 import { Logo, Mark } from './brand';
+import { ICONS, NAMES, type LayerId } from './Layers';
 import { useCountUp, useOnScreen, useReveal, useScrollProgress } from './scroll';
 import { AccountButton } from './SignIn';
 import './landing.css';
@@ -14,8 +15,17 @@ const StoryRoom = lazy(() => import('../three/StoryRoom').then((m) => ({ default
 // Key words in bold, so a skim still catches what each step needs and gives.
 const STORY: { n: string; t: string; d: ReactNode }[] = [
   { n: '01', t: 'Measure once.', d: <><b>Two wall lengths, the ceiling, every door and window.</b> With a tape measure, or from your floor plan. The plan redraws as you type.</> },
-  { n: '02', t: 'Drop in any listing.', d: <><b>IKEA, Lazada, Shopee or Taobao.</b> Typed in from the listing, then placed in your room at its <b>true size</b>, in 3D.</> },
+  { n: '02', t: 'Drop in any listing.', d: <><b>{CATALOG.length + LISTINGS.length} IKEA and Lazada listings to try,</b> or type in any listing's size and price. It stands in your room at its <b>true size</b>, in 3D.</> },
   { n: '03', t: 'Get two verdicts.', d: <><b>Room fit:</b> it clears the door swing and the walkway, and fits under the ceiling. <b>Cost:</b> what it costs delivered to your floor, in MYR.</> },
+];
+
+// What each need checks, in the app's own figures.
+const NEEDS: [LayerId, ReactNode][] = [
+  ['wheelchair', <>A way <b>at least 90 cm wide</b> to everything, each door's width, and a <b>150 cm circle</b> to turn in.</>],
+  ['children', <>Tall storage to <b>anchor to the wall</b>, corners at a toddler's height, and nothing to climb up to a window.</>],
+  ['fengShui', <>The bed's head on a <b>solid wall</b>, its foot away from the door, and the door in view from the desk.</>],
+  ['sun', <>Where the <b>afternoon sun</b> lands on the floor today, and which furniture it reaches.</>],
+  ['qibla', <>A clear spot for the <b>prayer mat</b>, turned to face the qibla from your city.</>],
 ];
 
 function Stat({ to, unit, label }: { to: number; unit?: string; label: ReactNode }) {
@@ -65,6 +75,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
         <div className="lnav-links">
           <a href="#/home" onClick={(e) => { e.preventDefault(); document.getElementById('how')?.scrollIntoView({ behavior: 'smooth' }); }}>How it works</a>
           <a href="#/home" onClick={(e) => { e.preventDefault(); document.getElementById('verdicts')?.scrollIntoView({ behavior: 'smooth' }); }}>Verdicts</a>
+          <a href="#/home" onClick={(e) => { e.preventDefault(); document.getElementById('needs')?.scrollIntoView({ behavior: 'smooth' }); }}>Your needs</a>
           <a href="#/models">3D models</a>
           <a href="#/">Example room</a>
         </div>
@@ -104,7 +115,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
       <div className="l-band" ref={band} aria-hidden="true">
         <div className="l-band-row">
           {Array.from({ length: 3 }).map((_, i) => (
-            <span key={i}>Fits <i /> Tight <i /> Doesn't fit <i /> Worth it <i /> {''}<b className="mono">198 × 88 × 84 cm</b> <i /> </span>
+            <span key={i}>Fits <i /> Tight <i /> Doesn't fit <i /> Unknown <i /> {''}<b className="mono">198 × 88 × 84 cm</b> <i /> </span>
           ))}
         </div>
       </div>
@@ -187,7 +198,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
             <div className="col-12 col-lg-4"><article className="l-vcard" data-reveal style={{ ['--d' as string]: '240ms' }}>
               <span className="tag">Unknown · ask</span>
               <h3>Never rounded up.</h3>
-              <p>If a listing leaves out a size, <b>we say which one</b>, and draft the question to the seller in the listing’s language.</p>
+              <p>If a listing leaves out a size, <b>we say which one</b>, and write the question to ask the seller.</p>
               <div className="l-ask">
                 <div className="mono">How tall is this sofa, in cm?</div>
               </div>
@@ -195,6 +206,31 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
             </article></div>
           </div>
           <p className="l-fine center">Sample figures for layout.</p>
+        </div>
+      </section>
+
+      {/* Who lives there: the five needs and Arrange */}
+      <section className="l-sec" id="needs">
+        <div className="l-wrap">
+          <div className="l-head">
+            <span className="tag" data-reveal>Your needs</span>
+            <h2 data-reveal>Planned for <em>who lives there</em>.</h2>
+            <p className="l-sub" data-reveal>Switch on what matters in your home. Each one draws on the floor of the 3D room and adds its own check.</p>
+          </div>
+          <div className="l-needs">
+            <article className="l-need wide" data-reveal>
+              <span className="l-need-k">Arrange for my needs</span>
+              <h3>One press moves <em>every piece</em>.</h3>
+              <p>The room's furniture and the listings you're trying are placed again so <b>every door opens and every piece can be reached</b>, with the widest walkway left. Deterministic code, no AI, and Undo is one tap away.</p>
+            </article>
+            {NEEDS.map(([id, d], i) => (
+              <article className={`l-need n-${id}`} key={id} data-reveal style={{ ['--d' as string]: `${(i + 1) * 70}ms` }}>
+                <span className="l-need-i">{ICONS[id]}</span>
+                <h3>{NAMES[id]}</h3>
+                <p>{d}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -239,7 +275,7 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
         <div className="l-wrap">
           <div className="grid-row g-4">
             <Stat to={CATALOG.length + LISTINGS.length} label={<><b>listings</b> to try from IKEA and Lazada</>} />
-            <Stat to={4} label={<><b>shops</b>: IKEA, Lazada, Shopee and Taobao</>} />
+            <Stat to={LISTINGS.filter((l) => l.model).length} label={<><b>listings modelled in 3D</b> with Hi3D, each from one product photo</>} />
             <Stat to={5} label={<><b>needs</b> it plans for: wheelchair, children, Feng Shui, sun and qibla</>} />
           </div>
         </div>
@@ -259,8 +295,14 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
       </section>
 
       <footer className="l-foot">
-        <Logo height={30} tone="dark" />
-        <span>Built for Malaysian renters. Third place, ATOX × TAMAPUSC Malaysia AI Hackathon 2026.</span>
+        <div className="l-foot-brand">
+          <Logo height={30} tone="dark" />
+          <span>Built for Malaysian renters. <b>Third place</b>, ATOX × TAMAPUSC Malaysia AI Hackathon 2026, Hi3D Special Track.</span>
+        </div>
+        <div className="l-foot-meta">
+          <span>By <a href="https://github.com/harithnabilf">Harith Nabil</a>, <a href="https://github.com/nasuhv">Anis</a> (design) and <a href="https://github.com/tansyehng">Tan Sye Hng</a></span>
+          <span><a href="https://github.com/harithnabilf/muat-tak">Source on GitHub</a> · 3D models by <a href="https://www.hi3d.ai/">Hi3D</a></span>
+        </div>
       </footer>
     </div>
   );

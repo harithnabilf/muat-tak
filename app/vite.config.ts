@@ -17,7 +17,7 @@ function muatApi(): Plugin {
   };
 }
 
-// Relative base so the same build runs on GitHub Pages, any static host, or from a local folder.
+// Relative base so the same build runs on Cloudflare Pages, any static host, or from a local folder.
 export default defineConfig({
   base: './',
   plugins: [react(), muatApi()],

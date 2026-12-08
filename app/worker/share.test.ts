@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_SHARE_BYTES, SITE, type ShareStore, shareRoute, sniffImage } from './share.ts';
 
-const SITE_CORS = { 'access-control-allow-origin': 'https://harithnabilf.github.io' };
+const SITE_CORS = { 'access-control-allow-origin': 'https://muattak.pages.dev' };
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0, 1]);
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 73, 72, 68, 82, 9, 9]);
 

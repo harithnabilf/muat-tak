@@ -21,7 +21,7 @@ interface WorkerEnv {
 }
 
 // Only the public site and a local dev server may call it from a browser.
-const ORIGINS = [/^https:\/\/harithnabilf\.github\.io$/, /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+const ORIGINS = [/^https:\/\/muattak\.pages\.dev$/, /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const MAX_BODY = 8 * 1024 * 1024;
 const PER_HOUR = 60; // reads per visitor per hour, counted in this Worker instance (best effort)
 const CHAT_PER_HOUR = 150; // Ask Gemini turns per visitor per hour, counted apart from reads

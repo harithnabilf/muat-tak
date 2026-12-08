@@ -16,7 +16,7 @@ export interface ShareStore {
   delete(key: string): Promise<void>;
 }
 
-export const SITE = 'https://harithnabilf.github.io/muat-tak/';
+export const SITE = 'https://muattak.pages.dev/';
 export const SHARE_TTL = 15 * 60; // seconds
 export const MAX_SHARE_BYTES = 8 * 1024 * 1024;
 const MAX_IMAGES = 4;
