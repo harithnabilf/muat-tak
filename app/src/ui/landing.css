@@ -163,8 +163,6 @@
   .l-need.wide, .l-need:last-child { grid-column: auto; }
   .l-need.wide { min-height: 260px; }
   .l-hero-shot figcaption { font-size: 13px; }
-  /* The app as a phone shows it */
-  .l-hero-shot img { width: min(320px, 82vw); margin: 0 auto; border-radius: 26px; }
   .l-ba { grid-template-columns: minmax(0, 1fr); }
   .l-tile-pic { height: 400px; }
 }

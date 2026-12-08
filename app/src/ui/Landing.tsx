@@ -62,9 +62,9 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           </div>
         </div>
         <figure className="l-hero-shot" data-reveal style={{ ['--d' as string]: '240ms' }}>
-          {/* A phone gets the app as a phone shows it: the laptop picture would be too small to read. */}
+          {/* On a phone the whole laptop screen would be too small to read, so it shows just the 3D room. */}
           <picture>
-            <source media="(max-width: 734px)" srcSet="landing/phone-arranged.webp" width={390} height={844} />
+            <source media="(max-width: 734px)" srcSet="landing/after.webp" width={960} height={661} />
             <img src="landing/app.webp" alt="Muat Tak? showing a wheelchair user's room in 3D with an IKEA sofa in it, arranged for a wheelchair and the afternoon sun, with the Room fit and Cost answers" width={1440} height={900} fetchPriority="high" decoding="async" />
           </picture>
           <figcaption>The example wheelchair room after <b>Arrange for my needs</b>: a 95 cm way through it, a 150 cm circle to turn in, and the afternoon sun shown on the floor.</figcaption>
