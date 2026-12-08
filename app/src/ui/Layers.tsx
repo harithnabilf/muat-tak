@@ -10,8 +10,7 @@ import { newPrayer } from '../muat/prayer';
 import { roomPlace, WINDOW_HEAD, WINDOW_SILL, type SunResult } from '../muat/sun';
 import { doorWidths, turningSpace } from '../muat/layers';
 import { WHEELCHAIR_TURN, WHEELCHAIR_WALKWAY, type MuatResult, type Placed } from '../muat/roomChecks';
-import { activeRoom, useApp, useHasRoom, type Layers } from '../store';
-import { DirectionPicker } from './DirectionPicker';
+import { useApp, useHasRoom, type Layers } from '../store';
 
 const icon = (children: ReactNode) => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
@@ -46,17 +45,27 @@ export function useLayer() {
   return { on, set };
 }
 
-export function LayerBar({ counts }: {
+/** Sun and Qibla work from which way the room faces; until that is set they can't be switched on. */
+const NEEDS_FACING: LayerId[] = ['sun', 'qibla'];
+
+export function LayerBar({ counts, faces }: {
   /** Things to fix that a switched-on need found (shown as a badge on its switch). */
   counts?: Partial<Record<LayerId, number>>;
+  /** Whether the room's direction is known (from the compass, or typed in Edit room). */
+  faces: boolean;
 }) {
   const { on, set } = useLayer();
   return (
     <div className="layer-bar" role="group" aria-label="Your needs: show on the room">
       {LAYER_IDS.map((id) => {
-        const n = on(id) ? counts?.[id] ?? 0 : 0;
+        const blocked = !faces && NEEDS_FACING.includes(id);
+        const n = on(id) && !blocked ? counts?.[id] ?? 0 : 0;
+        // Blocked, a tap goes to where the direction is set instead of switching on a need that can't work.
+        const tap = () => { if (blocked) window.location.hash = '#/room?facing'; else set(id, !on(id)); };
         return (
-          <button key={id} className={`layer-${id}`} aria-pressed={on(id)} onClick={() => set(id, !on(id))} title={HINTS[id]} aria-label={n ? `${NAMES[id]}, ${n} to fix` : undefined}>
+          <button key={id} className={`layer-${id}${blocked ? ' needs-facing' : ''}`} aria-pressed={on(id) && !blocked} onClick={tap}
+            title={blocked ? `${NAMES[id]} needs to know which way the room faces. Tap to set it.` : HINTS[id]}
+            aria-label={blocked ? `${NAMES[id]}, needs the room's direction: opens Edit room` : n ? `${NAMES[id]}, ${n} to fix` : undefined}>
             {ICONS[id]}
             <span>{NAMES[id]}</span>
             {n > 0 && <b className="layer-count" aria-hidden="true">{n}</b>}
@@ -133,18 +142,6 @@ export function FengShuiCard({ findings }: { findings: Finding[] }) {
   );
 }
 
-/** Asks for the room's direction when it isn't set (the sun and the qibla both need it), right here. */
-function NeedsDirection({ what }: { what: string }) {
-  const own = useApp(activeRoom), anyRoom = useApp((s) => s.rooms.length > 0), saveRoom = useApp((s) => s.saveRoom);
-  if (!own) return <p className="small">{what} needs your own room. {anyRoom ? 'Pick one from the room menu.' : <a href="#/room?new">Create your room</a>}</p>;
-  return (
-    <>
-      <p className="small">{what} needs to know which way the room faces.</p>
-      <DirectionPicker heading={null} onChange={(h, how) => saveRoom({ ...own, heading: h, ...(own.prayer ? { prayer: { ...own.prayer, heading: h, headingHow: how } } : {}) })} />
-    </>
-  );
-}
-
 export function QiblaCard({ room, result, placed }: { room: Room; result: MuatResult; placed: Placed | null }) {
   const own = useHasRoom(), setRoomPrayer = useApp((s) => s.setRoomPrayer);
   const s = useMemo(() => suggestedPrayer(room, placed), [room, placed]);
@@ -152,7 +149,7 @@ export function QiblaCard({ room, result, placed }: { room: Room; result: MuatRe
   return (
     <div className="panel layer-card">
       <CardHead id="qibla" />
-      {!s ? <NeedsDirection what="The qibla" /> : (
+      {!s ? null : (
         <>
           <p className="small">The qibla is {fromDoorWall(s.angle)} ({s.qibla}° from {s.from}). The green mat shows where to pray.</p>
           {state !== 'yes' && <ul className="fit-problems"><li className={`fit-problem ${state === 'close' ? 'close' : 'no'}`}>{state === 'close' ? 'Only a tight spot to pray' : state === 'no' ? 'No clear spot to pray' : 'No spot set yet'}</li></ul>}
@@ -181,7 +178,7 @@ export function SunCard({ room, sun, hot, day, onCool }: {
   return (
     <div className="panel layer-card">
       <CardHead id="sun" />
-      {!sun ? <NeedsDirection what="The sun" /> : (
+      {!sun ? null : (
         <>
           {hot.length > 0 ? (
             <ul className="fit-problems"><li className="fit-problem close">In the hot afternoon sun: {hot.join(', ')}</li></ul>

@@ -11,14 +11,18 @@
 .side .verdict .sec-h.unknown::before { content: '?'; background: var(--unk); }
 .side .verdict .sec-h.no { color: var(--no); }
 .side .verdict .sec-h.close { color: var(--close); }
-.fit-problems { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
-.fit-problem { position: relative; padding: 10px 12px 10px 32px; border-radius: 12px; font-size: 15px; line-height: 1.35; color: var(--ink); background: var(--no-bg); }
+/* What is wrong, as one grouped list (rows split by hairlines, a coloured dot for how bad), the way
+   Settings lists things, rather than a stack of tinted boxes. */
+.fit-problems { list-style: none; margin: 14px 0 0; padding: 0 16px; background: #fff; border-radius: 14px; border: 1px solid var(--line-2); }
+.fit-problem { position: relative; padding: 12px 0 12px 20px; font-size: 15px; line-height: 1.4; color: var(--ink); }
+.fit-problem + .fit-problem { border-top: 1px solid var(--line-2); }
 .fit-problem::first-letter { text-transform: uppercase; }
-.fit-problem::before { content: ''; position: absolute; left: 13px; top: 16px; width: 8px; height: 8px; border-radius: 50%; background: var(--no); }
-.fit-problem.close { background: var(--close-bg); }
+.fit-problem::before { content: ''; position: absolute; left: 0; top: 19px; width: 8px; height: 8px; border-radius: 50%; background: var(--no); }
 .fit-problem.close::before { background: #c77700; }
-.fit-problem.unknown { background: var(--unk-bg); }
 .fit-problem.unknown::before { background: var(--unk); }
+/* Problems the room already had: the same list, said more quietly. */
+.fit-problems.existing .fit-problem { color: var(--ink-2); }
+.fit-problems.existing .fit-problem::before { background: #c9c9ce; }
 .layer-card .fit-problems { margin: 0 0 10px; }
 
 /* The listing: name, then price and size on one line. */
@@ -152,7 +156,11 @@ a.shelf-action { color: inherit; text-decoration: none; }
   .stage .layer-bar { flex-direction: column; left: 14px; top: 50%; transform: translateY(-50%); }
   .stage .layer-bar button { min-width: 72px; min-height: 52px; }
 }
-.verdict .fit-sub { margin: 16px 0 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.verdict .fit-sub { margin: 22px 0 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.verdict .fit-sub + .fit-problems { margin-top: 8px; }
+/* Sun and Qibla before the room's direction is set: shown, but plainly not available. */
+.layer-bar button.needs-facing { color: #8e8e93; } /* still 3:1 on white, so it reads as there but not on */
+.layer-bar button.needs-facing:hover { background: none; }
 
 /* A new room's direction step: the phone compass first and large, the rose under it. */
 .plan-start.facing .dir-pick.big { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 8px; }

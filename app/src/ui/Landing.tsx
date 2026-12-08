@@ -12,7 +12,7 @@ const StoryRoom = lazy(() => import('../three/StoryRoom').then((m) => ({ default
 
 // The three steps the 3D room acts out as you scroll.
 const STORY: { n: string; t: string; d: ReactNode }[] = [
-  { n: '01', t: 'Measure once.', d: <><b>Two wall lengths, the ceiling, every door and window.</b> From your floor plan or a tape measure. The plan redraws as you type.</> },
+  { n: '01', t: 'Measure once.', d: <><b>Two wall lengths, the ceiling, every door and window.</b> Typed in from a tape measure, and the plan redraws as you type.</> },
   { n: '02', t: 'Drop in any listing.', d: <><b>IKEA and Lazada listings to try,</b> or type in any listing's size and price. It stands in your room at its <b>true size</b>, in 3D.</> },
   { n: '03', t: 'Get two answers.', d: <><b>Room fit:</b> it clears the door swing and the walkway, and fits under the ceiling. <b>Cost:</b> what it costs delivered to your floor.</> },
 ];
@@ -38,7 +38,9 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
   });
   const storyOn = useOnScreen(story);
 
-  const primary = hasRoom ? { href: '#/muat', text: 'Open your room' } : { href: '#/room', text: 'Create your room' };
+  // One way in: the app opens on your room, or on an example room until you make one (Create your room is
+  // in the app's own top bar).
+  const primary = { href: '#/', text: hasRoom ? 'Open your room' : 'Try the app' };
 
   return (
     <div className="landing" ref={page}>
@@ -58,7 +60,6 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <p className="l-intro" data-reveal style={{ ['--d' as string]: '120ms' }}>See any furniture listing in your room at its <b>true size</b>, and what it costs <b>delivered to your floor</b>, before you pay.</p>
           <div className="l-actions" data-reveal style={{ ['--d' as string]: '180ms' }}>
             <a className="btn primary large" href={primary.href}>{primary.text}</a>
-            <a className="l-more" href="#/">Look around an example room</a>
           </div>
         </div>
         <figure className="l-hero-shot" data-reveal style={{ ['--d' as string]: '240ms' }}>
@@ -162,12 +163,12 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
         <div className="l-wrap">
           <div className="l-head">
             <p className="l-eyebrow" data-reveal>Your room</p>
-            <h2 data-reveal>Start from your <em>floor plan.</em></h2>
-            <p className="l-intro" data-reveal>Upload a screenshot or a photo of it, mark the corners and doors, and <b>check every length</b> before it's used. No plan? Type the measurements from a tape.</p>
+            <h2 data-reveal>Measure once, <em>check every listing.</em></h2>
+            <p className="l-intro" data-reveal>Type in the walls, the ceiling, every door and window and the furniture already there, <b>from a tape measure</b>. Or start from our sample floor plan to see how it works.</p>
           </div>
           <ul className="l-methods">
-            <li data-reveal><b>Floor plan</b><span>Mark the corners, doors and windows on the drawing and type the lengths it labels. Your room is built in 3D from it.</span></li>
-            <li data-reveal style={{ ['--d' as string]: '80ms' }}><b>Tape measure</b><span>Type each length in. The plan redraws as you go, so a wrong corner shows at once.</span></li>
+            <li data-reveal><b>Tape measure</b><span>Type each length in. The plan redraws as you go, so a wrong corner shows at once.</span></li>
+            <li data-reveal style={{ ['--d' as string]: '80ms' }}><b>Sample plan</b><span>Our own drawing of a room, built in 3D in one tap, to see how it works.</span></li>
             <li data-reveal style={{ ['--d' as string]: '160ms' }}><b>Several rooms</b><span>Keep a bedroom, a study or a room you're about to rent, and switch between them.</span></li>
           </ul>
           <figure className="l-shot" data-reveal><img src="landing/editor.webp" alt="The room editor with the room our sample floor plan makes: walls of 380 and 400 cm typed in, the room in 3D beside them, and the door's swing marked Door blocked" width={1440} height={900} loading="lazy" decoding="async" /></figure>
@@ -181,9 +182,8 @@ export function Landing({ hasRoom }: { hasRoom: boolean }) {
           <h2 data-reveal>Check before you <em>check out.</em></h2>
           <div className="l-actions center" data-reveal>
             <a className="btn primary large" href={primary.href}>{primary.text}</a>
-            <a className="l-more" href="#/">Look around an example room</a>
           </div>
-          <p className="l-fine">The example rooms use typical numbers, not measurements.</p>
+          <p className="l-fine">It opens on an example room, with typical numbers, not measurements, until you create your own.</p>
         </div>
       </section>
 

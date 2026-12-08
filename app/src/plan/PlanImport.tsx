@@ -285,10 +285,12 @@ export function PlanImport({ onImport, onClose, first }: { onImport: (c: Confirm
           <div className="pm-sheet plan-icon" aria-hidden="true"><span>PLAN</span></div>
           <h2>Start from a floor plan</h2>
           <div className="muted" style={{ maxWidth: 440, textAlign: 'center' }}>A screenshot or a photo of the plan.</div>
-          <label className="btn primary large pm-pick">
-            Choose a plan image
-            <input type="file" accept="image/*" onChange={(e) => pick(e.target)} className="vh" />
-          </label>
+          {live && (
+            <label className="btn primary large pm-pick">
+              Choose a plan image
+              <input type="file" accept="image/*" onChange={(e) => pick(e.target)} className="vh" />
+            </label>
+          )}
           <button className="link" onClick={sample}>Try our sample plan</button>
           {loadErr && <div className="small" style={{ color: 'var(--no)' }}>{loadErr}</div>}
           {live && (

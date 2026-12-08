@@ -1,4 +1,3 @@
-import { PaletteCheck } from './PaletteCheck';
 import { ChildCard, childPieces } from './HouseholdCheck';
 import { FengShuiCard, LayerBar, NAMES, QiblaCard, SunCard, WheelchairCard, type LayerId } from './Layers';
 import { ArrangeButton, InRoomCard, KeepButton, RoomToast, useArrange } from './RoomTools';
@@ -13,7 +12,7 @@ import { EXAMPLES } from '../data/fixtures';
 import { itemOf } from '../muat/item';
 import { fengShuiFindings } from '../muat/fengShui';
 import { wheelchairMarks, type Mark } from '../muat/layers';
-import { compassMarks, qiblaMarks } from '../muat/direction';
+import { compassMarks, qiblaMarks, roomHeading } from '../muat/direction';
 import { hotPieces, sunMarks, sunOn, sunOver } from '../muat/sun';
 import { turnOnFloor } from '../muat/place';
 import { evaluateRoom, faceIntoRoom, findBestSpot, type Placed } from '../muat/roomChecks';
@@ -64,8 +63,10 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
   const hidden = hiddenId === listing.id;
   const roomOnly = useMemo(() => (hidden ? evaluateRoom(room, null, opt.tolerance, v.thresholds) : null), [hidden, room, opt.tolerance, v.thresholds]);
   const pl = hidden ? null : v.placed, mu = roomOnly ?? v.muat;
-  const mobility = useApp((s) => s.household.mobility), fengShui = useApp((s) => s.layers.fengShui), qibla = useApp((s) => s.layers.qibla);
-  const sunOnLayer = useApp((s) => s.layers.sun), children = useApp((s) => s.household.youngChildren);
+  // Sun and Qibla need the room's direction: without it they stay off, even if they were switched on before.
+  const faces = roomHeading(room) !== null;
+  const mobility = useApp((s) => s.household.mobility), fengShui = useApp((s) => s.layers.fengShui), qibla = useApp((s) => s.layers.qibla) && faces;
+  const sunOnLayer = useApp((s) => s.layers.sun) && faces, children = useApp((s) => s.household.youngChildren);
   // An example room looked at for its own household: Arrange puts its furniture where it was worked out to go.
   const example = useApp((s) => (s.roomId === null ? EXAMPLES.find((e) => e.id === s.exampleId) ?? EXAMPLES[0] : null));
   const extra = useApp((s) => s.extraListings);
@@ -149,7 +150,6 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     const label = names.length ? `Arranged for ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}` : 'Arranged for clear walkways';
     const notes: string[] = [];
     if (!names.length) notes.push('Switch on Wheelchair, Children, Feng Shui, Sun or Qibla to arrange for them too.');
-    if ((sunOnLayer || qibla) && !sun && !room.heading && !room.prayer) notes.push("Sun and Qibla need to know which way the room faces: set it in Edit room, under More.");
     setPicked(null);
     const preset = example && !fengShui && !sunOnLayer && !qibla && mobility === example.household.mobility && children === example.household.youngChildren ? example.arranged : undefined;
     arrange.run(room, pieces, { wheelchair: mobility, fengShui, sun, children, qibla }, label, notes, preset);
@@ -193,7 +193,6 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
     return () => window.removeEventListener('keydown', on);
   }, []);
 
-  const costSub = v.cost ? `${fmtRM(v.cost.known)}${v.cost.isSubtotal ? ' +' : ''}` : undefined;
   const mismatch = proportions && (Math.abs(proportions.l - 1) > 0.12 || Math.abs(proportions.w - 1) > 0.12 || Math.abs(proportions.h - 1) > 0.12);
 
   return (
@@ -205,7 +204,7 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
             <RoomScene room={room} item={pl} itemKind={listing.kind} itemColour={listing.colour} itemGlb={listing.model?.glb} result={mu}
               onMove={(x, y) => { touch(); if (useApp.getState().undo) clearUndo(); setPos(listing.id, { x, y, rot: v.placed!.rot }); }} onMoveFixed={(id, x, y) => { touch(); onMoveFixed(id, x, y); }} onDrop={onDrop} selected={selected} onSelect={(id) => { if (id) touch(); setPicked(id); }}
               onProportions={setProportions} itemRef={itemRef} marks={marks} />
-            <LayerBar counts={{ children: childToDo(childFind), fengShui: findings.filter((f) => f.tone === 'warn').length }} />
+            <LayerBar faces={faces} counts={{ children: childToDo(childFind), fengShui: findings.filter((f) => f.tone === 'warn').length }} />
             <RoomToast />
             <div className={`stage-bar${selected ? ' picked' : ''}`}>
               {fixedSel ? (
@@ -250,7 +249,8 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
         {!hidden && <KeepButton listing={listing} at={v.placed ? { x: v.placed.x, y: v.placed.y, rot: v.placed.rot } : null} />}
         <div className="tiles two" role="group" aria-label="Verdicts">
           <Tile word="Room fit" state={v.muatState} text={FIT_WORDS[v.muatState]} active={view === 'muat'} onClick={() => setView('muat')} />
-          <Tile word="Cost" state={null} badge={v.cost ? <div className="tile-sub">{costSub}</div> : undefined} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
+          {/* A total with a fee still unknown is said in words ("so far"), not with a bare "+". */}
+          <Tile word="Cost" state={null} badge={v.cost ? <><div className="tile-sub">{fmtRM(v.cost.known)}</div><div className="tile-note">{v.cost.isSubtotal ? 'so far' : 'to your floor'}</div></> : undefined} active={view === 'berbaloi'} onClick={() => setView('berbaloi')} />
         </div>
         {view === 'muat' && (
           <>
@@ -271,12 +271,6 @@ export function Workspace({ listing, room, opt }: { listing: Listing; room: Room
             {sunOnLayer && <SunCard room={room} sun={sun} hot={hot} day={today} onCool={cool} />}
             {qibla && <QiblaCard room={room} result={v.muat} placed={v.placed} />}
             <InRoomCard activeId={listing.id} />
-            {v.placed && (
-              <details className="panel more">
-                <summary>Colour match</summary>
-                <PaletteCheck key={room.id} room={room} listing={listing} />
-              </details>
-            )}
           </>
         )}
         {view === 'berbaloi' && v.cost && <CostCard c={v.cost} listing={listing} />}

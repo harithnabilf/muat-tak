@@ -82,7 +82,7 @@ try {
     await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('muat-tak-v2', ${JSON.stringify(SAVED)}); true`);
     await send('Page.reload', { ignoreCache: true });
     await wait(500);
-    await until('the app', 'document.readyState === "complete" && !!document.querySelector("canvas, input")');
+    await until('the app', 'document.readyState === "complete" && !!document.querySelector("canvas, input, .plan-start")');
     await wait(3000); // models load and the scene settles
   };
   const click = (re) => evaluate(`(() => { const b = [...document.querySelectorAll('button')].find((b) => ${re}.test(b.textContent)); if (!b) throw new Error('No button ' + ${JSON.stringify(String(re))}); b.click(); return true; })()`);

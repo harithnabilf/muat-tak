@@ -1,10 +1,11 @@
 // "Create your room": the user's own room, typed in from a tape measure or filled in from a floor plan.
 // Every length says where it came from. The plan updates as you type, so a wrong wall or corner is
 // visible at once. A share link moves the room to another device.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { FixedItem, MeasuredHow, Room, RoomDoor, RoomPrayer, RoomWindow } from '../data/types';
 import { compassWords, newPrayer, norm360, PLACES, qiblaBearing } from '../muat/prayer';
 import { PlanImport } from '../plan/PlanImport';
+import { useReaderHealth } from '../reader/api';
 import { DirectionPicker } from './DirectionPicker';
 import { mayHaveCompass } from '../ar/compass';
 import type { ConfirmedPlan } from '../plan/PlanConfirm';
@@ -176,6 +177,18 @@ export function RoomEditor() {
   const closePlan = () => { setPlanOpen(false); setFirst(undefined); if (window.location.hash.includes('?plan')) history.replaceState(null, '', '#/room'); };
   /** Open the plan sheet on a picture chosen here (or the sample), so it starts reading at once. */
   const startPlan = (f: Blob | 'sample') => { setFirst(f); setPlanOpen(true); };
+  // Reading your own plan image needs the AI reader (here when run locally with a key). Without it, a new
+  // room starts from our sample plan or from typed measurements.
+  const health = useReaderHealth();
+  const readsPlans = health !== 'checking' && health !== null;
+  // "#/room?facing" (a Sun or Qibla switch tapped before the direction is set) opens More at the direction,
+  // once: the address goes back to #/room so typing afterwards doesn't jump back there.
+  const [toFacing] = useState(() => window.location.hash.includes('?facing'));
+  useEffect(() => {
+    if (!toFacing) return;
+    document.getElementById('facing')?.scrollIntoView({ block: 'center' });
+    history.replaceState(null, '', '#/room');
+  }, [toFacing]);
   // A new room starts from its floor plan; typing the measurements is there for when there is none.
   const [manual, setManual] = useState(false);
   // A new room read from its plan, waiting for which way it faces (on a phone, from its compass).
@@ -308,14 +321,25 @@ export function RoomEditor() {
       </header>
       <div className="plan-start">
         <div className="pm-sheet plan-icon" aria-hidden="true"><span>PLAN</span></div>
-        <h1>Upload your floor plan</h1>
-        <p className="muted">A screenshot or a photo of it. Your room is built in 3D from the plan.</p>
-        <label className="btn primary large">
-          Choose a plan image
-          <input type="file" accept="image/*" className="vh" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) startPlan(f); }} />
-        </label>
-        <button className="link" onClick={() => startPlan('sample')}>Try our sample plan</button>
-        <button className="link small manual-link" onClick={() => setManual(true)}>No plan? Type the measurements</button>
+        {health === 'checking' ? null : readsPlans ? (
+          <>
+            <h1>Upload your floor plan</h1>
+            <p className="muted">A screenshot or a photo of it. Your room is built in 3D from the plan.</p>
+            <label className="btn primary large">
+              Choose a plan image
+              <input type="file" accept="image/*" className="vh" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) startPlan(f); }} />
+            </label>
+            <button className="link" onClick={() => startPlan('sample')}>Try our sample plan</button>
+            <button className="link small manual-link" onClick={() => setManual(true)}>No plan? Type the measurements</button>
+          </>
+        ) : (
+          <>
+            <h1>Start your room</h1>
+            <p className="muted">See how it works with our sample floor plan, or type your own room's measurements from a tape.</p>
+            <button className="btn primary large" onClick={() => startPlan('sample')}>Try our sample plan</button>
+            <button className="link" onClick={() => setManual(true)}>Type the measurements</button>
+          </>
+        )}
       </div>
       {planOpen && <PlanImport first={first} onImport={importPlan} onClose={closePlan} />}
     </div>
@@ -345,7 +369,7 @@ export function RoomEditor() {
         </div>
 
         <div className="editor-steps col-12 col-md-7 col-lg-5 col-xl-4">
-          <button className="btn plan-btn" onClick={() => setPlanOpen(true)}>{room ? 'Replace from a floor plan' : 'Upload a floor plan instead'}</button>
+          {readsPlans && <button className="btn plan-btn" onClick={() => setPlanOpen(true)}>{room ? 'Replace from a floor plan' : 'Upload a floor plan instead'}</button>}
           {note && <div className="panel small" role="status" style={{ background: 'var(--yes-bg)' }}>{note}</div>}
           {planOpen && <PlanImport first={first} onImport={importPlan} onClose={closePlan} />}
 
@@ -415,7 +439,7 @@ export function RoomEditor() {
             <div className="row wrap" style={{ gap: 8 }}>{KINDS.map((k) => <button key={k.kind} className="btn" disabled={!room} onClick={() => addFixed(k)}>+ {k.label}</button>)}</div>
           </section>
 
-          <details className="panel more">
+          <details className="panel more" open={toFacing || undefined}>
             <summary>More<span className="more-sub">Floor, direction, a place to pray</span></summary>
             <h3>Floor and lift</h3>
             <div className="field len">
@@ -424,7 +448,7 @@ export function RoomEditor() {
               </label>
             </div>
             <Seg value={d.hasLift} options={[[true, 'Lift'], [false, 'No lift']]} onChange={(v) => set({ hasLift: v })} />
-            <h3>Which way the room faces</h3>
+            <h3 id="facing">Which way the room faces</h3>
             <DirectionPicker heading={d.prayer ? d.prayer.heading : d.heading ?? null}
               onChange={(h, hw) => { setNote(''); setD((x) => ({ ...x, heading: h, ...(x.prayer ? { prayer: { ...x.prayer, heading: h, headingHow: hw } } : {}) })); }} />
             <h3>A place to pray</h3>

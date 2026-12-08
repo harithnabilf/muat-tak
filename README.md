@@ -10,7 +10,7 @@ Third place at the **ATOX × TAMAPUSC Malaysia AI Hackathon 2026** (Kuala Lumpur
 
 ## What it does
 
-- **Your room, measured once.** Type in two wall lengths, the ceiling, doors, windows and the furniture already there, or start from a floor plan. The plan redraws as you type.
+- **Your room, measured once.** Type in two wall lengths, the ceiling, doors, windows and the furniture already there, or start from our sample floor plan. The plan redraws as you type. Reading your own plan image needs the AI reader, so it is offered only when you run the app locally with a key.
 - **Any listing at true size, in 3D.** IKEA and Lazada listings to try (the hand-read ones as Hi3D models made from one product photo each), or type in any listing's size and price. Keep several in one room and drag or turn them.
 - **Two verdicts.** **Room fit**: door swings, the walkway and the ceiling, checked by deterministic code. **Cost**: the price delivered to your floor, in MYR, with every fee marked stated, official, estimated or unknown.
 - **Planned for who lives there.** Wheelchair, Children, Feng Shui, Sun and Qibla each draw on the floor and add a check, and **Arrange for my needs** moves every piece at once to suit them.

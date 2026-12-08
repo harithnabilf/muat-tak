@@ -94,7 +94,7 @@ export function MuatList({ r }: { r: MuatResult }) {
       {r.existing.length > 0 && (
         <>
           <h3 className="fit-sub">Already in the room</h3>
-          <ul className="fit-problems">
+          <ul className="fit-problems existing">
             {tidyReasons(r.existing).map((t) => <li key={t} className="fit-problem close">{t.replace(/^Tight: /, '')}</li>)}
           </ul>
         </>
